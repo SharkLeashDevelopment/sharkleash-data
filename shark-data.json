@@ -4520,14 +4520,13 @@
    "id": "gulf-shores-public-beach-al",
    "name": "Gulf Shores public beach",
    "state": "AL",
-   "lat": 30.246,
-   "lon": -87.692,
-   "localBan": "City of Gulf Shores: no fishing of any kind at Gulf Place (main public beach at Hwy 59). Gulf State Park beaches: no shark fishing",
+   "lat": 30.243,
+   "lon": -87.737,
    "speciesRegion": "AL",
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 246,
-    "confidence": "high"
+    "confidence": "medium"
    },
    "faces": 170,
    "nws": [
