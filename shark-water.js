@@ -101,7 +101,8 @@ var SHOW_ID=true,ID_URL='/shark-id';
 function idOn(){return SHOW_ID||/[?&]idtest=1/.test(location.search);}
 function idLink(ab,mo,r){var top=r.here.filter(function(s){return s.fit!==false&&s.c!=='wh';}).slice(0,3).map(function(s){return s.c;});
 var c=window.SLMC_LAST||{},w=c.w||{},where=c.where||(w.town?w.town:'');
-return ID_URL+'?st='+ab+'&mo='+mo+(top.length?'&lk='+top.join(','):'')+(where?'&bw='+encodeURIComponent(where):'');}
+var rg='';if(ab==='FL'&&c.lon!=null&&+c.lon<-81.6)rg=+c.lat>29.2?'FL-PAN':'FL-SW';
+ return ID_URL+'?st='+ab+(rg?'&rg='+rg:'')+'&mo='+mo+(top.length?'&lk='+top.join(','):'')+(where?'&bw='+encodeURIComponent(where):'');}
 /* Temps in SPX are preferred ranges, not hard limits: within EDGE °F outside them a species still shows as possible (🟡). */
 var EDGE=4;
 var LVL=['','possible','common','peak'],MSH=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
