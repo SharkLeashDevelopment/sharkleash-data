@@ -4503,6 +4503,7 @@
    "state": "AL",
    "lat": 30.232,
    "lon": -87.99,
+   "noDrones": "Bon Secour NWR",
    "speciesRegion": "AL",
    "depth": {
     "to10ftYd": 109,
@@ -4521,6 +4522,7 @@
    "state": "AL",
    "lat": 30.246,
    "lon": -87.692,
+   "localBan": "City of Gulf Shores: no fishing of any kind at Gulf Place (main public beach at Hwy 59). Gulf State Park beaches: no shark fishing",
    "speciesRegion": "AL",
    "depth": {
     "to10ftYd": 219,
