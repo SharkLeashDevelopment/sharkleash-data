@@ -363,10 +363,28 @@ function clDevice(){var d=clStore('sl_device');if(!d){d=Math.random().toString(3
 (function(){var m=location.search.match(/[?&]tester=([^&]+)/);if(m)clStore('sl_tester',decodeURIComponent(m[1]));})();
 function clReports(){if(!REPORT_URL)return Promise.resolve(null);if(!CL_REP)CL_REP=getJSON(REPORT_URL+'?type=clarity').catch(function(){return null;});return CL_REP;}
 function clAgo(t){var m=Math.round((Date.now()-t)/6e4);return m<60?m+' min ago':Math.round(m/60)+' hr ago';}
-function clDecide(o,r){if(!r||!r.counts)return null;var top=null,n=0;for(var k in r.counts)if(r.counts[k]>n){top=k;n=r.counts[k];}if(r.trusted){top=r.trusted;n=Math.max(n,1);}if(!CL[top])return null;
+function clDecide(o,r){if(!r||!r.counts)return null;var W=r.w||r.counts,top=null,wn=0;for(var k in W)if(W[k]>wn){top=k;wn=W[k];}var n=r.counts[top]||0;if(r.trusted){top=r.trusted;n=Math.max(r.counts[top]||0,1);wn=Math.max(W[top]||0,1);}if(!CL[top])return null;
   if(o&&top===o.rating)return {rating:top,line:'Confirmed by '+n+(n>1?' anglers':' angler')+' · '+clAgo(r.latest),strong:true};
-  if(r.trusted||n>=2)return {rating:top,line:'Reported by '+(r.trusted?'a SharkLeash tester':n+' anglers')+' · '+clAgo(r.latest)+(o?' · outlook said '+CL[o.rating][0]:''),strong:true};
-  return {rating:o?o.rating:top,line:'1 angler says '+CL[top][0]+' ('+clAgo(r.latest)+')',strong:false};}
+  /* v15: reports are weighted by where the phone was (on the beach 1, nearby .85, location off .75, far away .25); 1.5 = two solid reports */
+  if(r.trusted||wn>=1.5)return {rating:top,line:'Reported by '+(r.trusted?'a SharkLeash tester':n+' anglers')+' · '+clAgo(r.latest)+(o?' · outlook said '+CL[o.rating][0]:''),strong:true};
+  return {rating:o?o.rating:top,line:(n>1?n+' anglers say ':'1 angler says ')+CL[top][0]+' ('+clAgo(r.latest)+')',strong:false};}
+/* ===== v15: on the beach or not? Every clarity, bait, rule and stamp report gets a "where" tag: on_site (within 1 mile of
+   the beach it's about), nearby (10 miles), far, or unknown. Only the tag is sent, never the location. It uses the fix from
+   "Use my location", or a fresh one ONLY if this phone already allowed location for the site: it never pops a permission ask. */
+var SL_FIX=null;function slFixSet(p){try{SL_FIX={lat:p.coords.latitude,lon:p.coords.longitude,t:Date.now()};}catch(e){}}
+function slFix(){if(SL_FIX&&Date.now()-SL_FIX.t<2*3600e3)return Promise.resolve(SL_FIX);
+  if(!navigator.geolocation||!navigator.permissions||!navigator.permissions.query)return Promise.resolve(null);
+  return navigator.permissions.query({name:'geolocation'}).then(function(st){if(!st||st.state!=='granted')return null;
+    return new Promise(function(ok){navigator.geolocation.getCurrentPosition(function(p){slFixSet(p);ok(SL_FIX);},function(){ok(null);},{enableHighAccuracy:false,timeout:3000,maximumAge:600000});});}).catch(function(){return null;});}
+function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+', '+x.state===beach)b=x;});if(!b||b.lat==null)return Promise.resolve('unknown');
+  var t=new Promise(function(ok){setTimeout(function(){ok(null);},3500);});
+  return Promise.race([slFix(),t]).then(function(f){if(!f)return 'unknown';var d=km(f.lat,f.lon,+b.lat,+b.lon);return d<=1.7?'on_site':d<=16.1?'nearby':'far';}).catch(function(){return 'unknown';});}
+(function(){var of=window.fetch;if(!of||window.__slWhereHook)return;window.__slWhereHook=1;
+  window.fetch=function(u,o){var self=this,args=arguments;try{if(typeof u==='string'&&u.indexOf('script.google.com/macros/s/')>=0&&o&&o.method==='POST'&&typeof o.body==='string'){
+    var b=JSON.parse(o.body);if(b&&/^(clarity|bait|rule|stamp)$/.test(b.type)&&!b.where&&b.beach){
+      return slWhere(b.beach).then(function(w){b.where=w;var o2={};for(var k in o)o2[k]=o[k];o2.body=JSON.stringify(b);
+        try{if(window.gtag)gtag('event','report_where',{report_type:b.type,where:w});}catch(x){}return of.call(self,u,o2);});}}}catch(e){}
+    return of.apply(self,args);};})();
 function clTile(beachKey,o){if(!o&&!REPORT_URL)return '';
   var h='<div class="tile" id="slmc-cl"><div class="lab">Water clarity <span style="opacity:.6">· outlook</span></div>';
   h+=o?'<div class="big" style="color:'+CL[o.rating][1]+'">'+CL[o.rating][0]+'</div><div class="small">~'+o.vis[0]+'–'+o.vis[1]+' ft visibility · '+esc(o.why)+'</div>':'<div class="big">--</div><div class="small">No outlook for this spot yet</div>';
@@ -505,7 +523,7 @@ function locHelp(code){
 loc.addEventListener('click',function(){
 if(!navigator.geolocation){locHelp(0);return;}
 out.innerHTML='<p class="msg"><i class="sp"></i>Finding you…</p>';
-navigator.geolocation.getCurrentPosition(function(p){locEvt('ok');sel.value='';SRC='gps';NOMEM=false;run(p.coords.latitude,p.coords.longitude);},function(e){locHelp(e&&e.code||2);},{enableHighAccuracy:false,timeout:15000,maximumAge:300000});
+navigator.geolocation.getCurrentPosition(function(p){locEvt('ok');slFixSet(p);sel.value='';SRC='gps';NOMEM=false;run(p.coords.latitude,p.coords.longitude);},function(e){locHelp(e&&e.code||2);},{enableHighAccuracy:false,timeout:15000,maximumAge:300000});
 });
 sel.addEventListener('change',function(){if(sel.value==='')return;var s=SPOTS[+sel.value];SRC='list';NOMEM=false;memBeach(s[0]);run(s[1],s[2],s[0]);});
 }
