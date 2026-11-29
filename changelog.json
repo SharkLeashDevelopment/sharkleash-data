@@ -1,8 +1,18 @@
 {
  "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
- "version": "51",
- "date": "2026-11-24",
+ "version": "52",
+ "date": "2026-11-29",
  "updates": [
+  {
+   "date": "2026-11-29",
+   "notes": [
+    "Every catch stamp now carries its own code (like SL-7K3Q), so we can verify every entry is real. Stamp your catch and post it with #SharkLeashCatch for a shot at a free SharkLeash shirt, drawn Dec 31.",
+    "Shark ID has its own page in the menu and now covers the whole Gulf: the Florida Panhandle and Southwest, Alabama, Mississippi, Louisiana and Texas. It also gets to an answer in fewer taps.",
+    "Fold up any section you don't use. The page remembers how you left it.",
+    "Alabama fixes from local anglers: Fort Morgan is inside Bon Secour refuge, so no drones there, and the Gulf Shores pin moved to Little Lagoon Pass.",
+    "Water clarity and bait reports from anglers on the beach now count more than ones sent from far away, so the reports stay honest."
+   ]
+  },
   {
    "date": "2026-11-24",
    "notes": [
