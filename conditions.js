@@ -387,6 +387,25 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
       return slWhere(b.beach).then(function(w){b.where=w;var o2={};for(var k in o)o2[k]=o[k];o2.body=JSON.stringify(b);
         try{if(window.gtag)gtag('event','report_where',{report_type:b.type,where:w});}catch(x){}return of.call(self,u,o2);});}}}catch(e){}
     return of.apply(self,args);};})();
+/* ===== Book a local guide: charter cards from charters.json on the beaches each charter fishes. Hidden unless the charter is
+   live:true, or this phone is in preview (?charters=1 once; ?charters=0 to stop). Never shown on a beach with a localBan. ===== */
+(function(){var q=location.search,PV=false;try{if(/[?&]charters=1(&|$)/.test(q))localStorage.setItem('sl_charters','1');if(/[?&]charters=0(&|$)/.test(q))localStorage.removeItem('sl_charters');PV=localStorage.getItem('sl_charters')==='1';}catch(e){}
+  var CH=null;function load(){if(!CH)CH=fetch('https://sharkleashdevelopment.github.io/sharkleash-data/charters.json?t='+Math.floor(Date.now()/3e5)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return CH;}
+  function E(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function show(){var L=window.SLMC_LAST,old=document.getElementById('slch');if(old)old.remove();if(!L||!L.beach)return;
+    var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+', '+x.state===L.beach)b=x;});if(!b||b.localBan)return;
+    var bid=b.id||(b.name+'-'+b.state).toLowerCase().replace(/[^a-z0-9]+/g,'-'),beach=L.beach;
+    load().then(function(J){if(!J||!J.charters||!window.SLMC_LAST||window.SLMC_LAST.beach!==beach||document.getElementById('slch'))return;
+      var list=J.charters.filter(function(c){return (c.live||PV)&&(c.beaches||[]).indexOf(bid)>=0&&/^https:\/\//.test(c.url||'');});if(!list.length)return;
+      var d=document.createElement('div');d.id='slch';d.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(110,231,255,.07);border:1px solid rgba(110,231,255,.3);font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.9)';
+      d.innerHTML='<div style="font-weight:900;color:#6ee7ff;margin-bottom:6px">&#127907; Book a local guide'+(PV&&!list.every(function(c){return c.live;})?' <span style="color:#ffb020;font-weight:800">(preview, hidden from everyone else)</span>':'')+'</div>'
+        +list.map(function(c){var u=c.url+(c.url.indexOf('?')<0?'?':'&')+'utm_source=sharkleash&utm_medium=app&utm_campaign=guide_card';
+          return '<div style="margin:4px 0"><a href="'+E(u)+'" target="_blank" rel="noopener" data-c="'+E(c.id)+'" style="color:#fff;font-weight:900;text-decoration:underline">'+E(c.name)+'</a>'+(c.blurb?'<div style="color:rgba(255,255,255,.72);font-size:12.5px">'+E(c.blurb)+'</div>':'')+'</div>';}).join('');
+      d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-c]');if(a&&window.gtag)try{gtag('event','charter_click',{charter:a.getAttribute('data-c'),beach:beach});}catch(x){}});
+      var at=document.getElementById('slmc-rule'),out=document.getElementById('slmc-out');
+      if(at&&at.parentNode)at.parentNode.insertBefore(d,at.nextSibling);else if(out)out.appendChild(d);else return;
+      if(window.gtag)try{gtag('event','charter_card_shown',{beach:beach,count:list.length,preview:PV});}catch(x){}});}
+  window.addEventListener('slmc:conditions',function(){setTimeout(show,500);});})();
 function clTile(beachKey,o){if(!o&&!REPORT_URL)return '';
   var h='<div class="tile" id="slmc-cl"><div class="lab">Water clarity <span style="opacity:.6">· outlook</span></div>';
   h+=o?'<div class="big" style="color:'+CL[o.rating][1]+'">'+CL[o.rating][0]+'</div><div class="small">~'+o.vis[0]+'–'+o.vis[1]+' ft visibility · '+esc(o.why)+'</div>':'<div class="big">--</div><div class="small">No outlook for this spot yet</div>';
