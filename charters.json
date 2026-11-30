@@ -7,7 +7,7 @@
    "url": "https://gillikinsisland.com/",
    "blurb": "Guided shark fishing from the beach. All gear included, 100% catch and release.",
    "beaches": ["perdido-key-fl", "pensacola-beach-fl", "gulf-shores-public-beach-al"],
-   "live": false
+   "live": true
   }
  ]
 }
