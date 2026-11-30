@@ -1,11 +1,13 @@
 {
- "note": "Book-a-guide cards on the conditions panel. A charter shows on the beaches listed (by beach id from shark-data.json), never on a beach with a localBan. live:false = hidden from everyone except phones in preview (open the page once with ?charters=1; ?charters=0 turns preview off).",
+ "note": "Book-a-guide cards on the conditions panel. A charter shows on the beaches listed (by beach id from shark-data.json), never on a beach with a localBan. live:false = hidden from everyone except phones in preview (open the page once with ?charters=1; ?charters=0 turns preview off). Optional: photo (https URL), phone (10 digits).",
  "charters": [
   {
    "id": "gillikins",
    "name": "Gillikin's Island Shark Fishing",
    "url": "https://gillikinsisland.com/",
    "blurb": "Guided shark fishing from the beach. All gear included, 100% catch and release.",
+   "photo": "https://sharkleashdevelopment.github.io/sharkleash-data/gillikins.jpg",
+   "phone": "2514901728",
    "beaches": ["perdido-key-fl", "pensacola-beach-fl", "gulf-shores-public-beach-al"],
    "live": true
   }
