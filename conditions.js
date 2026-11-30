@@ -400,8 +400,11 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
       var d=document.createElement('div');d.id='slch';d.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(110,231,255,.07);border:1px solid rgba(110,231,255,.3);font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.9)';
       d.innerHTML='<div style="font-weight:900;color:#6ee7ff;margin-bottom:6px">&#127907; Book a local guide'+(PV&&!list.every(function(c){return c.live;})?' <span style="color:#ffb020;font-weight:800">(preview, hidden from everyone else)</span>':'')+'</div>'
         +list.map(function(c){var u=c.url+(c.url.indexOf('?')<0?'?':'&')+'utm_source=sharkleash&utm_medium=app&utm_campaign=guide_card';
-          return '<div style="margin:4px 0"><a href="'+E(u)+'" target="_blank" rel="noopener" data-c="'+E(c.id)+'" style="color:#fff;font-weight:900;text-decoration:underline">'+E(c.name)+'</a>'+(c.blurb?'<div style="color:rgba(255,255,255,.72);font-size:12.5px">'+E(c.blurb)+'</div>':'')+'</div>';}).join('');
-      d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-c]');if(a&&window.gtag)try{gtag('event','charter_click',{charter:a.getAttribute('data-c'),beach:beach});}catch(x){}});
+          var ph=/^https:\/\//.test(c.photo||'')?'<a href="'+E(u)+'" target="_blank" rel="noopener" data-c="'+E(c.id)+'"><img src="'+E(c.photo)+'" alt="'+E(c.name)+' catch" loading="lazy" style="display:block;width:100%;max-width:280px;aspect-ratio:5/4;object-fit:cover;border-radius:10px;margin:2px 0 6px"></a>':'';
+          var tel=String(c.phone||'').replace(/[^0-9]/g,''),pn=tel.length===10?' <a href="tel:+1'+tel+'" data-call="'+E(c.id)+'" style="color:#6ee7ff;font-weight:800;white-space:nowrap">&#128222; '+tel.slice(0,3)+'-'+tel.slice(3,6)+'-'+tel.slice(6)+'</a>':'';
+          return '<div style="margin:4px 0">'+ph+'<a href="'+E(u)+'" target="_blank" rel="noopener" data-c="'+E(c.id)+'" style="color:#fff;font-weight:900;text-decoration:underline">'+E(c.name)+'</a>'+pn+(c.blurb?'<div style="color:rgba(255,255,255,.72);font-size:12.5px">'+E(c.blurb)+'</div>':'')+'</div>';}).join('');
+      d.addEventListener('click',function(e){var k=e.target.closest&&e.target.closest('a[data-call]');if(k&&window.gtag)try{gtag('event','charter_call',{charter:k.getAttribute('data-call'),beach:beach});}catch(x){}
+        var a=e.target.closest&&e.target.closest('a[data-c]');if(a&&window.gtag)try{gtag('event','charter_click',{charter:a.getAttribute('data-c'),beach:beach});}catch(x){}});
       var at=document.getElementById('slmc-rule'),out=document.getElementById('slmc-out');
       if(at&&at.parentNode)at.parentNode.insertBefore(d,at.nextSibling);else if(out)out.appendChild(d);else return;
       if(window.gtag)try{gtag('event','charter_card_shown',{beach:beach,count:list.length,preview:PV});}catch(x){}});}
@@ -548,11 +551,23 @@ navigator.geolocation.getCurrentPosition(function(p){locEvt('ok');slFixSet(p);se
 });
 sel.addEventListener('change',function(){if(sel.value==='')return;var s=SPOTS[+sel.value];SRC='list';NOMEM=false;memBeach(s[0]);run(s[1],s[2],s[0]);});
 }
+/* ===== Trip-planner view: a link with ?view=trip (charter partners) sets how the page starts for a FIRST-time visitor:
+   drone drop helper, catch stamp, FAQ and "help this app" start folded (the folding embed reads "sl_col"), Past Years starts open.
+   It only fills in what this phone hasn't chosen yet, so anything the visitor opens or closes stays their choice. Nothing is removed. ===== */
+var TRIP=/[?&]view=trip(&|$)/.test(location.search);
+(function(){if(!TRIP)return;try{
+  if(!localStorage.getItem('sl_col'))localStorage.setItem('sl_col',JSON.stringify({sldrop:1,slcs:1,slfaq:1,slgrow:1,slbb:0}));
+  if(localStorage.getItem('slmc_past_open')==null)localStorage.setItem('slmc_past_open','1');}catch(e){}
+  try{var go=function(){if(window.gtag)gtag('event','trip_view',{source:(location.search.match(/[?&]utm_source=([^&]+)/)||[])[1]||'direct'});else setTimeout(go,500);};go();}catch(e){}})();
 /* ===== Where the beach list and tide stations live. Change only these lines if the repo moves. ===== */
 var DATA_URL="https://sharkleashdevelopment.github.io/sharkleash-data/shark-data.json";
 var STATIONS_URL="https://sharkleashdevelopment.github.io/sharkleash-data/tide-stations.json";
 var READY=false,PENDING=null;
 function afterLoad(){setup();var L=window.SLMC_LAST;if(L&&L.lat!=null){syncPicker(L.lat,L.lon,L.w&&L.w.state);return;}if(/Pulling|Finding/.test(out.textContent))return;
+  /* a link can open on one beach: ?beach=<id from shark-data.json>, e.g. a charter's link ?view=trip&beach=pensacola-beach-fl */
+  var lk=(location.search.match(/[?&]beach=([a-z0-9-]+)/)||[])[1];
+  if(lk){var bx=null;FC_BEACH.forEach(function(x){if(x.id===lk)bx=x;});if(bx){var nm=bx.name+', '+bx.state;for(var li=0;li<SPOTS.length;li++)if(SPOTS[li][0]===nm){var ls=SPOTS[li],lst=spotSt(ls);stSel.value=lst;fillSpots(lst,String(li));SRC='link';NOMEM=false;memBeach(nm);
+    try{if(window.gtag)gtag('event','beach_link_open',{beach:nm,trip:TRIP?1:0});}catch(x){}run(ls[1],ls[2],ls[0]);return;}}}
   var bi=lastBeach();if(bi>-1){var s=SPOTS[bi],st=spotSt(s);stSel.value=st;fillSpots(st,String(bi));SRC='saved';NOMEM=false;run(s[1],s[2],s[0]);return;}
   out.innerHTML='<p class="msg">Tap <b>Use my location</b> on the beach, or pick a state and beach.</p>';}
 window.slmcRun=function(a,b,lb,o){if(!READY){PENDING=[a,b,lb,o];return;}SRC=o&&o.src?o.src:'map';NOMEM=!!(o&&o.noMem);if(sel)sel.value='';if(lb){syncPicker(a,b,'');run(a,b,lb);}else run(a,b,null,1);};
