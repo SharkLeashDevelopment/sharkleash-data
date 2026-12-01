@@ -31,6 +31,21 @@
     "sebastian-inlet-fl"
    ],
    "live": true
+  },
+  {
+   "id": "sharkaholics",
+   "name": "Sharkaholics",
+   "url": "https://www.sharkaholics.com/",
+   "blurb": "Day and overnight surf shark charters on the Upper Texas Coast. Call or WhatsApp.",
+   "phone": "9795573182",
+   "beaches": [
+    "crystal-beach-bolivar-tx",
+    "galveston-tx",
+    "surfside-beach-tx",
+    "matagorda-beach-tx"
+   ],
+   "live": true,
+   "photo": "https://sharkleashdevelopment.github.io/sharkleash-data/sharkaholics.jpg"
   }
  ]
 }
