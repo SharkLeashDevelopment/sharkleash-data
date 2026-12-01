@@ -46,6 +46,53 @@
    ],
    "live": true,
    "photo": "https://sharkleashdevelopment.github.io/sharkleash-data/sharkaholics.jpg"
+  },
+  {
+   "id": "sharkatthemoon",
+   "name": "Team Shark at the Moon",
+   "url": "https://sharkatthemoon.org/charters/",
+   "blurb": "Land-based shark charters, gear included. 6-hour to weekend trips for up to 6.",
+   "phone": "8327649128",
+   "beaches": [
+    "crystal-beach-bolivar-tx",
+    "galveston-tx",
+    "surfside-beach-tx",
+    "sargent-beach-tx"
+   ],
+   "live": true
+  },
+  {
+   "id": "outthemud",
+   "name": "Out the Mud Outfitters",
+   "url": "https://outthemudoutfitters.com/",
+   "blurb": "Land-based shark charters from Melbourne to Miami. Call or WhatsApp.",
+   "phone": "7162291808",
+   "beaches": [
+    "indialantic-fl",
+    "melbourne-beach-fl",
+    "sebastian-inlet-fl",
+    "vero-beach-fl",
+    "fort-pierce-fl",
+    "hutchinson-island-fl",
+    "jensen-beach-fl",
+    "stuart-beach-fl",
+    "hobe-sound-beach-fl",
+    "jupiter-inlet-fl",
+    "juno-beach-fl",
+    "singer-island-fl",
+    "palm-beach-fl",
+    "lake-worth-beach-fl",
+    "delray-beach-fl",
+    "boca-raton-fl",
+    "deerfield-beach-fl",
+    "pompano-beach-fl",
+    "fort-lauderdale-fl",
+    "hollywood-beach-fl",
+    "haulover-fl",
+    "miami-beach-fl"
+   ],
+   "live": true,
+   "photo": "https://sharkleashdevelopment.github.io/sharkleash-data/outthemud.jpg"
   }
  ]
 }
