@@ -1,5 +1,5 @@
 {
- "note": "Book-a-guide cards on the conditions panel. A charter shows on the beaches listed (by beach id from shark-data.json), never on a beach with a localBan. live:false = hidden from everyone except phones in preview (open the page once with ?charters=1; ?charters=0 turns preview off). Optional: photo (https URL), phone (10 digits).",
+ "note": "Book-a-guide cards on the conditions panel. A charter shows on the beaches listed (by beach id from shark-data.json), never on a beach with a localBan. live:false = hidden from everyone except phones in preview (open the page once with ?charters=1; ?charters=0 turns preview off). Optional: photo (https URL), phone (10 digits). url is optional when a phone is given (card then shows name, photo and call button).",
  "charters": [
   {
    "id": "gillikins",
@@ -8,7 +8,28 @@
    "blurb": "Guided shark fishing from the beach. All gear included, 100% catch and release.",
    "photo": "https://sharkleashdevelopment.github.io/sharkleash-data/gillikins.jpg",
    "phone": "2514901728",
-   "beaches": ["perdido-key-fl", "pensacola-beach-fl", "gulf-shores-public-beach-al"],
+   "beaches": [
+    "perdido-key-fl",
+    "pensacola-beach-fl",
+    "gulf-shores-public-beach-al"
+   ],
+   "live": true
+  },
+  {
+   "id": "trident",
+   "name": "Trident True Sharking",
+   "blurb": "Land-based shark fishing from New Smyrna Beach to Sebastian Inlet.",
+   "photo": "https://sharkleashdevelopment.github.io/sharkleash-data/trident.jpg",
+   "phone": "3212902567",
+   "beaches": [
+    "new-smyrna-beach-fl",
+    "playalinda-beach-fl",
+    "cocoa-beach-fl",
+    "satellite-beach-fl",
+    "indialantic-fl",
+    "melbourne-beach-fl",
+    "sebastian-inlet-fl"
+   ],
    "live": true
   }
  ]
