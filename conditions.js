@@ -215,7 +215,7 @@ function fcDirF(from,faces){if(from==null||isNaN(from)||faces==null)return 1;var
 function fcScore(st,lat,w,wv,wt,dp,mo,wp,wd,faces){var b={};
   var v=w?w.avg:null;b.wind=v===null?10:v<5?10+3*v:v<=12?25:v>=29?0:Math.round(25*(29-v)/17);
   var we=wv==null?null:wv*fcDirF(wd,faces)*(wp>9?Math.pow(Math.min(wp,20)/9,0.4):1);
-  b.waves=we==null?8:we<1?9:we<=3?15:we<=5?Math.round(15-5*(we-3)):we<=6?3:0;if(wv!=null&&wp>0&&wp<5&&wv>=2)b.waves=Math.max(0,b.waves-2);
+  b.waves=we==null?8:we<1?9:we<=3?15:we<=5?Math.round(15-5*(we-3)):we<=6?3:0;if(we!=null&&wp>0&&wp<5&&we>=2)b.waves=Math.max(0,b.waves-2);
   b.temp=wt==null?8:(wt>=66&&wt<=82)?20:Math.max(0,Math.round(20-2*(wt<66?66-wt:wt-82)));
   var sum=0;(FC_ROWS||FC_SPM[st]||[]).forEach(function(r){var l=fcLv(r[0],st,mo,lat),t=FC_SPX[r[0]];if(!l||!t)return;if(wt!=null&&(wt<t[0]||wt>t[1]))return;sum+=l===3?3:l===2?2:0.5;});
   b.sharks=Math.round(25*Math.min(1,sum/10));
