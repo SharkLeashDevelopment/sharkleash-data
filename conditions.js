@@ -38,7 +38,7 @@ var pop=per.probabilityOfPrecipitation&&per.probabilityOfPrecipitation.value;ret
 }
 function durMs(d){var m=/P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?/.exec(d)||[];return ((+m[1]||0)*24*36e5)+((+m[2]||0)*36e5)+((+m[3]||0)*6e4);}
 function waveAt(vals,t){for(var i=0;i<vals.length;i++){var p=vals[i].validTime.split('/'),s0=new Date(p[0]).getTime(),e=s0+durMs(p[1]);if(t>=s0&&t<e)return vals[i].value;}return null;}
-function waveFrom(grid){return getJSON(grid,{headers:{Accept:'application/geo+json'}}).then(function(g){var wh=g.properties.waveHeight;var k=(wh&&wh.uom&&/ft|foot/i.test(wh.uom))?1:3.28084;var vals=wh&&wh.values?wh.values.filter(function(v){return v.value!==null;}):[];if(!vals.length||vals.every(function(v){return v.value<=0;}))return null;var now=Date.now(),a=waveAt(vals,now),b=waveAt(vals,now+3*36e5);if(a===null||a<=0)return null;if(b!==null&&b<=0)b=null;return {now:a*k,in3:b===null?null:b*k,vals:vals,k:k};});}
+function waveFrom(grid){return getJSON(grid,{headers:{Accept:'application/geo+json'}}).then(function(g){var wh=g.properties.waveHeight;var k=(wh&&wh.uom&&/ft|foot/i.test(wh.uom))?1:3.28084;var vals=wh&&wh.values?wh.values.filter(function(v){return v.value!==null;}):[];var gv=function(n){var x=g.properties[n];return x&&x.values?x.values.filter(function(v){return v.value!==null;}):[];},pv=gv('wavePeriod'),dv=gv('waveDirection');if(!dv.length)dv=gv('primarySwellDirection');if(!vals.length||vals.every(function(v){return v.value<=0;}))return null;var now=Date.now(),a=waveAt(vals,now),b=waveAt(vals,now+3*36e5);if(a===null||a<=0)return null;if(b!==null&&b<=0)b=null;return {now:a*k,in3:b===null?null:b*k,vals:vals,k:k,pv:pv.length?pv:null,dv:dv.length?dv:null};});}
 function gridFor(lat,lon){return getJSON('https://api.weather.gov/points/'+lat.toFixed(4)+','+lon.toFixed(4),{headers:{Accept:'application/geo+json'}}).then(function(p){return p.properties.forecastGridData;});}
 function waves(lat,lon,grid){
 return waveFrom(grid).then(function(r){if(r)return r;
@@ -209,9 +209,13 @@ function arrowSVG(dir){var i=DIRS.indexOf(dir);var deg=i<0?0:i*22.5+180;return '
 var FC_SPM={},FC_BEACH=[],FC_BBP=null,FC_DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 var FC_SPX={sk:[70,88],bn:[70,88],sb:[58,82],st:[55,76],du:[62,80],bt:[68,86],sp:[68,86],sn:[66,88],bo:[68,90],ft:[70,88],bu:[70,92],le:[70,90],ti:[72,90],nu:[72,90],sh:[72,88],gh:[72,88],sm:[50,72],sd:[40,64]};
 var FC_ROWS=null,FC_REG={};function fcLv(code,st,mo,lat){var rows=FC_ROWS||FC_SPM[st]||[];for(var i=0;i<rows.length;i++)if(rows[i][0]===code){var P=rows[i][1];if(code==='bu'&&st==='FL'&&lat<27.6)P='222333333222';return +P.charAt(mo);}return 0;}
-function fcScore(st,lat,w,wv,wt,dp,mo){var b={};
+/* Dec 3 2026: same wave math as the nightly Drop Score job. Long-period swell (over 9 s) counts as taller by (period/9)^0.4, the breaker-height rule (Komar & Gaylord);
+   a swell running along the beach or from behind it counts less (head-on 1, side-on 0.6, from behind 0.4); short chop under 5 s at 2 ft+ is -2. */
+function fcDirF(from,faces){if(from==null||isNaN(from)||faces==null)return 1;var d=Math.abs(from-faces)%360;if(d>180)d=360-d;return d<=45?1:d<=90?1-0.4*(d-45)/45:0.6-0.2*Math.min(1,(d-90)/45);}
+function fcScore(st,lat,w,wv,wt,dp,mo,wp,wd,faces){var b={};
   var v=w?w.avg:null;b.wind=v===null?10:v<5?10+3*v:v<=12?25:v>=29?0:Math.round(25*(29-v)/17);
-  b.waves=wv==null?8:wv<1?9:wv<=3?15:wv<=5?Math.round(15-5*(wv-3)):wv<=6?3:0;
+  var we=wv==null?null:wv*fcDirF(wd,faces)*(wp>9?Math.pow(Math.min(wp,20)/9,0.4):1);
+  b.waves=we==null?8:we<1?9:we<=3?15:we<=5?Math.round(15-5*(we-3)):we<=6?3:0;if(wv!=null&&wp>0&&wp<5&&wv>=2)b.waves=Math.max(0,b.waves-2);
   b.temp=wt==null?8:(wt>=66&&wt<=82)?20:Math.max(0,Math.round(20-2*(wt<66?66-wt:wt-82)));
   var sum=0;(FC_ROWS||FC_SPM[st]||[]).forEach(function(r){var l=fcLv(r[0],st,mo,lat),t=FC_SPX[r[0]];if(!l||!t)return;if(wt!=null&&(wt<t[0]||wt>t[1]))return;sum+=l===3?3:l===2?2:0.5;});
   b.sharks=Math.round(25*Math.min(1,sum/10));
@@ -439,8 +443,8 @@ function fcStrip(lat,lon,w,wv,wt,t,label){
     var st=w.state||'',BM=bbMatch(lat,lon,label,bb),near=BM.near;FC_ROWS=near&&near.speciesRegion?(FC_REG[near.speciesRegion]||null):null;var dp=fcDeep(near),wtf=wt&&wt.f!=null?+wt.f:null,match=null,wtJob=false;
     match=BM.match;if(match&&match.wt!=null){wtf=+match.wt;wtJob=true;}
     var today=new Date().toDateString(),tiles=days.map(function(d,i){
-      var mid=d.start.getTime()+3*36e5,wf=wv&&wv.vals?waveAt(wv.vals,mid):null;wf=wf!=null&&wf>0?wf*wv.k:null;var wfb=false;if(wf==null&&i===0&&match&&match.wv!=null&&match.w&&new Date(match.w.start).toDateString()===d.start.toDateString()){wf=match.wv;wfb=true;}
-      var S=fcScore(st,lat,d,wf,wtf,dp,d.start.getMonth()),sc=S.tot,why=fcWhy(S.b,d.avg,wf,wtf),useBB=false;
+      var mid=d.start.getTime()+3*36e5,wf=wv&&wv.vals?waveAt(wv.vals,mid):null;wf=wf!=null&&wf>0?wf*wv.k:null;var wpF=wv&&wv.pv?waveAt(wv.pv,mid):null,wdF=wv&&wv.dv?waveAt(wv.dv,mid):null,wfb=false;if(wf==null&&i===0&&match&&match.wv!=null&&match.w&&new Date(match.w.start).toDateString()===d.start.toDateString()){wf=match.wv;wfb=true;}
+      if(wfb){wpF=match.wp;wdF=match.wd;}var S=fcScore(st,lat,d,wf,wtf,dp,d.start.getMonth(),wpF,wdF,near&&near.faces),sc=S.tot,why=fcWhy(S.b,d.avg,wf,wtf),useBB=false;
       if(i===0&&match&&match.w&&new Date(match.w.start).toDateString()===d.start.toDateString()){sc=match.score;useBB=true;why=fcWhy(match.parts,match.w&&match.w.avg,match.wv,match.wt);}
       var tc=null;(t&&t.all||[]).some(function(e){if(e.date.getTime()>=d.start.getTime()&&e.date.getTime()<=d.start.getTime()+6*36e5){tc=e;return true;}return false;});
       var lbl=d.start.toDateString()===today?'Tonight':i===0||(i===1&&days[0].start.toDateString()===today)?'Tomorrow':d.start.toLocaleDateString(undefined,{weekday:'short'});
