@@ -1,8 +1,17 @@
 {
  "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
- "version": "52",
- "date": "2026-11-29",
+ "version": "53",
+ "date": "2026-12-03",
  "updates": [
+  {
+   "date": "2026-12-03",
+   "notes": [
+    "The Drop Score now reads the swell, not just its height. Long-period swell breaks bigger and pulls weights harder, so it scores lower. Swell hitting your beach head-on counts more than swell running along it or coming from behind.",
+    "Short, choppy wind waves now take a small hit too. The 7-evening outlook uses the same wave math.",
+    "Water clarity now accounts for which way the swell hits the beach, so angled swell stirs up less sand.",
+    "Local shark guides are now listed on their beaches in Florida, Alabama and Texas. Look for \"Book a local guide\" and tap to call."
+   ]
+  },
   {
    "date": "2026-11-29",
    "notes": [
