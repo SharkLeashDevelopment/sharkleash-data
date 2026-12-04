@@ -1,97 +1,98 @@
 {
- "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
- "version": "53",
- "date": "2026-12-03",
- "updates": [
-  {
-   "date": "2026-12-03",
-   "notes": [
-    "The Drop Score now reads the swell, not just its height. Long-period swell breaks bigger and pulls weights harder, so it scores lower. Swell hitting your beach head-on counts more than swell running along it or coming from behind.",
-    "Short, choppy wind waves now take a small hit too. The 7-evening outlook uses the same wave math.",
-    "Water clarity now accounts for which way the swell hits the beach, so angled swell stirs up less sand.",
-    "Local shark guides are now listed on their beaches in Florida, Alabama and Texas. Look for \"Book a local guide\" and tap to call."
-   ]
-  },
-  {
-   "date": "2026-11-29",
-   "notes": [
-    "Every catch stamp now carries its own code (like SL-7K3Q), so we can verify every entry is real. Stamp your catch and post it with #SharkLeashCatch for a shot at a free SharkLeash shirt, drawn Dec 31.",
-    "Shark ID has its own page in the menu and now covers the whole Gulf: the Florida Panhandle and Southwest, Alabama, Mississippi, Louisiana and Texas. It also gets to an answer in fewer taps.",
-    "Fold up any section you don't use. The page remembers how you left it.",
-    "Alabama fixes from local anglers: Fort Morgan is inside Bon Secour refuge, so no drones there, and the Gulf Shores pin moved to Little Lagoon Pass.",
-    "Water clarity and bait reports from anglers on the beach now count more than ones sent from far away, so the reports stay honest."
-   ]
-  },
-  {
-   "date": "2026-11-24",
-   "notes": [
-    "The Drop Score window now follows sunset: it starts about 2 hours before dark (when most anglers set baits) and runs about 4 hours after. In November that's about 3–9 PM; in June about 6 PM to midnight.",
-    "Your drop plan (aim, line drag and spider weight) now shows right at the top of the beach conditions. Tap Full Drop Assist for the rest.",
-    "Save up to 5 beaches with ☆ Save. They show as one-tap buttons under My beaches, so there's no need to pick the state every time.",
-    "White sharks now show in the shark list where and when they typically pass by (Cape Cod in late summer, the Carolinas and Florida in winter). They're a prohibited species: never target one, and cut the leader if you hook one."
-   ]
-  },
-  {
-   "date": "2026-11-24",
-   "notes": [
-    "Checked a beach last night? The next time you open the app, it asks how it went. One tap logs it under the night you fished, with that night's Drop Score, so every report helps the score learn your beach."
-   ]
-  },
-  {
-   "date": "2026-11-24",
-   "notes": [
-    "7 new beaches fill gaps on the Drop Score map: Shell Point, Keaton Beach, Horseshoe Beach, Cedar Key and Fort Island Gulf Beach on Florida's Big Bend, Flamingo in the Everglades, and Rockport Beach, TX. The thin line on the map now means a stretch we don't score (marsh, bay or no beach access)."
-   ]
-  },
-  {
-   "date": "2026-11-24",
-   "notes": [
-    "New Drop Score map: flip the map from Shark water to Drop Score and the whole coast lights up by tonight's (or this morning's) conditions. Green is go, gray is banned or no drones. Tap the shoreline for the beach's score."
-   ]
-  },
-  {
-   "date": "2026-11-22",
-   "notes": [
-    "Every beach now shows when its state's rules were last checked, plus a \"Rule wrong or changed? Tell us\" button. Anglers on the beach help keep the rules right.",
-    "Seasonal beach rules: Pawleys Island's shark ban only runs May–September, so it now gets a Drop Score the rest of the year. New beach: Garden City Beach South (the Georgetown County end, no ban)."
-   ]
-  },
-  {
-   "date": "2026-11-21",
-   "notes": [
-    "Tides now show as a curve for the next day, with your 4–10 PM drop window shaded and a dot for where the tide is right now."
-   ]
-  },
-  {
-   "date": "2026-11-20",
-   "notes": [
-    "Gulf Coast beaches (Florida's Gulf side to Texas) now get the high-tide bonus in the Drop Score, like the Atlantic always has.",
-    "New: Past Years. See how tonight's date fished over the last 5 years and the best weeks of the year at your beach.",
-    "Tap any week on the Past Years chart to see every night that week, then tap a night for its wind, surf, water temp and tide.",
-    "Past Years now adds a new night every day."
-   ]
-  },
-  {
-   "date": "2026-11-18",
-   "notes": [
-    "Weather alerts: every active NWS flood, storm, marine and surf alert for your beach's area.",
-    "Tonight's rank: see where your beach places among all the beaches we score.",
-    "Water temp now uses your beach's ocean reading instead of far-off bay sensors."
-   ]
-  },
-  {
-   "date": "2026-11-17",
-   "notes": [
-    "56 more beaches: 237 from Maine to Texas."
-   ]
-  },
-  {
-   "date": "2026-11-13",
-   "notes": [
-    "The Drop Score now counts bait running and a high tide in the evening window.",
-    "Too windy to fly: evenings averaging 25 mph or more are capped.",
-    "\"Bait showing tonight?\" Your yes/no reports now update the score."
-   ]
-  }
- ]
+  "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
+  "version": "54",
+  "date": "2026-12-03",
+  "updates": [
+    {
+      "date": "2026-12-03",
+      "notes": [
+        "Past years now shows how many years each week was good (80+), not just the average. Best weeks are ranked by how reliable they are, and you'll see a note when the last 2 years broke from the pattern.",
+        "The Drop Score now reads the swell, not just its height. Long-period swell breaks bigger and pulls weights harder, so it scores lower. Swell hitting your beach head-on counts more than swell running along it or coming from behind.",
+        "Short, choppy wind waves now take a small hit too. The 7-evening outlook uses the same wave math.",
+        "Water clarity now accounts for which way the swell hits the beach, so angled swell stirs up less sand.",
+        "Local shark guides are now listed on their beaches in Florida, Alabama and Texas. Look for \"Book a local guide\" and tap to call."
+      ]
+    },
+    {
+      "date": "2026-11-29",
+      "notes": [
+        "Every catch stamp now carries its own code (like SL-7K3Q), so we can verify every entry is real. Stamp your catch and post it with #SharkLeashCatch for a shot at a free SharkLeash shirt, drawn Dec 31.",
+        "Shark ID has its own page in the menu and now covers the whole Gulf: the Florida Panhandle and Southwest, Alabama, Mississippi, Louisiana and Texas. It also gets to an answer in fewer taps.",
+        "Fold up any section you don't use. The page remembers how you left it.",
+        "Alabama fixes from local anglers: Fort Morgan is inside Bon Secour refuge, so no drones there, and the Gulf Shores pin moved to Little Lagoon Pass.",
+        "Water clarity and bait reports from anglers on the beach now count more than ones sent from far away, so the reports stay honest."
+      ]
+    },
+    {
+      "date": "2026-11-24",
+      "notes": [
+        "The Drop Score window now follows sunset: it starts about 2 hours before dark (when most anglers set baits) and runs about 4 hours after. In November that's about 3–9 PM; in June about 6 PM to midnight.",
+        "Your drop plan (aim, line drag and spider weight) now shows right at the top of the beach conditions. Tap Full Drop Assist for the rest.",
+        "Save up to 5 beaches with ☆ Save. They show as one-tap buttons under My beaches, so there's no need to pick the state every time.",
+        "White sharks now show in the shark list where and when they typically pass by (Cape Cod in late summer, the Carolinas and Florida in winter). They're a prohibited species: never target one, and cut the leader if you hook one."
+      ]
+    },
+    {
+      "date": "2026-11-24",
+      "notes": [
+        "Checked a beach last night? The next time you open the app, it asks how it went. One tap logs it under the night you fished, with that night's Drop Score, so every report helps the score learn your beach."
+      ]
+    },
+    {
+      "date": "2026-11-24",
+      "notes": [
+        "7 new beaches fill gaps on the Drop Score map: Shell Point, Keaton Beach, Horseshoe Beach, Cedar Key and Fort Island Gulf Beach on Florida's Big Bend, Flamingo in the Everglades, and Rockport Beach, TX. The thin line on the map now means a stretch we don't score (marsh, bay or no beach access)."
+      ]
+    },
+    {
+      "date": "2026-11-24",
+      "notes": [
+        "New Drop Score map: flip the map from Shark water to Drop Score and the whole coast lights up by tonight's (or this morning's) conditions. Green is go, gray is banned or no drones. Tap the shoreline for the beach's score."
+      ]
+    },
+    {
+      "date": "2026-11-22",
+      "notes": [
+        "Every beach now shows when its state's rules were last checked, plus a \"Rule wrong or changed? Tell us\" button. Anglers on the beach help keep the rules right.",
+        "Seasonal beach rules: Pawleys Island's shark ban only runs May–September, so it now gets a Drop Score the rest of the year. New beach: Garden City Beach South (the Georgetown County end, no ban)."
+      ]
+    },
+    {
+      "date": "2026-11-21",
+      "notes": [
+        "Tides now show as a curve for the next day, with your 4–10 PM drop window shaded and a dot for where the tide is right now."
+      ]
+    },
+    {
+      "date": "2026-11-20",
+      "notes": [
+        "Gulf Coast beaches (Florida's Gulf side to Texas) now get the high-tide bonus in the Drop Score, like the Atlantic always has.",
+        "New: Past Years. See how tonight's date fished over the last 5 years and the best weeks of the year at your beach.",
+        "Tap any week on the Past Years chart to see every night that week, then tap a night for its wind, surf, water temp and tide.",
+        "Past Years now adds a new night every day."
+      ]
+    },
+    {
+      "date": "2026-11-18",
+      "notes": [
+        "Weather alerts: every active NWS flood, storm, marine and surf alert for your beach's area.",
+        "Tonight's rank: see where your beach places among all the beaches we score.",
+        "Water temp now uses your beach's ocean reading instead of far-off bay sensors."
+      ]
+    },
+    {
+      "date": "2026-11-17",
+      "notes": [
+        "56 more beaches: 237 from Maine to Texas."
+      ]
+    },
+    {
+      "date": "2026-11-13",
+      "notes": [
+        "The Drop Score now counts bait running and a high tide in the evening window.",
+        "Too windy to fly: evenings averaging 25 mph or more are capped.",
+        "\"Bait showing tonight?\" Your yes/no reports now update the score."
+      ]
+    }
+  ]
 }
