@@ -29,6 +29,36 @@
       "checked": "2026-12-04",
       "until": "2026-12-31",
       "verified": false
+    },
+    {
+      "id": "ma-dmf-shore-shark-2027",
+      "title": "Massachusetts: proposed statewide rules for shore-based shark fishing (2027)",
+      "status": "Proposed by DMF; public hearings expected this winter",
+      "stage": "proposed",
+      "states": [
+        "MA"
+      ],
+      "headline": "Shore fishing for sharks in Massachusetts? New statewide rules are proposed for 2027.",
+      "what": "The Division of Marine Fisheries has proposed new rules for shore-based shark fishing, presented to the Marine Fisheries Advisory Commission on Oct 22, 2026. Public hearings come next.",
+      "changes": "From shore, baits could only be cast out (no kayak or other mechanized drops). Liquid or blood-based chum would be banned. The current wire-leader limit (no metal leader over 18 inches with a hook gap over 5/8 inch) would go statewide, and the leader limit could drop to as short as 12 inches. Using striped bass as bait or chum would be banned.",
+      "decides": "Massachusetts Division of Marine Fisheries, with a vote by the Marine Fisheries Advisory Commission",
+      "howTo": "Hearing dates aren't posted yet. When they are, DMF takes written comments by email to marine.fish@mass.gov, to the attention of Director McKiernan. Say in your own words how you fish and what these changes would mean for you.",
+      "contacts": [
+        {
+          "name": "Massachusetts Division of Marine Fisheries",
+          "role": "takes written public comments",
+          "email": "marine.fish@mass.gov",
+          "url": "https://www.mass.gov/info-details/proposed-amendments-to-division-of-marine-fisheries-regulations"
+        }
+      ],
+      "emailSubject": "Comment on proposed recreational shark fishing rules",
+      "source": {
+        "title": "DMF memo, Oct 14, 2026: Proposals to Amend Recreational Shark Fishing Regulations (October 2026 MFAC meeting materials)",
+        "url": "https://www.mass.gov/doc/october-2026-mfac-materials/download"
+      },
+      "checked": "2026-12-04",
+      "until": "2027-06-30",
+      "verified": true
     }
   ]
 }
