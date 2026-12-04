@@ -1,5 +1,5 @@
 {
- "_readme": "SharkLeash data for the laws map, conditions panel and Shark Water. Edit text, then set lastVerified (YYYY-MM-DD) on anything you checked. States: category must be a key in categories; drone.status is ban, limit or none. Beaches: state is the 2-letter code; depth is yards from the low-tide waterline to 10 ft and 15 ft (write \">2543\" when it never gets that deep within that distance; confidence is high, medium, low or inlet; noDrones names the park where drones are banned and keeps the beach out of the Best Beaches Top 5, unless privateLaunch is true, meaning anglers can launch from private property next to the park, so the beach stays in with a private-property note). speciesByMonth: per state, [species code, 12 digits Jan..Dec] where 0 absent, 1 occasional, 2 common, 3 peak. Gulf beaches carry speciesRegion (key in speciesByRegion; falls back to the state in speciesByMonth). Any beach can carry optional localBan (shark fishing banned there; kept out of Top 5). protected lists species each state bans from harvest beyond the coast-wide sandbar, sand tiger and dusky. faces: compass direction (degrees) the beach looks out to open water; Drop Assist uses it near the beach. baitByRegion: per region, [bait code, 12 digits Jan..Dec] with 0 absent, 1 occasional, 2 common, 3 peak (estimates, not survey data); codes are in baitSpecies. baitRules: bait-catching rules shown to anglers only; they never change the Drop Score. Season strings taper: a month at 0 next to a month at 2 or 3 should be 1 (migrations don't stop in one month). Apply any season or temperature fix to every state and region, not just the beach that exposed it. nws: [land forecast zone, county zone] for the beach, used to look up NWS alerts (floods, rip currents, surf) because many beach points sit just offshore in a marine zone; offshore islands with no land zone have none. id: each beach's PERMANENT id (lowercase name-state, e.g. nags-head-nc). Never change an id, even if you rename the beach; history, reports and the Past Years files are linked by it. A new beach gets a new id. A localBan can have banMonths (1-12, e.g. [5,6,7,8,9] for May-Sept): the ban only applies in those months, Eastern time; outside them the beach is scored and shows the rule as seasonal.",
+ "_readme": "SharkLeash data for the laws map, conditions panel and Shark Water. Edit text, then set lastVerified (YYYY-MM-DD) on anything you checked. States: category must be a key in categories; drone.status is ban, limit or none. Beaches: state is the 2-letter code; depth is yards from the low-tide waterline to 10 ft and 15 ft (write \">2543\" when it never gets that deep within that distance; confidence is high, medium, low or inlet; noDrones names the park where drones are banned and keeps the beach out of the Best Beaches Top 5, unless privateLaunch is true, meaning anglers can launch from private property next to the park, so the beach stays in with a private-property note). speciesByMonth: per state, [species code, 12 digits Jan..Dec] where 0 absent, 1 occasional, 2 common, 3 peak. Gulf beaches carry speciesRegion (key in speciesByRegion; falls back to the state in speciesByMonth). Any beach can carry optional localBan (shark fishing banned there; kept out of Top 5). protected lists species each state bans from harvest beyond the coast-wide sandbar, sand tiger and dusky. faces: compass direction (degrees) the beach looks out to open water; Drop Assist uses it near the beach. baitByRegion: per region, [bait code, 12 digits Jan..Dec] with 0 absent, 1 occasional, 2 common, 3 peak (estimates, not survey data); codes are in baitSpecies. baitRules: bait-catching rules shown to anglers only; they never change the Drop Score. Season strings taper: a month at 0 next to a month at 2 or 3 should be 1 (migrations don't stop in one month). Apply any season or temperature fix to every state and region, not just the beach that exposed it. nws: [land forecast zone, county zone] for the beach, used to look up NWS alerts (floods, rip currents, surf) because many beach points sit just offshore in a marine zone; offshore islands with no land zone have none. id: each beach's PERMANENT id (lowercase name-state, e.g. nags-head-nc). Never change an id, even if you rename the beach; history, reports and the Past Years files are linked by it. A new beach gets a new id. A localBan can have banMonths (1-12, e.g. [5,6,7,8,9] for May-Sept): the ban only applies in those months, Eastern time; outside them the beach is scored and shows the rule as seasonal. localRules: plain-language local and land-manager rules for the beach (from posted code, park rules or agency regs), shown on the conditions panel. rulesStatus: posted (a local rule is posted), none (nothing posted) or unverified (local code not online). rulesChecked: date the posted-law check was done.",
  "lastVerified": "2026-11-18",
  "coastWide": "most states require non-offset, non-stainless (corrodible) circle hooks when fishing sharks with natural bait, and it's good practice everywhere. Shortfin mako can't be kept. Sandbar, sand tiger and dusky are prohibited and the most common from shore. Keep any shark you're releasing in the water. Drones are banned in every National Seashore, and FAA drone rules apply everywhere.",
  "categories": {
@@ -968,7 +968,10 @@
    "nws": [
     "MEZ029",
     "MEC009"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "reid-state-park-me",
@@ -986,7 +989,11 @@
    "nws": [
     "MEZ025",
     "MEC023"
-   ]
+   ],
+   "noDrones": "Reid State Park",
+   "localRules": "Maine state park: no recreational drones (Bureau of Parks and Lands policy).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "popham-beach-me",
@@ -1004,7 +1011,11 @@
    "nws": [
     "MEZ025",
     "MEC023"
-   ]
+   ],
+   "noDrones": "Popham Beach State Park",
+   "localRules": "Maine state park: no recreational drones (Bureau of Parks and Lands policy). Phippsburg town code isn't online.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "higgins-beach-me",
@@ -1022,7 +1033,10 @@
    "nws": [
     "MEZ024",
     "MEC005"
-   ]
+   ],
+   "localRules": "Scarborough's town code isn't online, so local rules couldn't be checked.",
+   "rulesStatus": "unverified",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "old-orchard-beach-me",
@@ -1040,7 +1054,10 @@
    "nws": [
     "MEZ023",
     "MEC031"
-   ]
+   ],
+   "localRules": "Old Orchard Beach: no fishing on the beach 9 AM to 5 PM, Memorial Day to Labor Day, unless a safety officer allows it (§42-144).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "ogunquit-me",
@@ -1058,7 +1075,9 @@
    "nws": [
     "MEZ023",
     "MEC031"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "rye-harbor-nh",
@@ -1075,7 +1094,10 @@
    "nws": [
     "NHZ014",
     "NHC015"
-   ]
+   ],
+   "localRules": "New Hampshire state park areas: no drone launch or landing (NH parks policy).",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "hampton-beach-nh",
@@ -1092,7 +1114,10 @@
    "nws": [
     "NHZ014",
     "NHC015"
-   ]
+   ],
+   "localRules": "New Hampshire state park areas: no drone launch or landing (NH parks policy). Town code: nothing on shark fishing.",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "salisbury-beach-ma",
@@ -1109,7 +1134,10 @@
    "nws": [
     "MAZ007",
     "MAC009"
-   ]
+   ],
+   "localRules": "Massachusetts DCR beach: no launching or landing aircraft on DCR property (302 CMR 12.04).",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "plum-island-ma",
@@ -1126,7 +1154,12 @@
    "nws": [
     "MAZ007",
     "MAC009"
-   ]
+   ],
+   "noDrones": "Parker River NWR",
+   "privateLaunch": true,
+   "localRules": "Parker River National Wildlife Refuge (south part of the island): no drone takeoff or landing (50 CFR 27.34). Newburyport: fishing at Plum Island Point stops when officials order it (§4-101).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "nantasket-beach-ma",
@@ -1143,7 +1176,10 @@
    "nws": [
     "MAZ019",
     "MAC023"
-   ]
+   ],
+   "localRules": "Massachusetts DCR beach: no launching or landing aircraft on DCR property (302 CMR 12.04).",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "duxbury-beach-ma",
@@ -1160,7 +1196,10 @@
    "nws": [
     "MAZ019",
     "MAC023"
-   ]
+   ],
+   "localRules": "Duxbury's town code and Duxbury Beach Reservation rules couldn't be checked online.",
+   "rulesStatus": "unverified",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "race-point-ma",
@@ -1178,7 +1217,10 @@
    "nws": [
     "MAZ022",
     "MAC001"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). Massachusetts: no shark fishing from shore here with heavy gear (hook gap over 5/8\" plus a wire or metal leader over 18\"), 322 CMR 6.37. A statewide version is proposed for 2027.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "nauset-beach-ma",
@@ -1196,7 +1238,10 @@
    "nws": [
     "MAZ022",
     "MAC001"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). Massachusetts: no shark fishing from shore here with heavy gear (hook gap over 5/8\" plus a wire or metal leader over 18\"), 322 CMR 6.37. A statewide version is proposed for 2027. The town-run part of Nauset Beach (Orleans) is outside park land.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "sandy-neck-ma",
@@ -1213,7 +1258,11 @@
    "nws": [
     "MAZ022",
     "MAC001"
-   ]
+   ],
+   "noDrones": "Barnstable town beach",
+   "localRules": "Barnstable: no drones on or from town bathing beaches without the Town Manager's OK (§401A-6). Massachusetts: no shark fishing from shore here with heavy gear (hook gap over 5/8\" plus a wire or metal leader over 18\"), 322 CMR 6.37. A statewide version is proposed for 2027.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "chatham-ma",
@@ -1230,7 +1279,12 @@
    "nws": [
     "MAZ022",
     "MAC001"
-   ]
+   ],
+   "noDrones": "Monomoy NWR",
+   "privateLaunch": true,
+   "localRules": "Massachusetts: no shark fishing from shore here with heavy gear (hook gap over 5/8\" plus a wire or metal leader over 18\"), 322 CMR 6.37. A statewide version is proposed for 2027. Monomoy National Wildlife Refuge: no drone takeoff or landing (50 CFR 27.34).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "horseneck-beach-ma",
@@ -1247,7 +1301,10 @@
    "nws": [
     "MAZ020",
     "MAC005"
-   ]
+   ],
+   "localRules": "Massachusetts DCR beach: no launching or landing aircraft on DCR property (302 CMR 12.04). Outside the Cape Cod heavy-gear shark area.",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "great-point-nantucket-ma",
@@ -1264,7 +1321,10 @@
    "nws": [
     "MAZ024",
     "MAC019"
-   ]
+   ],
+   "localRules": "Nantucket was added to the Massachusetts heavy-gear shark rule by an emergency rule on July 31, 2026; that emergency rule ran out at the end of October. DMF has proposed a statewide version for 2027. Trustees of Reservations property rules weren't checked.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "wasque-martha-s-vineyard-ma",
@@ -1281,7 +1341,10 @@
    "nws": [
     "MAZ023",
     "MAC007"
-   ]
+   ],
+   "localRules": "Edgartown and Trustees of Reservations rules couldn't be checked online. Martha's Vineyard is in the 2027 statewide shark-gear proposal.",
+   "rulesStatus": "unverified",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "narragansett-ri",
@@ -1298,7 +1361,10 @@
    "nws": [
     "RIZ006",
     "RIC009"
-   ]
+   ],
+   "localRules": "Narragansett: drone limits within 1,000 ft of the town beach during beach season (§46-16).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "east-matunuck-ri",
@@ -1315,7 +1381,11 @@
    "nws": [
     "RIZ006",
     "RIC009"
-   ]
+   ],
+   "noDrones": "East Matunuck State Beach",
+   "localRules": "Rhode Island state beach: drones need written permission from the state (250-RICR-100-00-7.7).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "charlestown-breachway-ri",
@@ -1332,7 +1402,11 @@
    "nws": [
     "RIZ006",
     "RIC009"
-   ]
+   ],
+   "noDrones": "Charlestown Breachway State Beach",
+   "localRules": "Rhode Island state beach: drones need written permission from the state (250-RICR-100-00-7.7).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "misquamicut-ri",
@@ -1349,7 +1423,11 @@
    "nws": [
     "RIZ006",
     "RIC009"
-   ]
+   ],
+   "noDrones": "Misquamicut State Beach",
+   "localRules": "Rhode Island state beach: drones need written permission from the state (250-RICR-100-00-7.7).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "block-island-crescent-beach-ri",
@@ -1366,7 +1444,9 @@
    "nws": [
     "RIZ008",
     "RIC009"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "ocean-beach-park-ct",
@@ -1384,7 +1464,9 @@
    "nws": [
     "CTZ012",
     "CTC011"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "hammonasset-ct",
@@ -1402,7 +1484,11 @@
    "nws": [
     "CTZ010",
     "CTC009"
-   ]
+   ],
+   "noDrones": "Hammonasset Beach State Park",
+   "localRules": "Connecticut state park: no drones (RCSA 23-4-1).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "silver-sands-ct",
@@ -1420,7 +1506,11 @@
    "nws": [
     "CTZ010",
     "CTC009"
-   ]
+   ],
+   "noDrones": "Silver Sands State Park",
+   "localRules": "Connecticut state park: no drones (RCSA 23-4-1).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "montauk-ny",
@@ -1437,7 +1527,10 @@
    "nws": [
     "NYZ081",
     "NYC103"
-   ]
+   ],
+   "localRules": "New York state park: drones need written approval or a permit from State Parks. (state park parts only). Town: nothing on shark fishing.",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "shinnecock-inlet-ny",
@@ -1452,7 +1545,11 @@
    "nws": [
     "NYZ081",
     "NYC103"
-   ]
+   ],
+   "noDrones": "Suffolk County park",
+   "localRules": "Suffolk County parks: drones need a county permit (§643-23). Southampton: no drones within 2 miles of the airport (§283-13).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "moriches-inlet-ny",
@@ -1467,7 +1564,11 @@
    "nws": [
     "NYZ081",
     "NYC103"
-   ]
+   ],
+   "noDrones": "Suffolk County park",
+   "localRules": "Suffolk County parks: drones need a county permit (§643-23).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "smith-point-ny",
@@ -1484,7 +1585,11 @@
    "nws": [
     "NYZ081",
     "NYC103"
-   ]
+   ],
+   "noDrones": "Smith Point County Park",
+   "localRules": "Suffolk County parks: drones need a county permit (§643-23). East of the county park, Fire Island National Seashore land bans drones (NPS).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "robert-moses-sp-ny",
@@ -1501,7 +1606,11 @@
    "nws": [
     "NYZ080",
     "NYC103"
-   ]
+   ],
+   "noDrones": "Robert Moses State Park",
+   "localRules": "New York state park: drones need written approval or a permit from State Parks.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "long-beach-ny",
@@ -1518,7 +1627,10 @@
    "nws": [
     "NYZ179",
     "NYC059"
-   ]
+   ],
+   "localRules": "City of Long Beach code isn't online, so local rules couldn't be checked.",
+   "rulesStatus": "unverified",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "jones-beach-ny",
@@ -1535,7 +1647,11 @@
    "nws": [
     "NYZ179",
     "NYC059"
-   ]
+   ],
+   "noDrones": "Jones Beach State Park",
+   "localRules": "New York state park: drones need written approval or a permit from State Parks. Hempstead (Point Lookout): drones restricted at town facilities (§77-8).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "rockaway-beach-ny",
@@ -1552,7 +1668,11 @@
    "nws": [
     "NYZ178",
     "NYC081"
-   ]
+   ],
+   "noDrones": "NYC beach",
+   "localRules": "New York City: drones may only take off and land at city-designated sites with an NYPD permit (Admin. Code §10-126).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "fort-tilden-ny",
@@ -1570,7 +1690,10 @@
    "nws": [
     "NYZ178",
     "NYC081"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). Gateway NRA: fishing access and beach-driving permits apply.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "breezy-point-ny",
@@ -1588,7 +1711,10 @@
    "nws": [
     "NYZ178",
     "NYC081"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). Gateway NRA: fishing access and beach-driving permits apply.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "sandy-hook-nj",
@@ -1606,7 +1732,10 @@
    "nws": [
     "NJZ014",
     "NJC025"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). After-hours fishing needs a Gateway NRA access permit.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "asbury-park-nj",
@@ -1623,7 +1752,11 @@
    "nws": [
     "NJZ014",
     "NJC025"
-   ]
+   ],
+   "noDrones": "Asbury Park beach",
+   "localRules": "Asbury Park: no drones on the beach without permission (§5-4.23).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "manasquan-inlet-nj",
@@ -1640,7 +1773,11 @@
    "nws": [
     "NJZ014",
     "NJC025"
-   ]
+   ],
+   "noDrones": "Manasquan / Point Pleasant Beach beaches",
+   "localRules": "Manasquan: drones restricted on beach areas (§12-4.27). Point Pleasant Beach: no drones on the beach without permission (§21-1.4).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "point-pleasant-beach-nj",
@@ -1657,7 +1794,11 @@
    "nws": [
     "NJZ026",
     "NJC029"
-   ]
+   ],
+   "noDrones": "Point Pleasant Beach",
+   "localRules": "Point Pleasant Beach: no bringing or flying a drone on the beach without permission (§21-1.4).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "seaside-heights-nj",
@@ -1674,7 +1815,11 @@
    "nws": [
     "NJZ026",
     "NJC029"
-   ]
+   ],
+   "noDrones": "Seaside Heights beach",
+   "localRules": "Seaside Heights: drones on the beach and boardwalk are regulated (Ch. 217, §33-8).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "island-beach-sp-nj",
@@ -1691,7 +1836,11 @@
    "nws": [
     "NJZ026",
     "NJC029"
-   ]
+   ],
+   "noDrones": "Island Beach State Park",
+   "localRules": "Island Beach State Park: no drones without approval (park policy 2.38). Surf fishing only in designated areas; the park is closed 8 PM to 8 AM except to fishing-permit holders (N.J.A.C. 7:2-16.3).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "barnegat-light-nj",
@@ -1708,7 +1857,9 @@
    "nws": [
     "NJZ026",
     "NJC029"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "beach-haven-lbi-nj",
@@ -1725,7 +1876,11 @@
    "nws": [
     "NJZ026",
     "NJC029"
-   ]
+   ],
+   "noDrones": "Beach Haven beach",
+   "localRules": "Beach Haven: no drones on the beach (§55-2).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "holgate-lbi-nj",
@@ -1742,7 +1897,11 @@
    "nws": [
     "NJZ026",
     "NJC029"
-   ]
+   ],
+   "noDrones": "Long Beach Township beaches / Forsythe NWR",
+   "localRules": "Long Beach Township: no drone takeoff or landing on any beach or dune, and no flying within 100 ft of people (§57-2). The Holgate tip is Forsythe National Wildlife Refuge: no drone takeoff or landing.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "brigantine-nj",
@@ -1759,7 +1918,9 @@
    "nws": [
     "NJZ025",
     "NJC001"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "atlantic-city-nj",
@@ -1776,7 +1937,9 @@
    "nws": [
     "NJZ025",
     "NJC001"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "ocean-city-nj",
@@ -1793,7 +1956,10 @@
    "nws": [
     "NJZ024",
     "NJC009"
-   ]
+   ],
+   "localRules": "Ocean City: drones banned in the airspace near the municipal airport (§4-43).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "sea-isle-city-nj",
@@ -1810,7 +1976,10 @@
    "nws": [
     "NJZ024",
     "NJC009"
-   ]
+   ],
+   "localRules": "Sea Isle City's 2022 shark-fishing ban is not in the current town code.",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "avalon-nj",
@@ -1827,7 +1996,9 @@
    "nws": [
     "NJZ024",
     "NJC009"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "wildwood-nj",
@@ -1844,7 +2015,11 @@
    "nws": [
     "NJZ024",
     "NJC009"
-   ]
+   ],
+   "noDrones": "Wildwood beach",
+   "localRules": "Wildwood: no drones on the beach except as permitted (§4-1.8). North Wildwood and Wildwood Crest: nothing.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "cape-may-nj",
@@ -1861,7 +2036,9 @@
    "nws": [
     "NJZ024",
     "NJC009"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "cape-henlopen-de",
@@ -1878,7 +2055,11 @@
    "nws": [
     "DEZ004",
     "DEC005"
-   ]
+   ],
+   "noDrones": "Cape Henlopen State Park",
+   "localRules": "Delaware state park: no drone launch or landing without the Director's consent (7 DE Admin. Code 9201-13). A state rule change is in progress (docket 2025-R-P-0017). Surf-fishing vehicle rules apply.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "rehoboth-beach-de",
@@ -1895,7 +2076,10 @@
    "nws": [
     "DEZ004",
     "DEC005"
-   ]
+   ],
+   "localRules": "Rehoboth Beach: \"No person shall operate a drone\" (§195-2), apparently on the beach and boardwalk; exact scope unconfirmed.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "dewey-beach-de",
@@ -1912,7 +2096,9 @@
    "nws": [
     "DEZ004",
     "DEC005"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "indian-river-inlet-de",
@@ -1929,7 +2115,11 @@
    "nws": [
     "DEZ004",
     "DEC005"
-   ]
+   ],
+   "noDrones": "Delaware Seashore State Park",
+   "localRules": "Delaware state park: no drone launch or landing without the Director's consent (7 DE Admin. Code 9201-13). A state rule change is in progress (docket 2025-R-P-0017).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "bethany-beach-de",
@@ -1946,7 +2136,11 @@
    "nws": [
     "DEZ004",
     "DEC005"
-   ]
+   ],
+   "noDrones": "Bethany Beach beach and boardwalk",
+   "localRules": "Bethany Beach: no small drones over the beach or boardwalk (§212-6).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "fenwick-island-de",
@@ -1963,7 +2157,10 @@
    "nws": [
     "DEZ004",
     "DEC005"
-   ]
+   ],
+   "localRules": "Fenwick Island: drones follow FAA and state rules (§116-9). The state park portion needs the Director's consent.",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "ocean-city-md",
@@ -1981,7 +2178,10 @@
    "nws": [
     "MDZ025",
     "MDC047"
-   ]
+   ],
+   "localRules": "Ocean City: baited hooks can't be sent out by drone, kayak or any vessel (§106-134); no chumming or blood-baiting from the beach or within 600 ft, all year (§106-133); no surf fishing 10 AM to 5:30 PM within 50 yards of swimmers, Memorial Day weekend to Sept 30 (§106-131).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "assateague-md",
@@ -1999,7 +2199,10 @@
    "nws": [
     "MDZ025",
     "MDC047"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "chincoteague-va",
@@ -2017,7 +2220,10 @@
    "nws": [
     "VAZ099",
     "VAC001"
-   ]
+   ],
+   "localRules": "Chincoteague National Wildlife Refuge: no drones; overnight surf fishing needs a refuge permit.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "buckroe-beach-va",
@@ -2034,7 +2240,9 @@
    "nws": [
     "VAZ525",
     "VAC650"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "ocean-view-norfolk-va",
@@ -2051,7 +2259,9 @@
    "nws": [
     "VAZ530",
     "VAC710"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "virginia-beach-oceanfront-va",
@@ -2069,7 +2279,10 @@
    "nws": [
     "VAZ098",
     "VAC810"
-   ]
+   ],
+   "localRules": "Virginia Beach: no fishing for sharks within city limits and 500 yards of the low-water line, and no chum, blood or free-floating bait to attract sharks, from beach, jetty, structure or boat (§6-31; class 3 misdemeanor).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "sandbridge-va",
@@ -2087,7 +2300,10 @@
    "nws": [
     "VAZ098",
     "VAC810"
-   ]
+   ],
+   "localRules": "Virginia Beach: no fishing for sharks within city limits and 500 yards of the low-water line, and no chum, blood or free-floating bait to attract sharks (§6-31; class 3 misdemeanor).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "false-cape-va",
@@ -2105,7 +2321,11 @@
    "nws": [
     "VAZ098",
     "VAC810"
-   ]
+   ],
+   "localBan": "Virginia Beach: no shark fishing within city limits (False Cape is inside the city)",
+   "localRules": "False Cape is inside Virginia Beach city limits: no fishing for sharks within 500 yards of the low-water line (§6-31). Virginia state park: no drones (4VAC5-30-400). Back Bay National Wildlife Refuge: no drone takeoff or landing. Night surf fishing needs a permit.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "corolla-nc",
@@ -2122,7 +2342,9 @@
    "nws": [
     "NCZ102",
     "NCC053"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "duck-nc",
@@ -2139,7 +2361,10 @@
    "nws": [
     "NCZ203",
     "NCC055"
-   ]
+   ],
+   "localRules": "Duck: protects beached sharks (§94.07). Nothing else on shark fishing.",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "kill-devil-hills-nc",
@@ -2156,7 +2381,9 @@
    "nws": [
     "NCZ203",
     "NCC055"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "nags-head-nc",
@@ -2173,7 +2400,10 @@
    "nws": [
     "NCZ203",
     "NCC055"
-   ]
+   ],
+   "localRules": "Nags Head: no bait that attracts sharks from the shore or a pier, 9 AM to 5 PM, May 1 to Oct 31 (§8-10, 2024).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "oregon-inlet-nc",
@@ -2191,7 +2421,10 @@
    "nws": [
     "NCZ205",
     "NCC055"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). Beach-driving permits and seasonal closures apply.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "rodanthe-nc",
@@ -2208,7 +2441,12 @@
    "nws": [
     "NCZ205",
     "NCC055"
-   ]
+   ],
+   "noDrones": "Cape Hatteras NS",
+   "privateLaunch": true,
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). The village is private land; the beach is park land. Beach-driving permits apply.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "avon-nc",
@@ -2227,7 +2465,10 @@
    "nws": [
     "NCZ205",
     "NCC055"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). The village is private land; the beach is park land.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "buxton-nc",
@@ -2246,7 +2487,10 @@
    "nws": [
     "NCZ205",
     "NCC055"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). The village is private land; the beach is park land.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "frisco-nc",
@@ -2265,7 +2509,10 @@
    "nws": [
     "NCZ205",
     "NCC055"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). The village is private land; the beach is park land.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "cape-hatteras-nc",
@@ -2283,7 +2530,10 @@
    "nws": [
     "NCZ205",
     "NCC055"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). Beach-driving permits and seasonal closures apply.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "ocracoke-nc",
@@ -2301,7 +2551,10 @@
    "nws": [
     "NCZ204",
     "NCC095"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). Beach-driving permits and seasonal closures apply.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "cape-lookout-nc",
@@ -2319,7 +2572,10 @@
    "nws": [
     "NCZ196",
     "NCC031"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "atlantic-beach-nc",
@@ -2336,7 +2592,10 @@
    "nws": [
     "NCZ195",
     "NCC031"
-   ]
+   ],
+   "localRules": "Atlantic Beach: the town can close the beach in emergencies, including shark activity (§5-6).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "pine-knoll-shores-nc",
@@ -2353,7 +2612,9 @@
    "nws": [
     "NCZ195",
     "NCC031"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "emerald-isle-nc",
@@ -2370,7 +2631,10 @@
    "nws": [
     "NCZ195",
     "NCC031"
-   ]
+   ],
+   "localRules": "Emerald Isle: no fishing within 200 ft of an ocean pier except from the pier (§5-15); the town manager can restrict chumming or fishing in emergencies (§5-25).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "north-topsail-beach-nc",
@@ -2387,7 +2651,9 @@
    "nws": [
     "NCZ199",
     "NCC133"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "topsail-beach-nc",
@@ -2404,7 +2670,9 @@
    "nws": [
     "NCZ106",
     "NCC141"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "surf-city-nc",
@@ -2421,7 +2689,10 @@
    "nws": [
     "NCZ106",
     "NCC141"
-   ]
+   ],
+   "localRules": "Surf City: the town manager has emergency powers, including over chumming (§4-15).",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "wrightsville-beach-nc",
@@ -2439,7 +2710,10 @@
    "nws": [
     "NCZ108",
     "NCC129"
-   ]
+   ],
+   "localRules": "Wrightsville Beach: no bait that attracts sharks from the shore or a pier, year-round (§92.14).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "carolina-beach-nc",
@@ -2456,7 +2730,10 @@
    "nws": [
     "NCZ108",
     "NCC129"
-   ]
+   ],
+   "localRules": "North Carolina: no shore-based shark fishing tournaments May 1 to Oct 31 (G.S. 113-192).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "kure-beach-nc",
@@ -2473,7 +2750,10 @@
    "nws": [
     "NCZ108",
     "NCC129"
-   ]
+   ],
+   "localRules": "North Carolina: no shore-based shark fishing tournaments May 1 to Oct 31 (G.S. 113-192).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "fort-fisher-nc",
@@ -2490,7 +2770,11 @@
    "nws": [
     "NCZ108",
     "NCC129"
-   ]
+   ],
+   "noDrones": "Fort Fisher State Recreation Area",
+   "localRules": "Fort Fisher State Recreation Area: no drone takeoff or landing (NC state park rules). North Carolina: no shore-based shark fishing tournaments May 1 to Oct 31 (G.S. 113-192).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "bald-head-island-nc",
@@ -2507,7 +2791,10 @@
    "nws": [
     "NCZ110",
     "NCC019"
-   ]
+   ],
+   "localRules": "North Carolina: no shore-based shark fishing tournaments May 1 to Oct 31 (G.S. 113-192).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "caswell-beach-nc",
@@ -2524,7 +2811,10 @@
    "nws": [
     "NCZ110",
     "NCC019"
-   ]
+   ],
+   "localRules": "North Carolina: no shore-based shark fishing tournaments May 1 to Oct 31 (G.S. 113-192).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "holden-beach-nc",
@@ -2541,7 +2831,10 @@
    "nws": [
     "NCZ110",
     "NCC019"
-   ]
+   ],
+   "localRules": "North Carolina: no shore-based shark fishing tournaments May 1 to Oct 31 (G.S. 113-192).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "oak-island-nc",
@@ -2558,7 +2851,10 @@
    "nws": [
     "NCZ110",
     "NCC019"
-   ]
+   ],
+   "localRules": "Oak Island: no chumming and no shark fishing from the town pier (§22-12). North Carolina: no shore-based shark fishing tournaments May 1 to Oct 31 (G.S. 113-192).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "ocean-isle-beach-nc",
@@ -2575,7 +2871,10 @@
    "nws": [
     "NCZ110",
     "NCC019"
-   ]
+   ],
+   "localRules": "North Carolina: no shore-based shark fishing tournaments May 1 to Oct 31 (G.S. 113-192).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "sunset-beach-nc",
@@ -2592,7 +2891,10 @@
    "nws": [
     "NCZ110",
     "NCC019"
-   ]
+   ],
+   "localRules": "Sunset Beach: no surf fishing between 5th and 32nd Streets May 1 to Oct 31, or between 1st and 27th Streets Nov 1 to Apr 30 (§95.40). North Carolina: no shore-based shark fishing tournaments May 1 to Oct 31 (G.S. 113-192).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "north-myrtle-beach-sc",
@@ -2610,7 +2912,10 @@
    "nws": [
     "SCZ054",
     "SCC051"
-   ]
+   ],
+   "localRules": "North Myrtle Beach: no baiting, fishing for, catching or attracting sharks from the shoreline out to 1 mile; release any shark right away (§5-10).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "myrtle-beach-sc",
@@ -2628,7 +2933,10 @@
    "nws": [
     "SCZ054",
     "SCC051"
-   ]
+   ],
+   "localRules": "Myrtle Beach: no trying to catch sharks from a pier, beach or shore, and no baiting or attracting sharks within 1 mile (§5-5).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "surfside-beach-sc",
@@ -2646,7 +2954,10 @@
    "nws": [
     "SCZ054",
     "SCC051"
-   ]
+   ],
+   "localRules": "Surfside Beach: no shark fishing from the beach or pier (§12-63); no surf fishing 10 AM to 5 PM May 15 to Sept 15, or within 300 ft of the pier (§12-62).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "garden-city-beach-sc",
@@ -2664,7 +2975,10 @@
    "nws": [
     "SCZ054",
     "SCC051"
-   ]
+   ],
+   "localRules": "Horry County: no catching sharks from a pier, beach or shore, and no baiting or attracting sharks within 1 mile (§5-11). No drones in county parks without approval. The ban is being challenged in court (Haskins v. Horry County, filed July 2025); it applies until a judge rules.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "garden-city-beach-south-sc",
@@ -2681,7 +2995,10 @@
    "nws": [
     "SCZ056",
     "SCC043"
-   ]
+   ],
+   "localRules": "Georgetown County end: no shark, chum or drone rule found in posted code.",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "huntington-beach-state-park-sc",
@@ -2699,7 +3016,10 @@
     "SCZ056",
     "SCC043"
    ],
-   "noDrones": "SC state park: drone permit likely needed, unconfirmed"
+   "noDrones": "Huntington Beach State Park",
+   "localRules": "SC state park: park policy bars recreational drones (contact the park). This is park policy, not a written regulation.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "litchfield-beach-sc",
@@ -2716,7 +3036,9 @@
    "nws": [
     "SCZ056",
     "SCC043"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "pawleys-island-sc",
@@ -2741,7 +3063,10 @@
    "nws": [
     "SCZ056",
     "SCC043"
-   ]
+   ],
+   "localRules": "Pawleys Island: no shark fishing within 1 mile of the public beach May 1 to Sept 30, and no chumming for sharks at any time (§28-2).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "isle-of-palms-sc",
@@ -2749,7 +3074,6 @@
    "state": "SC",
    "lat": 32.786,
    "lon": -79.785,
-   "localBan": "Isle of Palms: Ord. 2025-07 restricts shark fishing and bans drone-dropped baits",
    "depth": {
     "to10ftYd": 355,
     "to15ftYd": 1941,
@@ -2759,7 +3083,11 @@
    "nws": [
     "SCZ150",
     "SCC019"
-   ]
+   ],
+   "noDrones": "Isle of Palms: baits must be hand-cast",
+   "localRules": "Isle of Palms: only traditional rod-and-reel hand casting from the pier, beach or shore: no drones, kayaks or other devices to carry bait out (§7-3-23). Officers can order fishing stopped. News-reported shark hours and a 600-ft chum rule are not in the posted code.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "sullivan-s-island-sc",
@@ -2776,7 +3104,10 @@
    "nws": [
     "SCZ150",
     "SCC019"
-   ]
+   ],
+   "localRules": "Sullivan's Island: a drone-fishing ordinance (2026-05) was tabled Aug 18, 2026. Nothing in the posted code now.",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "folly-beach-sc",
@@ -2793,7 +3124,10 @@
    "nws": [
     "SCZ150",
     "SCC019"
-   ]
+   ],
+   "localRules": "Folly Beach: no surf fishing and no catching sharks in the swim zone (3rd St East to 3rd St West) (§151.04); no shark fishing from the pier (§151.07); keep a safe distance from people.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "kiawah-island-sc",
@@ -2810,7 +3144,11 @@
    "nws": [
     "SCZ150",
     "SCC019"
-   ]
+   ],
+   "noDrones": "Kiawah Island",
+   "localRules": "Kiawah Island: no chumming on the beach or within 600 ft (§15-508, 2026); no drones without a town exemption or permit (§7-302).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "edisto-beach-sc",
@@ -2827,7 +3165,10 @@
    "nws": [
     "SCZ149",
     "SCC029"
-   ]
+   ],
+   "localRules": "Edisto Beach: no chum for shark fishing in town waters (§10-31). Nearby Seabrook Island: no chumming within 600 ft (§32-56).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "hunting-island-sc",
@@ -2844,7 +3185,11 @@
    "nws": [
     "SCZ148",
     "SCC013"
-   ]
+   ],
+   "noDrones": "Hunting Island State Park",
+   "localRules": "Hunting Island State Park: park policy bars drones. Beaufort County: no shark fishing from a public beach within half a mile of a designated swim area, Mar 15 to Oct 15 (§90-63); the county rule may not apply inside the park.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "hilton-head-sc",
@@ -2862,7 +3207,10 @@
    "nws": [
     "SCZ148",
     "SCC013"
-   ]
+   ],
+   "localRules": "Hilton Head Island: no baiting or fishing for sharks from the beach or within 400 yards of the water's edge (§8-1-211).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "tybee-island-ga",
@@ -2870,7 +3218,6 @@
    "state": "GA",
    "lat": 32.006,
    "lon": -80.845,
-   "localBan": "Tybee Island: shark fishing prohibited from public beaches, docks and piers",
    "depth": {
     "to10ftYd": 1066,
     "to15ftYd": 2160,
@@ -2880,7 +3227,10 @@
    "nws": [
     "GAZ219",
     "GAC051"
-   ]
+   ],
+   "localRules": "Tybee Island repealed its shark-fishing ban (Ord. 2021-22). Nothing in the posted code now.",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "st-simons-island-ga",
@@ -2897,7 +3247,9 @@
    "nws": [
     "GAZ154",
     "GAC127"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "jekyll-island-ga",
@@ -2915,7 +3267,10 @@
    "nws": [
     "GAZ154",
     "GAC127"
-   ]
+   ],
+   "localRules": "Jekyll Island Authority: no recreational drones.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "cumberland-island-ga",
@@ -2933,7 +3288,10 @@
    "nws": [
     "GAZ166",
     "GAC039"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). Fishing is allowed, including from docks when safe.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "amelia-island-fl",
@@ -2950,7 +3308,10 @@
    "nws": [
     "FLZ124",
     "FLC089"
-   ]
+   ],
+   "localRules": "Fernandina Beach and Nassau County can close the beach for sharks. Fort Clinch State Park: no drone launch or landing (62D-2.014).",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "little-talbot-island-fl",
@@ -2967,7 +3328,11 @@
    "nws": [
     "FLZ125",
     "FLC031"
-   ]
+   ],
+   "noDrones": "Little Talbot Island State Park",
+   "localRules": "Florida state park: no drone launch or landing (Fla. Admin. Code 62D-2.014).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "jacksonville-beach-fl",
@@ -2984,7 +3349,9 @@
    "nws": [
     "FLZ125",
     "FLC031"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "ponte-vedra-beach-fl",
@@ -3001,7 +3368,11 @@
    "nws": [
     "FLZ233",
     "FLC109"
-   ]
+   ],
+   "noDrones": "St. Johns County beach",
+   "localRules": "St. Johns County: no drone takeoff or landing on the beach (Beach Code §3.14, 2024).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "vilano-beach-fl",
@@ -3018,7 +3389,11 @@
    "nws": [
     "FLZ233",
     "FLC109"
-   ]
+   ],
+   "noDrones": "St. Johns County beach",
+   "localRules": "St. Johns County: no drone takeoff or landing on the beach (Beach Code §3.14, 2024).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "st-augustine-beach-fl",
@@ -3035,7 +3410,11 @@
    "nws": [
     "FLZ333",
     "FLC109"
-   ]
+   ],
+   "noDrones": "St. Johns County beach",
+   "localRules": "St. Augustine Beach: no shark fishing from the county ocean pier; 2 rods max (§5-4). St. Johns County: no drone takeoff or landing on the beach (Beach Code §3.14, 2024).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "crescent-beach-fl",
@@ -3052,7 +3431,11 @@
    "nws": [
     "FLZ333",
     "FLC109"
-   ]
+   ],
+   "noDrones": "St. Johns County beach",
+   "localRules": "St. Johns County: no drone takeoff or landing on the beach (Beach Code §3.14, 2024).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "matanzas-inlet-fl",
@@ -3069,7 +3452,11 @@
    "nws": [
     "FLZ333",
     "FLC109"
-   ]
+   ],
+   "noDrones": "St. Johns County beach / Fort Matanzas NM",
+   "localRules": "St. Johns County: no drone takeoff or landing on the beach (Beach Code §3.14, 2024). Fort Matanzas National Monument land bans drones (NPS).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "flagler-beach-fl",
@@ -3086,7 +3473,10 @@
    "nws": [
     "FLZ138",
     "FLC035"
-   ]
+   ],
+   "localRules": "Flagler Beach pier: no intentionally feeding or catching sharks, no 6/0 or larger reels, no chumming (§6-8).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "ormond-beach-fl",
@@ -3103,7 +3493,10 @@
    "nws": [
     "FLZ141",
     "FLC127"
-   ]
+   ],
+   "localRules": "Volusia County: no chumming or bloodbaiting within 600 ft of the water's edge; stop when told to (§20-116).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "daytona-beach-fl",
@@ -3120,7 +3513,10 @@
    "nws": [
     "FLZ141",
     "FLC127"
-   ]
+   ],
+   "localRules": "Volusia County: no chumming or bloodbaiting within 600 ft of the water's edge; stop when told to (§20-116). Inside Daytona Beach Shores city limits only: no baiting, fishing for or catching sharks along the beach (§16-5), and no surf fishing within 100 ft of a pier (§16-6).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "ponce-inlet-fl",
@@ -3135,7 +3531,10 @@
    "nws": [
     "FLZ141",
     "FLC127"
-   ]
+   ],
+   "localRules": "Volusia County: no chumming or bloodbaiting within 600 ft of the water's edge; stop when told to (§20-116).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "new-smyrna-beach-fl",
@@ -3150,7 +3549,10 @@
    "nws": [
     "FLZ141",
     "FLC127"
-   ]
+   ],
+   "localRules": "Volusia County: no chumming or bloodbaiting within 600 ft of the water's edge; stop when told to (§20-116).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "playalinda-beach-fl",
@@ -3168,7 +3570,10 @@
    "nws": [
     "FLZ447",
     "FLC009"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). Beaches close 30 minutes before the park closes, so no night fishing.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "cocoa-beach-fl",
@@ -3185,7 +3590,10 @@
    "nws": [
     "FLZ747",
     "FLC009"
-   ]
+   ],
+   "localRules": "Cocoa Beach: police and lifeguards can stop surf fishing near swimmers (§5-33.3).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "satellite-beach-fl",
@@ -3202,7 +3610,9 @@
    "nws": [
     "FLZ747",
     "FLC009"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "indialantic-fl",
@@ -3219,7 +3629,9 @@
    "nws": [
     "FLZ747",
     "FLC009"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "melbourne-beach-fl",
@@ -3236,7 +3648,10 @@
    "nws": [
     "FLZ747",
     "FLC009"
-   ]
+   ],
+   "localRules": "Brevard County parks: fishing only where designated (§78-112).",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "sebastian-inlet-fl",
@@ -3253,7 +3668,11 @@
    "nws": [
     "FLZ747",
     "FLC009"
-   ]
+   ],
+   "noDrones": "Sebastian Inlet State Park",
+   "localRules": "Florida state park: no drone launch or landing (Fla. Admin. Code 62D-2.014).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "vero-beach-fl",
@@ -3270,7 +3689,10 @@
    "nws": [
     "FLZ154",
     "FLC061"
-   ]
+   ],
+   "localRules": "Vero Beach: no bloodbaiting or chumming from city parks or beaches, or within half a mile offshore (§54-49). Indian River Shores (just north): no chumming for sharks within 600 ft (§102.01).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "fort-pierce-fl",
@@ -3285,7 +3707,10 @@
    "nws": [
     "FLZ159",
     "FLC111"
-   ]
+   ],
+   "localRules": "Fort Pierce: no surf fishing at Surfside Park (§28-35).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "hutchinson-island-fl",
@@ -3302,7 +3727,10 @@
    "nws": [
     "FLZ164",
     "FLC085"
-   ]
+   ],
+   "localRules": "Martin County: no chumming on county beaches, and no shark fishing from county property within 1,000 yards of the guarded beach parks (Hobe Sound, Stuart, Bathtub Reef, Jensen), §17.9. A rewrite is pending.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "jensen-beach-fl",
@@ -3320,7 +3748,10 @@
    "nws": [
     "FLZ164",
     "FLC085"
-   ]
+   ],
+   "localRules": "Martin County: no chumming on county beaches, and no shark fishing from county property within 1,000 yards of the guarded beach parks (Hobe Sound, Stuart, Bathtub Reef, Jensen), §17.9. A rewrite is pending.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "stuart-beach-fl",
@@ -3338,7 +3769,10 @@
    "nws": [
     "FLZ164",
     "FLC085"
-   ]
+   ],
+   "localRules": "Martin County: no chumming on county beaches, and no shark fishing from county property within 1,000 yards of the guarded beach parks (Hobe Sound, Stuart, Bathtub Reef, Jensen), §17.9. A rewrite is pending.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "hobe-sound-beach-fl",
@@ -3355,7 +3789,11 @@
    "nws": [
     "FLZ164",
     "FLC085"
-   ]
+   ],
+   "localBan": "Martin County: no shark fishing at guarded beach parks (rule under county review after an FWC directive)",
+   "localRules": "Martin County: no chumming on county beaches, and no shark fishing from county property within 1,000 yards of the guarded beach parks (Hobe Sound, Stuart, Bathtub Reef, Jensen), §17.9. A rewrite is pending.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "jupiter-inlet-fl",
@@ -3370,7 +3808,10 @@
    "nws": [
     "FLZ168",
     "FLC099"
-   ]
+   ],
+   "localRules": "Palm Beach County beach parks with lifeguards: no shark fishing or chumming (§21-27); drones in county parks only as FAA and state law allow (§21-40). Jupiter: no drone takeoff or landing in town parks (§14-84, 2025).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "juno-beach-fl",
@@ -3387,7 +3828,10 @@
    "nws": [
     "FLZ168",
     "FLC099"
-   ]
+   ],
+   "localRules": "Palm Beach County beach parks with lifeguards: no shark fishing or chumming (§21-27); drones in county parks only as FAA and state law allow (§21-40).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "singer-island-fl",
@@ -3404,7 +3848,10 @@
    "nws": [
     "FLZ168",
     "FLC099"
-   ]
+   ],
+   "localRules": "Palm Beach Shores: police can cite fishing that endangers swimmers; no chumming or bloodbaiting that endangers swimmers (§48-2). Palm Beach County beach parks with lifeguards: no shark fishing or chumming (§21-27); drones in county parks only as FAA and state law allow (§21-40). (Ocean Reef Park)",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "palm-beach-fl",
@@ -3421,7 +3868,10 @@
    "nws": [
     "FLZ168",
     "FLC099"
-   ]
+   ],
+   "localRules": "Town of Palm Beach: no fishing within 50 yards of guarded beaches (§74-162).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "lake-worth-beach-fl",
@@ -3438,7 +3888,10 @@
    "nws": [
     "FLZ168",
     "FLC099"
-   ]
+   ],
+   "localRules": "Lake Worth Beach: no deliberate shark fishing from the pier (§7-33).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "delray-beach-fl",
@@ -3456,7 +3909,10 @@
    "nws": [
     "FLZ168",
     "FLC099"
-   ]
+   ],
+   "localRules": "Delray Beach: no shark fishing, chum or shark rigs within 300 ft of the municipal beach and Atlantic Dunes Park; release accidental catches (§101.37).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "boca-raton-fl",
@@ -3473,7 +3929,9 @@
    "nws": [
     "FLZ168",
     "FLC099"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "deerfield-beach-fl",
@@ -3490,7 +3948,10 @@
    "nws": [
     "FLZ172",
     "FLC011"
-   ]
+   ],
+   "localRules": "Deerfield Beach: no fishing off the municipal beach 8 AM to dusk (§50-112); on the pier, no targeting sharks and no gaffs (§50-113).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "pompano-beach-fl",
@@ -3507,7 +3968,10 @@
    "nws": [
     "FLZ172",
     "FLC011"
-   ]
+   ],
+   "localRules": "Pompano Beach: no shark fishing from the pier (§98.12).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "fort-lauderdale-fl",
@@ -3524,7 +3988,10 @@
    "nws": [
     "FLZ172",
     "FLC011"
-   ]
+   ],
+   "localRules": "Fort Lauderdale: no beach fishing 9 AM to 6 PM (§8-75). Lauderdale-By-The-Sea: no beach fishing 9 AM to 4 PM weekdays and 9 AM to 6 PM weekends, no chumming, no landing or showing off sharks (§5-7).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "hollywood-beach-fl",
@@ -3541,7 +4008,10 @@
    "nws": [
     "FLZ172",
     "FLC011"
-   ]
+   ],
+   "localRules": "Hollywood: surf fishing only 6 PM to 9 AM (§99.02).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "haulover-fl",
@@ -3556,7 +4026,11 @@
    "nws": [
     "FLZ173",
     "FLC086"
-   ]
+   ],
+   "noDrones": "Haulover Park",
+   "localRules": "Miami-Dade County parks: fishing only on sign-marked stretches outside bathing areas (Rule 17); no drone takeoff or landing without the Director's written OK (Rule 12).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "miami-beach-fl",
@@ -3574,7 +4048,10 @@
    "nws": [
     "FLZ173",
     "FLC086"
-   ]
+   ],
+   "localRules": "Miami Beach: no shore-based shark fishing in city waters, even with an FWC permit; shark gear includes wire leaders over 4 ft, harnesses, baits sent out by drone, boat or swimming, and hook gaps over 1.1\" (§10-21, Feb 2026). Whether state preemption (§379.2412) limits it is an open question.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "key-biscayne-fl",
@@ -3591,7 +4068,10 @@
    "nws": [
     "FLZ173",
     "FLC086"
-   ]
+   ],
+   "localRules": "Miami-Dade County park rules apply in Crandon Park (drones need the Director's OK). Bill Baggs Cape Florida State Park: no drone launch or landing (62D-2.014).",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "islamorada-fl",
@@ -3608,7 +4088,10 @@
    "nws": [
     "FLZ076",
     "FLC087"
-   ]
+   ],
+   "localRules": "Islamorada park rules: no fishing at Anne's Beach and Library Beach (posted park page; not in the village code).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "marathon-fl",
@@ -3625,7 +4108,10 @@
    "nws": [
     "FLZ077",
     "FLC087"
-   ]
+   ],
+   "localRules": "Marathon's code isn't online; the ordinances found don't address fishing or drones.",
+   "rulesStatus": "unverified",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "bahia-honda-fl",
@@ -3642,7 +4128,11 @@
    "nws": [
     "FLZ078",
     "FLC087"
-   ]
+   ],
+   "noDrones": "Bahia Honda State Park",
+   "localRules": "Florida state park: no drone launch or landing (Fla. Admin. Code 62D-2.014).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "key-west-fl",
@@ -3659,7 +4149,10 @@
    "nws": [
     "FLZ078",
     "FLC087"
-   ]
+   ],
+   "localRules": "Key West: recreational drones OK under FAA rules (§26-302). Monroe County parks, including Higgs Beach: drones need written approval (§18-27).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "flamingo-everglades-fl",
@@ -3678,7 +4171,10 @@
     "FLZ075",
     "FLC087"
    ],
-   "noDrones": "Everglades NP: no drones. No fishing at Flamingo Marina in daylight"
+   "noDrones": "Everglades NP: no drones. No fishing at Flamingo Marina in daylight",
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). Shore fishing is closed at the marina and campground areas.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "perdido-key-fl",
@@ -3698,7 +4194,10 @@
    "nws": [
     "FLZ202",
     "FLC033"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). (Johnson Beach) No fishing within 200 ft of guard towers when guarded.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "pensacola-beach-fl",
@@ -3716,7 +4215,10 @@
    "nws": [
     "FLZ202",
     "FLC033"
-   ]
+   ],
+   "localRules": "Escambia County: lifeguards with a deputy can order fishing, including shark fishing, away from swimmers; no swimming under the Gulf pier while people fish (§74-36, 2026).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "opal-beach-santa-rosa-island-fl",
@@ -3735,7 +4237,10 @@
    "nws": [
     "FLZ204",
     "FLC113"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). No fishing within 200 ft of guard towers when guarded.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "fort-pickens-fl",
@@ -3754,7 +4259,10 @@
    "nws": [
     "FLZ202",
     "FLC033"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). No fishing within 200 ft of guard towers when guarded; the ferry pier is closed to fishing.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "navarre-beach-fl",
@@ -3772,7 +4280,9 @@
    "nws": [
     "FLZ204",
     "FLC113"
-   ]
+   ],
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "okaloosa-island-fl",
@@ -3781,7 +4291,7 @@
    "lat": 30.393,
    "lon": -86.59,
    "speciesRegion": "FL-PAN",
-   "localBan": "Okaloosa County beaches on Okaloosa Island: no shark fishing",
+   "localBan": "Okaloosa County beaches on Okaloosa Island: no shark fishing or chumming on county beach property",
    "depth": {
     "to10ftYd": 246,
     "to15ftYd": 301,
@@ -3791,7 +4301,10 @@
    "nws": [
     "FLZ206",
     "FLC091"
-   ]
+   ],
+   "localRules": "Okaloosa County: no intentional shark fishing, chumming or bloodbaiting on county beach property; stop when warned (§16-43, 2024).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "destin-fl",
@@ -3809,7 +4322,10 @@
    "nws": [
     "FLZ206",
     "FLC091"
-   ]
+   ],
+   "localRules": "Destin: nothing posted. Okaloosa County's shark rule may apply on county-owned beach parks.",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "walton-county-beaches-fl",
@@ -3828,7 +4344,10 @@
    "nws": [
     "FLZ108",
     "FLC131"
-   ]
+   ],
+   "localRules": "Walton County: no intentional shark fishing, chumming or bloodbaiting on the beach or within 2,500 ft of shore (§22-54).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "panama-city-beach-fl",
@@ -3846,7 +4365,10 @@
    "nws": [
     "FLZ112",
     "FLC005"
-   ]
+   ],
+   "localRules": "Panama City Beach, Russell-Fields Pier: no shark fishing or shark rigs, no chumming, no casting toward swimmers (§4-55).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "mexico-beach-fl",
@@ -3864,7 +4386,9 @@
    "nws": [
     "FLZ112",
     "FLC005"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "cape-san-blas-fl",
@@ -3882,7 +4406,9 @@
    "nws": [
     "FLZ114",
     "FLC045"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "st-george-island-fl",
@@ -3900,7 +4426,10 @@
    "nws": [
     "FLZ115",
     "FLC037"
-   ]
+   ],
+   "localRules": "State park portion: no drone launch or landing (62D-2.014). County code: nothing.",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "st-joseph-peninsula-fl",
@@ -3914,7 +4443,11 @@
     "to15ftYd": 383,
     "confidence": "high"
    },
-   "faces": 250
+   "faces": 250,
+   "noDrones": "T.H. Stone Memorial St. Joseph Peninsula State Park",
+   "localRules": "Florida state park: no drone launch or landing (Fla. Admin. Code 62D-2.014).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "indian-pass-fl",
@@ -3932,7 +4465,9 @@
    "nws": [
     "FLZ114",
     "FLC045"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "alligator-point-fl",
@@ -3950,7 +4485,9 @@
    "nws": [
     "FLZ115",
     "FLC037"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "shell-point-beach-fl",
@@ -3968,7 +4505,9 @@
    "nws": [
     "FLZ127",
     "FLC129"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "keaton-beach-fl",
@@ -3986,7 +4525,9 @@
    "nws": [
     "FLZ128",
     "FLC123"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "horseshoe-beach-fl",
@@ -4004,7 +4545,9 @@
    "nws": [
     "FLZ134",
     "FLC029"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "cedar-key-fl",
@@ -4022,7 +4565,9 @@
    "nws": [
     "FLZ139",
     "FLC075"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "fort-island-gulf-beach-fl",
@@ -4041,7 +4586,9 @@
     "FLZ142",
     "FLC017"
    ],
-   "localBan": "Citrus County: no fishing from the beach or jetties at Fort Island Gulf Beach (the pier is open)"
+   "localRules": "No shark-fishing rule found in posted county code. Check park signs at the beach and jetties.",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "anna-maria-island-fl",
@@ -4059,7 +4606,10 @@
    "nws": [
     "FLZ155",
     "FLC081"
-   ]
+   ],
+   "localRules": "Bradenton Beach: no fishing in swim-only areas (§66-60). Manatee County beach parks: drones only in designated areas (§2-24-6).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "longboat-key-fl",
@@ -4077,7 +4627,10 @@
    "nws": [
     "FLZ155",
     "FLC081"
-   ]
+   ],
+   "localRules": "Longboat Key: the town code expressly allows shore fishing; nothing on sharks, chum or drones.",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "lido-key-fl",
@@ -4095,7 +4648,10 @@
    "nws": [
     "FLZ160",
     "FLC115"
-   ]
+   ],
+   "localRules": "Sarasota County: no fishing inside buoyed swim areas (§90-33).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "honeymoon-island-fl",
@@ -4113,7 +4669,11 @@
    "nws": [
     "FLZ050",
     "FLC103"
-   ]
+   ],
+   "noDrones": "Honeymoon Island State Park",
+   "localRules": "Florida state park: no drone launch or landing (Fla. Admin. Code 62D-2.014).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "clearwater-beach-fl",
@@ -4131,7 +4691,11 @@
    "nws": [
     "FLZ050",
     "FLC103"
-   ]
+   ],
+   "noDrones": "Clearwater public beach",
+   "localRules": "Clearwater: no fishing from the beach in designated swim areas (§22.35); no drone takeoff or landing on the public beach or parks (§22.47).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "belleair-shore-fl",
@@ -4150,7 +4714,10 @@
    "nws": [
     "FLZ050",
     "FLC103"
-   ]
+   ],
+   "localRules": "Belleair Shore: no shore-based shark fishing in town waters or from town property, even with an FWC permit (Ord. 2026-01, §30-61; not yet in the online code).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "indian-rocks-beach-fl",
@@ -4168,7 +4735,10 @@
    "nws": [
     "FLZ050",
     "FLC103"
-   ]
+   ],
+   "localRules": "Pinellas County: no fishing from the beach inside bathing areas (§90-7).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "indian-shores-fl",
@@ -4176,7 +4746,6 @@
    "state": "FL",
    "lat": 27.8477,
    "lon": -82.845,
-   "localBan": "Indian Shores: shore-based shark fishing banned by town ordinance (2023)",
    "speciesRegion": "FL-SW",
    "depth": {
     "to10ftYd": 164,
@@ -4187,7 +4756,10 @@
    "nws": [
     "FLZ050",
     "FLC103"
-   ]
+   ],
+   "localRules": "Indian Shores repealed its 2023 shark-fishing ban (Ord. 2026-01, Aug 2026). Pinellas County: no fishing from the beach inside bathing areas (§90-7).",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "redington-shores-fl",
@@ -4206,7 +4778,10 @@
    "nws": [
     "FLZ050",
     "FLC103"
-   ]
+   ],
+   "localRules": "Redington Shores: shark fishing rules in §§56-30 and 56-31.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "madeira-beach-fl",
@@ -4224,7 +4799,9 @@
    "nws": [
     "FLZ050",
     "FLC103"
-   ]
+   ],
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "treasure-island-fl",
@@ -4243,7 +4820,10 @@
    "nws": [
     "FLZ050",
     "FLC103"
-   ]
+   ],
+   "localRules": "Treasure Island: no shark fishing, chumming or shark rigs along city beaches and Blind Pass; release any shark (§24-37, Ord. 2025-26).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "st-pete-beach-fl",
@@ -4261,7 +4841,10 @@
    "nws": [
     "FLZ050",
     "FLC103"
-   ]
+   ],
+   "localRules": "St. Pete Beach: a chumming ban was drafted and tabled June 9, 2026.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "fort-de-soto-fl",
@@ -4279,7 +4862,10 @@
    "nws": [
     "FLZ050",
     "FLC103"
-   ]
+   ],
+   "localRules": "Pinellas County: no fishing from the beach inside bathing areas (§90-7).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "siesta-key-fl",
@@ -4297,7 +4883,10 @@
    "nws": [
     "FLZ160",
     "FLC115"
-   ]
+   ],
+   "localRules": "Sarasota County: no fishing inside buoyed swim areas (§90-33).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "casey-key-fl",
@@ -4315,7 +4904,10 @@
    "nws": [
     "FLZ160",
     "FLC115"
-   ]
+   ],
+   "localRules": "Sarasota County: no fishing inside buoyed swim areas (§90-33).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "venice-fl",
@@ -4333,7 +4925,10 @@
    "nws": [
     "FLZ160",
     "FLC115"
-   ]
+   ],
+   "localRules": "Venice pier: no shark fishing (wire leader over 4 ft, harness, or bait sent out by any means unless the hook gap is 1.5\" or less); 2 lines max (§46-64).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "manasota-key-fl",
@@ -4351,7 +4946,9 @@
    "nws": [
     "FLZ162",
     "FLC015"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "boca-grande-fl",
@@ -4369,7 +4966,10 @@
    "nws": [
     "FLZ165",
     "FLC071"
-   ]
+   ],
+   "localRules": "Lee County parks: no beach fishing within 200 ft of swim-only areas (§20-25).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "captiva-fl",
@@ -4387,7 +4987,10 @@
    "nws": [
     "FLZ165",
     "FLC071"
-   ]
+   ],
+   "localRules": "Lee County parks: no beach fishing within 200 ft of swim-only areas (§20-25).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "sanibel-fl",
@@ -4405,7 +5008,10 @@
    "nws": [
     "FLZ165",
     "FLC071"
-   ]
+   ],
+   "localRules": "Sanibel: no chumming within half a mile of any beach (special act, Laws of Fla. 90-427).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "fort-myers-beach-fl",
@@ -4423,7 +5029,10 @@
    "nws": [
     "FLZ165",
     "FLC071"
-   ]
+   ],
+   "localRules": "Lynn Hall Pier: no shark fishing, no chumming, no fishing within 200 ft of swimmers (Lee County §20-31).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "bonita-beach-fl",
@@ -4441,7 +5050,10 @@
    "nws": [
     "FLZ165",
     "FLC071"
-   ]
+   ],
+   "localRules": "Lee County parks: no beach fishing within 200 ft of swim-only areas (§20-25). Bonita Springs parks: drones only when fields are empty, 25 ft from people (§28-41).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "naples-fl",
@@ -4459,7 +5071,10 @@
    "nws": [
     "FLZ069",
     "FLC021"
-   ]
+   ],
+   "localRules": "Naples pier: no shark fishing. Collier County: no shark fishing or chumming within 1,000 ft of shore in unincorporated areas only, not in the City of Naples (§146-51).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "marco-island-fl",
@@ -4477,7 +5092,10 @@
    "nws": [
     "FLZ069",
     "FLC021"
-   ]
+   ],
+   "localRules": "Marco Island: the city code leaves beach shark fishing and chumming to state law.",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "dauphin-island-al",
@@ -4495,7 +5113,10 @@
    "nws": [
     "ALZ265",
     "ALC097"
-   ]
+   ],
+   "localRules": "Dauphin Island's town code isn't online, so local rules couldn't be checked.",
+   "rulesStatus": "unverified",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "fort-morgan-al",
@@ -4514,7 +5135,10 @@
    "nws": [
     "ALZ266",
     "ALC003"
-   ]
+   ],
+   "localRules": "National wildlife refuge: no drone takeoff or landing on refuge land (50 CFR 27.34). (Bon Secour NWR). Baldwin County code wasn't checked.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "gulf-shores-public-beach-al",
@@ -4532,7 +5156,11 @@
    "nws": [
     "ALZ266",
     "ALC003"
-   ]
+   ],
+   "noDrones": "Gulf Shores beach",
+   "localRules": "Gulf Shores: no drone takeoff, landing or flying within 500 ft of the Gulf beach area without FAA and city permits (§3-165).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "gulf-state-park-al",
@@ -4551,7 +5179,10 @@
    "nws": [
     "ALZ266",
     "ALC003"
-   ]
+   ],
+   "localRules": "Gulf State Park: no shark fishing or shark gear on the public beach or pier, except managed pier events; no chumming from the pier (Ala. Admin. Code 220-5-.02).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "orange-beach-al",
@@ -4570,7 +5201,11 @@
    "nws": [
     "ALZ266",
     "ALC003"
-   ]
+   ],
+   "noDrones": "Orange Beach",
+   "localRules": "Orange Beach: the city says shark fishing and chumming are prohibited on the beach. No drone takeoff, landing or flying within 500 ft of the Gulf beach area without FAA and city permits (§54-44).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "ship-island-ms",
@@ -4585,7 +5220,10 @@
     "to15ftYd": 711,
     "confidence": "medium"
    },
-   "faces": 157
+   "faces": 157,
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). The Ship Island pier is closed to fishing.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "horn-island-ms",
@@ -4600,7 +5238,10 @@
     "to15ftYd": 219,
     "confidence": "high"
    },
-   "faces": 166
+   "faces": 166,
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "petit-bois-island-ms",
@@ -4615,7 +5256,10 @@
     "to15ftYd": 355,
     "confidence": "medium"
    },
-   "faces": 165
+   "faces": 165,
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "cat-island-ms",
@@ -4630,7 +5274,10 @@
     "to15ftYd": 1640,
     "confidence": "medium"
    },
-   "faces": 150
+   "faces": 150,
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). (park-owned part of the island only)",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "bay-st-louis-ms",
@@ -4649,7 +5296,9 @@
    "nws": [
     "MSZ086",
     "MSC045"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "pass-christian-ms",
@@ -4668,7 +5317,9 @@
    "nws": [
     "MSZ087",
     "MSC047"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "long-beach-ms",
@@ -4687,7 +5338,9 @@
    "nws": [
     "MSZ087",
     "MSC047"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "biloxi-beach-ms",
@@ -4706,7 +5359,9 @@
    "nws": [
     "MSZ087",
     "MSC047"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "grand-isle-la",
@@ -4725,7 +5380,10 @@
    "nws": [
     "LAZ093",
     "LAC051"
-   ]
+   ],
+   "localRules": "Town code: nothing. Grand Isle State Park rules apply inside the park.",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "elmer-s-island-la",
@@ -4744,7 +5402,11 @@
    "nws": [
     "LAZ095",
     "LAC057"
-   ]
+   ],
+   "noDrones": "Elmer's Island Wildlife Refuge",
+   "localRules": "Louisiana wildlife refuge: no drones on LDWF lands (LAC 76:III.113). Closed from 30 minutes after sunset to 30 minutes before sunrise; no glass (LAC 76:III.337).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "fourchon-beach-la",
@@ -4763,7 +5425,10 @@
    "nws": [
     "LAZ095",
     "LAC057"
-   ]
+   ],
+   "localRules": "Local code isn't online, so local rules couldn't be checked. Ask the town or county before you fish.",
+   "rulesStatus": "unverified",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "holly-beach-la",
@@ -4782,7 +5447,10 @@
    "nws": [
     "LAZ073",
     "LAC023"
-   ]
+   ],
+   "localRules": "Local code isn't online, so local rules couldn't be checked. Ask the town or county before you fish.",
+   "rulesStatus": "unverified",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "constance-beach-la",
@@ -4801,7 +5469,10 @@
    "nws": [
     "LAZ073",
     "LAC023"
-   ]
+   ],
+   "localRules": "Local code isn't online, so local rules couldn't be checked. Ask the town or county before you fish.",
+   "rulesStatus": "unverified",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "rutherford-beach-la",
@@ -4820,7 +5491,10 @@
    "nws": [
     "LAZ074",
     "LAC023"
-   ]
+   ],
+   "localRules": "Local code isn't online, so local rules couldn't be checked. Ask the town or county before you fish.",
+   "rulesStatus": "unverified",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "isles-dernieres-la",
@@ -4835,7 +5509,11 @@
     "confidence": "low"
    },
    "faces": 200,
-   "clarityBase": 0.7
+   "clarityBase": 0.7,
+   "noDrones": "Isles Dernieres Barrier Islands Refuge",
+   "localRules": "Louisiana wildlife refuge: no drones on LDWF lands (LAC 76:III.113). Surf and wade fishing allowed.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "sea-rim-state-park-tx",
@@ -4854,7 +5532,11 @@
    "nws": [
     "TXZ615",
     "TXC245"
-   ]
+   ],
+   "noDrones": "Sea Rim State Park",
+   "localRules": "Texas state park: drones only with a filming permit (TPWD).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "crystal-beach-bolivar-tx",
@@ -4873,7 +5555,10 @@
    "nws": [
     "TXZ439",
     "TXC167"
-   ]
+   ],
+   "localRules": "Local code isn't online, so local rules couldn't be checked. Ask the town or county before you fish.",
+   "rulesStatus": "unverified",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "galveston-tx",
@@ -4892,7 +5577,10 @@
    "nws": [
     "TXZ438",
     "TXC167"
-   ]
+   ],
+   "localRules": "Galveston: drones limited only near the airport (§3-40). Nothing on shark fishing or chum.",
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "jamaica-beach-tx",
@@ -4910,7 +5598,9 @@
    "nws": [
     "TXZ438",
     "TXC167"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "san-luis-pass-tx",
@@ -4929,7 +5619,10 @@
    "nws": [
     "TXZ437",
     "TXC039"
-   ]
+   ],
+   "localRules": "Local code isn't online, so local rules couldn't be checked. Ask the town or county before you fish.",
+   "rulesStatus": "unverified",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "follets-island-tx",
@@ -4947,7 +5640,10 @@
    "nws": [
     "TXZ437",
     "TXC039"
-   ]
+   ],
+   "localRules": "Local code isn't online, so local rules couldn't be checked. Ask the town or county before you fish.",
+   "rulesStatus": "unverified",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "quintana-beach-tx",
@@ -4966,7 +5662,9 @@
    "nws": [
     "TXZ437",
     "TXC039"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "bryan-beach-tx",
@@ -4984,7 +5682,10 @@
    "nws": [
     "TXZ437",
     "TXC039"
-   ]
+   ],
+   "localRules": "Local code isn't online, so local rules couldn't be checked. Ask the town or county before you fish.",
+   "rulesStatus": "unverified",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "surfside-beach-tx",
@@ -5003,7 +5704,9 @@
    "nws": [
     "TXZ437",
     "TXC039"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "sargent-beach-tx",
@@ -5022,7 +5725,10 @@
    "nws": [
     "TXZ436",
     "TXC321"
-   ]
+   ],
+   "localRules": "Local code isn't online, so local rules couldn't be checked. Ask the town or county before you fish.",
+   "rulesStatus": "unverified",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "matagorda-beach-tx",
@@ -5041,7 +5747,10 @@
    "nws": [
     "TXZ436",
     "TXC321"
-   ]
+   ],
+   "localRules": "Local code isn't online, so local rules couldn't be checked. Ask the town or county before you fish.",
+   "rulesStatus": "unverified",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "rockport-beach-tx",
@@ -5059,7 +5768,10 @@
    "nws": [
     "TXZ245",
     "TXC007"
-   ]
+   ],
+   "localRules": "Local code isn't online, so local rules couldn't be checked. Ask the town or county before you fish.",
+   "rulesStatus": "unverified",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "port-aransas-tx",
@@ -5077,7 +5789,9 @@
    "nws": [
     "TXZ443",
     "TXC355"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "mustang-island-state-park-tx",
@@ -5095,7 +5809,11 @@
    "nws": [
     "TXZ443",
     "TXC355"
-   ]
+   ],
+   "noDrones": "Mustang Island State Park",
+   "localRules": "Texas state park: drones only with a filming permit (TPWD).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "bob-hall-pier-north-padre-tx",
@@ -5113,7 +5831,9 @@
    "nws": [
     "TXZ443",
     "TXC355"
-   ]
+   ],
+   "rulesStatus": "none",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "padre-island-ns-tx",
@@ -5132,7 +5852,10 @@
    "nws": [
     "TXZ442",
     "TXC273"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). The park says there are no exceptions for fishing. No fishing within 100 yards of the Malaquite boardwalk; no hard-hull launches from the beach.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "padre-island-ns-mile-5-tx",
@@ -5151,7 +5874,10 @@
    "nws": [
     "TXZ442",
     "TXC273"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). The park says there are no exceptions for fishing.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "padre-island-ns-mile-15-tx",
@@ -5170,7 +5896,10 @@
    "nws": [
     "TXZ451",
     "TXC261"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). The park says there are no exceptions for fishing.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "padre-island-ns-mile-30-big-shell-tx",
@@ -5189,7 +5918,10 @@
    "nws": [
     "TXZ451",
     "TXC261"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). The park says there are no exceptions for fishing.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "padre-island-ns-mile-45-tx",
@@ -5208,7 +5940,10 @@
    "nws": [
     "TXZ451",
     "TXC261"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). The park says there are no exceptions for fishing.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "padre-island-ns-mile-55-tx",
@@ -5227,7 +5962,10 @@
    "nws": [
     "TXZ451",
     "TXC261"
-   ]
+   ],
+   "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5). The park says there are no exceptions for fishing.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "south-padre-island-tx",
@@ -5245,7 +5983,11 @@
    "nws": [
     "TXZ455",
     "TXC061"
-   ]
+   ],
+   "noDrones": "South Padre Island beach",
+   "localRules": "South Padre Island: no drone takeoff, landing or taxiing on public beaches, rights-of-way or easements without a city permit (§12-10, June 2026).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   },
   {
    "id": "boca-chica-beach-tx",
@@ -5263,7 +6005,12 @@
    "nws": [
     "TXZ455",
     "TXC061"
-   ]
+   ],
+   "noDrones": "Lower Rio Grande Valley NWR",
+   "privateLaunch": true,
+   "localRules": "Lower Rio Grande Valley National Wildlife Refuge portions: no drone takeoff or landing (50 CFR 27.34). Cameron County beach rules weren't checked.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-04"
   }
  ],
  "speciesByMonth": {
