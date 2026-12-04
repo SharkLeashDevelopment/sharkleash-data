@@ -254,9 +254,17 @@ function pastCalc(p,now){if(!p||!p.days)return null;var D=p.days,md=('0'+(now.ge
   var S=[],N=[];for(var i=0;i<52;i++){S.push(0);N.push(0);}
   var W={},tideFrom=null;for(var k in D){if(D[k][5]&&(!tideFrom||k<tideFrom))tideFrom=k;var w=pastWk(k.slice(5)),v=D[k][0];(W[w]=W[w]||[]).push(k);if(v==null)continue;S[w]+=v;N[w]++;}
   var avg=S.map(function(s,i){return N[i]?Math.round(s/N[i]):null;}),cur=pastWk(md);
-  var order=avg.map(function(v,i){return [i,v];}).filter(function(x){return x[1]!=null;}).sort(function(a,b){return b[1]-a[1];});
+  /* consistency: each year's average for the week; a year is "good" when that average is 80+ (green) */
+  var YW={};for(var k2 in D){var v2=D[k2][0];if(v2==null)continue;var w2=pastWk(k2.slice(5)),y2=k2.slice(0,4);YW[w2]=YW[w2]||{};(YW[w2][y2]=YW[w2][y2]||[]).push(v2);}
+  var gd=avg.map(function(v,i){var Y=YW[i]||{},ys=Object.keys(Y).sort().map(function(y){var a=Y[y],t=0;a.forEach(function(x){t+=x;});t=Math.round(t/a.length);return {y:+y,a:t,ok:t>=80};});
+    var g=ys.filter(function(x){return x.ok;}).length,L=ys.length,note='',gap=0;
+    if(L>=4){var r2=(ys[L-1].a+ys[L-2].a)/2,e=0;for(var j=0;j<L-2;j++)e+=ys[j].a;gap=r2-e/(L-2);}
+    if(L>=4&&!ys[L-1].ok&&!ys[L-2].ok&&g>=2&&gap<=-8)note='The last 2 years were weaker this week than the years before. That could be a shift, so check recent reports.';
+    else if(L>=4&&ys[L-1].ok&&ys[L-2].ok&&g<=L-2&&gap>=8)note='The last 2 years were better this week than the years before.';
+    return {g:g,n:L,ys:ys,note:note};});
+  var order=avg.map(function(v,i){return [i,v];}).filter(function(x){return x[1]!=null;}).sort(function(a,b){var A=gd[a[0]],B=gd[b[0]],ra=A.n>=3?A.g/A.n:-1,rb=B.n>=3?B.g/B.n:-1;return rb-ra||b[1]-a[1];});
   var rank=0;order.forEach(function(x,i){if(x[0]===cur)rank=i+1;});
-  return {md:md,nights:nights,avg:avg,cur:cur,curAvg:avg[cur],rank:rank,of:order.length,best:order.slice(0,3),W:W,tideFrom:tideFrom,years:Math.round((Date.parse(p.to)-Date.parse(p.from))/(365.25*864e5))};}
+  return {md:md,nights:nights,avg:avg,cur:cur,curAvg:avg[cur],rank:rank,of:order.length,best:order.slice(0,3),gd:gd,W:W,tideFrom:tideFrom,years:Math.round((Date.parse(p.to)-Date.parse(p.from))/(365.25*864e5))};}
 (function(){if(document.getElementById('slmc-past-css'))return;var s=document.createElement('style');s.id='slmc-past-css';
   s.textContent='#slmc .ph .phr{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}'
   +'#slmc .ph .phy{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;flex-wrap:wrap;row-gap:2px;padding:8px 12px;font-size:13px;font-weight:700;color:rgba(255,255,255,.82)}'
@@ -269,7 +277,7 @@ function pastCalc(p,now){if(!p||!p.days)return null;var D=p.days,md=('0'+(now.ge
   +'#slmc .ph .phm{display:flex;justify-content:space-between;font-size:10.5px;color:rgba(255,255,255,.45);font-weight:800;margin:0 0 10px}'
   +'#slmc .ph .phw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}'
   +'#slmc .ph .phw span{background:rgba(126,231,135,.1);border:1px solid rgba(126,231,135,.4);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:800;color:#fff}'
-  +'#slmc .ph .phw span b{color:#7ee787;margin-left:4px}'
+  +'#slmc .ph .phw span b{color:#7ee787;margin-left:4px}#slmc .ph .phw span small{color:rgba(255,255,255,.6);font-size:11px;font-weight:700;margin-left:5px}'
   +'#slmc .ph details{background:rgba(110,231,255,.06);border:1px solid rgba(110,231,255,.45);border-radius:16px;padding:0 14px;box-shadow:0 0 0 1px rgba(110,231,255,.08),0 10px 30px rgba(0,0,0,.25)}'
   +'#slmc .ph summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 0;min-height:48px}'
   +'#slmc .ph summary::-webkit-details-marker{display:none}'
@@ -305,12 +313,12 @@ function pastPanel(key,id){
           +'<span>'+(n.mph==null?'wind n/a':(n.mph<2||!n.dir?'Calm':esc(n.dir)+' '+n.mph+' mph'))+'</span>'
           +'<span>'+(n.wv!=null?ftTxt(n.wv)+' ft':'surf n/a')+'</span>'
           +'<span>'+(n.wt!=null?n.wt+'°F':'')+'</span>'+(n.hi?'<span>⬆️ high tide</span>':'')+'</div>';}).join('')+'</div>';}
-    h+='<p class="phv">Planning a vacation? 🏖️✈️</p><h4 style="margin-top:4px">Best weeks of the year</h4><div class="phw">'+c.best.map(function(x){return '<span>'+pastWkLabel(x[0])+'<b>'+x[1]+'</b></span>';}).join('')+'</div>';
+    h+='<p class="phv">Planning a vacation? 🏖️✈️</p><h4 style="margin-top:4px">Best weeks of the year</h4><div class="phw">'+c.best.map(function(x){var g=c.gd[x[0]];return '<span>'+pastWkLabel(x[0])+'<b>'+x[1]+'</b><small>'+g.g+' of '+g.n+' yrs</small></span>';}).join('')+'</div><p class="fcx" style="margin:0 0 6px">Ranked by how many years the week was good (80+), then by average.</p>';
     var lo=Math.min.apply(null,c.avg.filter(function(v){return v!=null;})),hi=Math.max.apply(null,c.avg.filter(function(v){return v!=null;})),hp=function(v){return hi>lo?Math.round(15+85*(v-lo)/(hi-lo)):60;};
     h+='<div class="phb">'+c.avg.map(function(v,i){return '<i'+(i===c.cur?' class="now"':'')+' title="'+pastWkLabel(i)+': '+(v==null?'no data':v)+'" style="height:'+(v==null?2:hp(v))+'%;background:'+(v==null?'rgba(255,255,255,.15)':fcCol(v))+'"></i>';}).join('')+'</div>';
     h+='<div class="phm"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span><span>Dec</span></div><div class="pwk"></div>';
     if(c.curAvg!=null)h+='<p class="fcx">This week ('+pastWkLabel(c.cur)+') averages <b style="color:'+fcCol(c.curAvg)+'">'+c.curAvg+'</b> here, #'+c.rank+' of '+c.of+' weeks.</p>';
-    h+='<p class="fcn">Average Drop Score by week over '+c.years+' years ('+esc(p.from)+' to '+esc(p.to)+'), re-scored with today’s Drop Score math from archived wind, buoy and satellite readings. Past fronts and tides are counted; bait reports and water clarity didn’t exist yet. A guide to when this beach usually lines up, not a forecast.</p>';
+    h+='<p class="fcn">Each year’s week average shows under the year; ✓ = good (80+). Average Drop Score by week over '+c.years+' years ('+esc(p.from)+' to '+esc(p.to)+'), re-scored with today’s Drop Score math from archived wind, buoy and satellite readings. Past fronts and tides are counted; bait reports and water clarity didn’t exist yet. A guide to when this beach usually lines up, not a forecast.</p>';
     h+='</div></details>';box.innerHTML=h;var dt=box.querySelector('details');
     var bars=box.querySelector('.phb'),pw=box.querySelector('.pwk'),sel=-1;
     function dl(k){return PAST_MON[+k.slice(5,7)-1]+' '+(+k.slice(8,10));}
@@ -318,9 +326,11 @@ function pastPanel(key,id){
     function showWk(w){if(w<0)w=51;if(w>51)w=0;sel=w;bars.querySelectorAll('i').forEach(function(b,i){b.classList.toggle('pick',i===w);});
       var ks=(c.W[w]||[]).slice().sort(),Y={},n=0,sw=0,nw=0,sv=0,nv=0,stt=0,nt=0,hi=0,th=0;
       ks.forEach(function(k){var r=p.days[k];(Y[k.slice(0,4)]=Y[k.slice(0,4)]||[]).push(k);n++;if(r[1]!=null){sw+=r[1];nw++;}if(r[3]!=null){sv+=r[3];nv++;}if(r[4]!=null){stt+=r[4];nt++;}if(c.tideFrom&&k>=c.tideFrom){th++;if(r[5])hi++;}});
-      var q='<div class="pwh"><button type="button" data-d="-1" aria-label="Previous week">‹</button><span><b>'+pastWkLabel(w)+'</b>'+(c.avg[w]!=null?' · avg <b style="color:'+fcCol(c.avg[w])+'">'+c.avg[w]+'</b>':'')+'</span><button type="button" data-d="1" aria-label="Next week">›</button></div>';
+      var q='<div class="pwh"><button type="button" data-d="-1" aria-label="Previous week">‹</button><span><b>'+pastWkLabel(w)+'</b>'+(c.avg[w]!=null?' · avg <b style="color:'+fcCol(c.avg[w])+'">'+c.avg[w]+'</b>':'')+(c.gd[w].n?' · good <b style="color:'+(c.gd[w].g>=c.gd[w].n-1?'#7ee787':c.gd[w].g*2>=c.gd[w].n?'#ffb020':'#ff6a6a')+'">'+c.gd[w].g+' of '+c.gd[w].n+'</b> yrs':'')+'</span><button type="button" data-d="1" aria-label="Next week">›</button></div>';
       if(n)q+='<p class="fcx" style="margin:4px 0 8px">Typical: '+(nw?Math.round(sw/nw)+' mph wind':'')+(nv?' · '+ftTxt(sv/nv)+' ft surf':'')+(nt?' · '+Math.round(stt/nt)+'°F water':'')+(th>=10?' · high tide in the window '+Math.round(100*hi/th)+'% of nights':'')+'</p>';
-      q+=Object.keys(Y).sort().reverse().map(function(y){return '<div class="pwr"><b>'+y+'</b>'+Y[y].map(function(k){var v=p.days[k][0];return '<button type="button" data-k="'+k+'" style="color:'+fcCol(v)+'"><small>'+dl(k)+'</small>'+v+'</button>';}).join('')+'</div>';}).join('')||'<p class="fcn">No nights on record for this week.</p>';
+      if(c.gd[w].note)q+='<p class="fcx" style="margin:0 0 8px;color:#ffb020">'+c.gd[w].note+'</p>';
+      var YA={};c.gd[w].ys.forEach(function(x){YA[x.y]=x;});
+      q+=Object.keys(Y).sort().reverse().map(function(y){var ya=YA[+y];return '<div class="pwr"><b title="'+(ya?'week avg '+ya.a:'')+'">'+y+(ya?'<i style="font-style:normal;display:block;font-size:10px;color:'+(ya.ok?'#7ee787':'#ff6a6a')+'">'+(ya.ok?'✓ ':'')+ya.a+'</i>':'')+'</b>'+Y[y].map(function(k){var v=p.days[k][0];return '<button type="button" data-k="'+k+'" style="color:'+fcCol(v)+'"><small>'+dl(k)+'</small>'+v+'</button>';}).join('')+'</div>';}).join('')||'<p class="fcn">No nights on record for this week.</p>';
       pw.innerHTML=q+'<div class="pwn">Tap a score for that night’s conditions.</div>';}
     bars.addEventListener('click',function(e){var r=bars.getBoundingClientRect();showWk(Math.max(0,Math.min(51,Math.floor((e.clientX-r.left)/r.width*52))));if(window.gtag)gtag('event','past_week_tap',{beach:key});});
     pw.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.getAttribute('data-d'))showWk(sel+(+b.getAttribute('data-d')));else if(b.getAttribute('data-k')){pw.querySelectorAll('.pwr button').forEach(function(x){x.classList.toggle('on',x===b);});pw.querySelector('.pwn').innerHTML=night(b.getAttribute('data-k'));}});
