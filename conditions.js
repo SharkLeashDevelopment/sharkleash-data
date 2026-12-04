@@ -426,6 +426,77 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
       if(at&&at.parentNode)at.parentNode.insertBefore(d,at.nextSibling);else if(out)out.appendChild(d);else return;
       if(window.gtag)try{gtag('event','charter_card_shown',{beach:beach,count:list.length,preview:PV});}catch(x){}});}
   window.addEventListener('slmc:conditions',function(){setTimeout(show,500);});})();
+/* ===== Rules on the table: pending rules that could change fishing at a beach (rules-watch.json in sharkleash-data).
+   Only items with verified:true show (posted law / official agenda only); ?rules=1 once on a phone previews unverified ones (?rules=0 to stop).
+   An item matches a beach by id (beaches:[...]) or a whole state (states:[...]). One-tap email opens the angler's own mail app. ===== */
+(function(){var q=location.search,PV=false;try{if(/[?&]rules=1(&|$)/.test(q))localStorage.setItem('sl_rules','1');if(/[?&]rules=0(&|$)/.test(q))localStorage.removeItem('sl_rules');PV=localStorage.getItem('sl_rules')==='1';}catch(e){}
+  var RW=null;function load(){if(!RW)RW=fetch('https://sharkleashdevelopment.github.io/sharkleash-data/rules-watch.json?t='+Math.floor(Date.now()/3e5)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return RW;}
+  function E(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  var MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function fd(d){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');return m?MO[+m[2]-1]+' '+(+m[3])+', '+m[1]:E(d);}
+  if(!document.getElementById('slrw-css')){var c=document.createElement('style');c.id='slrw-css';
+    c.textContent='#slrw{margin:0 0 12px}#slrw .it{border:1px solid rgba(255,176,32,.7);background:rgba(255,176,32,.1);border-radius:14px;margin:0 0 8px;overflow:hidden}'
+      +'#slrw summary{list-style:none;cursor:pointer;padding:12px 14px;display:block}#slrw summary::-webkit-details-marker{display:none}'
+      +'#slrw .hl{font-size:16px;font-weight:900;color:#fff;line-height:1.3}#slrw .sb{font-size:13px;font-weight:700;color:#ffb020;margin-top:3px}'
+      +'#slrw .more{font-size:12.5px;font-weight:900;color:#6ee7ff;margin-top:6px}#slrw details[open] .more{display:none}'
+      +'#slrw .bd{padding:0 14px 12px;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.88)}#slrw .bd b{color:#fff}#slrw .bd p{margin:6px 0}'
+      +'#slrw .go{display:block;text-align:center;margin:10px 0 6px;padding:12px;border-radius:12px;background:#ff3b1f;color:#fff;font-weight:900;font-size:15px;text-decoration:none}'
+      +'#slrw .src{font-size:12px;color:rgba(255,255,255,.65)}#slrw .src a{color:#6ee7ff}#slrw .pv{color:#ffb020;font-weight:800}';
+    document.head.appendChild(c);}
+  function mail(it,beach){var to=(it.contacts||[]).map(function(x){return x.email;}).filter(Boolean).join(',');if(!to)return '';
+    var sub=it.emailSubject||('Public comment: '+it.title),body='To '+(it.decides||'the decision-makers')+',\n\nI fish '+beach+' and I am writing about '+it.title+(it.date?' (on the agenda '+fd(it.date)+')':'')+'.\n\n[Why this matters to you, in your own words]\n\nName:\nCity, State:\n';
+    return 'mailto:'+encodeURIComponent(to).replace(/%2C/g,',')+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);}
+  function show(){var L=window.SLMC_LAST,old=document.getElementById('slrw');if(old)old.remove();if(!L||!L.beach)return;
+    var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+', '+x.state===L.beach)b=x;});if(!b)return;var beach=L.beach,nm=b.name;
+    load().then(function(J){if(!J||!J.items||!window.SLMC_LAST||window.SLMC_LAST.beach!==beach||document.getElementById('slrw'))return;
+      var today=new Date().toISOString().slice(0,10);
+      var list=J.items.filter(function(it){return (it.verified||PV)&&(!it.until||it.until>=today)&&((it.beaches||[]).indexOf(b.id)>=0||(it.states||[]).indexOf(b.state)>=0);});if(!list.length)return;
+      var d=document.createElement('div');d.id='slrw';
+      d.innerHTML=list.map(function(it){var m=mail(it,nm),lead=it.headline||('Want to keep fishing here? '+(it.date?'A vote on '+fd(it.date)+' could change that.':'A proposed rule could change that.'));
+        return '<details class="it" data-id="'+E(it.id)+'"><summary><div class="hl">⚠️ '+E(lead)+'</div><div class="sb">'+E(it.title)+(it.status?' · '+E(it.status):'')+(it.verified?'':' <span class="pv">(preview, not verified)</span>')+'</div><div class="more">See details ›</div></summary><div class="bd">'
+          +(it.what?'<p><b>What’s proposed:</b> '+E(it.what)+'</p>':'')+(it.changes?'<p><b>What changes if it passes:</b> '+E(it.changes)+'</p>':'')
+          +(it.decides?'<p><b>Who decides:</b> '+E(it.decides)+'</p>':'')+(it.date?'<p><b>Date:</b> '+fd(it.date)+(it.when?' · '+E(it.when):'')+'</p>':'')
+          +(it.deadline?'<p><b>Comments due:</b> '+fd(it.deadline)+'</p>':'')+(it.howTo?'<p><b>How to speak up:</b> '+E(it.howTo)+'</p>':'')
+          +(m?'<a class="go" href="'+E(m)+'" data-act="email">✉️ Email the decision-makers</a>':'')+(it.commentUrl?'<a class="go" style="background:#0f6b8a" href="'+E(it.commentUrl)+'" target="_blank" rel="noopener" data-act="comment">Submit a public comment ↗</a>':'')
+          +(it.source?'<div class="src">Official source: <a href="'+E(it.source.url)+'" target="_blank" rel="noopener">'+E(it.source.title||it.source.url)+'</a>'+(it.checked?' · checked '+fd(it.checked):'')+'</div>':'')
+          +'<a class="go" style="background:#0e7490" href=https://www.sharkleashfishing.com/alerts?b='+encodeURIComponent(b.id)+'&src=rules" data-act="alerts">🔔 Email me when this changes</a><div class="src" style="text-align:center">Rules watch for your area, plus Drop Score alerts · $4.99/mo</div>'
+          +'</div></details>';}).join('');
+      var out=document.getElementById('slmc-out'),w=out&&out.querySelector('.where');if(w&&w.parentNode)w.parentNode.insertBefore(d,w.nextSibling);else if(out)out.insertBefore(d,out.firstChild);else return;
+      d.addEventListener('toggle',function(e){var t=e.target;if(t.open&&window.gtag)try{gtag('event','rule_watch_open',{beach:beach,item:t.getAttribute('data-id')});}catch(x){}},true);
+      d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-act]');if(a&&window.gtag)try{gtag('event','rule_watch_'+a.getAttribute('data-act'),{beach:beach,item:a.closest('details').getAttribute('data-id')});}catch(x){}});
+      if(window.gtag)try{gtag('event','rule_watch_shown',{beach:beach,count:list.length,preview:PV});}catch(x){}});}
+  window.addEventListener('slmc:conditions',function(){setTimeout(show,300);});})();
+/* ===== Alerts nudge (Dec 4 2026): after a beach loads, one line offering SharkLeash Alerts for it.
+   Suggested score comes from alert-suggest.json (same math as the /alerts page). Beaches with a shark fishing ban get a rules-watch offer instead.
+   Subscribers on this device (sl_alerts_t saved by the /alerts page) see a small "Your alerts" link instead. ===== */
+(function(){var AL='https://www.sharkleashfishing.com/alerts',SG=null,MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function E(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function load(){if(!SG)SG=fetch('https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-data/main/alert-suggest.json').then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return SG;}
+  function suggest(J,id){var s=J&&J.areas&&J.areas[id+'|b'];if(!s)return null;var n=J.thresholds.length,all=[];
+    for(var m=0;m<12;m++){var seg=s.substr(m*n,n);if(seg.length<n||seg.indexOf('_')>=0)continue;var r=seg.split('').map(function(c){return parseInt(c,36)/4;});all.push({r:r,hi:r[n-1]+r[n-2]+r[n-3]+r[n-4]});}
+    if(!all.length)return null;var pk=all.sort(function(a,b){return b.hi-a.hi;}).slice(0,3),best=0;
+    for(var i=0;i<n;i++){var a=0;pk.forEach(function(p){a+=p.r[i];});if(a/pk.length>=2)best=i;}return J.thresholds[best];}
+  if(!document.getElementById('slal-n-css')){var c=document.createElement('style');c.id='slal-n-css';
+    c.textContent='#slaln{display:block;margin:0 0 12px;padding:11px 14px;border-radius:14px;border:1px solid rgba(110,231,255,.45);background:rgba(14,116,144,.18);color:#fff;text-decoration:none}'
+      +'#slaln b{font-size:15px;font-weight:900}#slaln small{display:block;font-size:12.5px;color:rgba(255,255,255,.75);margin-top:2px}#slaln .ar{color:#6ee7ff;font-weight:900}'
+      +'#slaln.mine{padding:6px 12px;font-size:13px;border-color:rgba(255,255,255,.2);background:transparent;display:inline-block}';
+    document.head.appendChild(c);}
+  function show(){var L=window.SLMC_LAST,old=document.getElementById('slaln');if(old)old.remove();if(!L||!L.beach||L.fromMapSync)return;
+    var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+', '+x.state===L.beach)b=x;});if(!b||!b.id)return;var beach=L.beach;
+    var mine=null;try{mine=localStorage.getItem('sl_alerts_t');}catch(e){}
+    var ban=!!(BAN_NOW&&BAN_NOW.exact);
+    load().then(function(J){if(!window.SLMC_LAST||window.SLMC_LAST.beach!==beach||document.getElementById('slaln'))return;
+      var a=document.createElement('a');a.id='slaln';a.href=AL+'?b='+encodeURIComponent(b.id)+'&src=nudge';
+      if(mine){a.className='mine';a.href=AL+'?src=nudge';a.innerHTML='🔔 Your SharkLeash alerts <span class="ar">›</span>';}
+      else if(ban)a.innerHTML='<b>🔔 Get an email if shark fishing rules change at '+E(b.name)+'</b> <span class="ar">›</span><small>Rules watch: proposed, up for a vote, or passed, with who to contact · $4.99/mo</small>';
+      else{var t=suggest(J,b.id);
+        a.innerHTML='<b>🔔 Get an email when '+E(b.name)+' hits '+(t||'your score')+'</b> <span class="ar">›</span><small>What changed and why, plus shark fishing rule changes for your area · $4.99/mo</small>';}
+      var out=document.getElementById('slmc-out');if(!out)return;
+      var at=out.querySelector('.rank')||document.getElementById('slrw')||out.querySelector('.where');
+      if(at&&at.parentNode)at.parentNode.insertBefore(a,at.nextSibling);else out.insertBefore(a,out.firstChild);
+      a.addEventListener('click',function(){try{if(window.gtag)gtag('event',mine?'alerts_nudge_manage':'alerts_nudge_click',{beach:beach,ban:ban});}catch(x){}});
+      try{if(window.gtag&&!mine)gtag('event','alerts_nudge_shown',{beach:beach,ban:ban});}catch(x){}});}
+  window.addEventListener('slmc:conditions',function(){setTimeout(show,400);});})();
 function clTile(beachKey,o){if(!o&&!REPORT_URL)return '';
   var h='<div class="tile" id="slmc-cl"><div class="lab">Water clarity <span style="opacity:.6">· outlook</span></div>';
   h+=o?'<div class="big" style="color:'+CL[o.rating][1]+'">'+CL[o.rating][0]+'</div><div class="small">~'+o.vis[0]+'–'+o.vis[1]+' ft visibility · '+esc(o.why)+'</div>':'<div class="big">--</div><div class="small">No outlook for this spot yet</div>';
