@@ -1,0 +1,34 @@
+{
+  "_readme": "Rules on the table: pending rules shown as a banner on a beach's panel in the conditions app. Only items with \"verified\": true show to everyone; a phone opened once with ?rules=1 also sees unverified items (preview), ?rules=0 stops it. Match a beach with \"beaches\": [ids from shark-data.json] or a whole state with \"states\": [\"NJ\"]. Source rule: posted law or an official agenda/notice only; news stories are leads, never the source. \"until\" (YYYY-MM-DD) hides the item after that date. contacts[].email fills the one-tap email; commentUrl adds a public-comment button. Fields: id, title, status, headline (optional, default 'Want to keep fishing here? A vote on <date> could change that.'), what, changes, decides, date, when, deadline, howTo, contacts, commentUrl, emailSubject, source {title,url}, checked, until, verified. ALERTS (paid email): \"stage\" is one of proposed, debate, enacted, challenged, withdrawn; changing stage, date, deadline or changes emails every subscriber whose area includes the beach or state, and a vote within 3 days sends a reminder. contacts[] may also carry role, phone, url. Only verified items are ever emailed.",
+  "updated": "2026-12-04",
+  "items": [
+    {
+      "id": "test-preview",
+      "title": "TEST ITEM: preview only, not a real proposal",
+      "status": "test",
+      "stage": "debate",
+      "beaches": [
+        "folly-beach-sc"
+      ],
+      "what": "This is a test of the Rules on the table banner. Nothing is proposed.",
+      "changes": "Nothing. Only phones in preview mode (?rules=1) see this.",
+      "decides": "Nobody (test)",
+      "date": "2026-12-17",
+      "when": "6 PM, test",
+      "howTo": "Tap the button below to see the email it builds. Don't send it.",
+      "contacts": [
+        {
+          "name": "Test",
+          "email": "david@sharkleashfishing.com"
+        }
+      ],
+      "source": {
+        "title": "Folly Beach Code §151.07 (American Legal)",
+        "url": "https://codelibrary.amlegal.com/codes/follybeach/latest/follyb_sc/0-0-0-9673"
+      },
+      "checked": "2026-12-04",
+      "until": "2026-12-31",
+      "verified": false
+    }
+  ]
+}
