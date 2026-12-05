@@ -1,11 +1,13 @@
 {
   "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
-  "version": "56",
+  "version": "57",
   "date": "2026-12-04",
   "updates": [
     {
       "date": "2026-12-04",
       "notes": [
+        "The Drop Score now puts sharks first. Only real targets count: blacktip, spinner, bull, tiger, lemon, hammerheads, sandbar, sand tiger and nurse. If none are running at that water temp, the score tops out at 50. Past Years and alert suggestions use the same math.",
+        "Shark seasons now include the edge months on both ends, when a few target sharks are still around. They only count while the water is warm enough for them.",
         "Forecast nights now score the same way as Tonight.",
         "New: SharkLeash Alerts ($4.99/month). Get an email when your beach hits the Drop Score you pick, for one beach, a radius around it, or your whole state. Each alert says in plain words what changed. Tap the bell on any beach to set it up.",
         "New: Rules Watch, part of the same alerts. When a shark-fishing or drone rule is proposed, up for a vote or passed in your area, you get an email with who to contact before the vote.",
