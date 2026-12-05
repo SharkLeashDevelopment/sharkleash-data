@@ -216,17 +216,20 @@ var FC_ROWS=null,FC_REG={};function fcLv(code,st,mo,lat){var rows=FC_ROWS||FC_SP
 function fcDirF(from,faces){if(from==null||isNaN(from)||faces==null)return 1;var d=Math.abs(from-faces)%360;if(d>180)d=360-d;return d<=45?1:d<=90?1-0.4*(d-45)/45:0.6-0.2*Math.min(1,(d-90)/45);}
 /* Dec 4 2026: same as the nightly job: sharks 15 + bait 10 where the region has a bait calendar (bait scaled by the temp score), and +5 when a high tide falls in the evening window. */
 var FC_BAIT={};
+/* Dec 4 2026: only land-based targets count (same list as the nightly job); no target running at all (even occasional) at this water temp caps the score at 50 */
+var FC_TGT=['bt','sp','bu','ti','le','gh','sh','sb','st','nu'],FC_NOTGT_CAP=50;
 function fcScore(st,lat,w,wv,wt,dp,mo,wp,wd,faces,rk,hiTide){var b={};
   var v=w?w.avg:null;b.wind=v===null?10:v<5?10+3*v:v<=12?25:v>=29?0:Math.round(25*(29-v)/17);
   var we=wv==null?null:wv*fcDirF(wd,faces)*(wp>9?Math.pow(Math.min(wp,20)/9,0.4):1);
   b.waves=we==null?8:we<1?9:we<=3?15:we<=5?Math.round(15-5*(we-3)):we<=6?3:0;if(we!=null&&wp>0&&wp<5&&we>=2)b.waves=Math.max(0,b.waves-2);
-  b.temp=wt==null?8:(wt>=66&&wt<=82)?20:Math.max(0,Math.round(20-2*(wt<66?66-wt:wt-82)));
-  var sum=0;(FC_ROWS||FC_SPM[st]||[]).forEach(function(r){var l=fcLv(r[0],st,mo,lat),t=FC_SPX[r[0]];if(!l||!t)return;if(wt!=null&&(wt<t[0]||wt>t[1]))return;sum+=l===3?3:l===2?2:0.5;});
+  b.temp=wt==null?4:(wt>=66&&wt<=82)?10:Math.max(0,Math.round(10-(wt<66?66-wt:wt-82)));
+  var sum=0,tgt=0;(FC_ROWS||FC_SPM[st]||[]).forEach(function(r){if(FC_TGT.indexOf(r[0])<0)return;var l=fcLv(r[0],st,mo,lat),t=FC_SPX[r[0]];if(!l||!t)return;if(wt!=null&&(wt<t[0]||wt>t[1]))return;sum+=l===3?3:l===2?2:0.5;tgt=1;});
   var bt=FC_BAIT[rk]||FC_BAIT[st],bsum=0;
-  if(bt){bt.forEach(function(r){var l=+String(r[1]).charAt(mo);if(l)bsum+=l===3?3:l===2?2:0.5;});b.sharks=Math.round(15*Math.min(1,sum/10));b.bait=Math.round(10*Math.min(1,bsum/8)*b.temp/20);}
-  else b.sharks=Math.round(25*Math.min(1,sum/10));
+  if(bt){bt.forEach(function(r){var l=+String(r[1]).charAt(mo);if(l)bsum+=l===3?3:l===2?2:0.5;});b.sharks=Math.round(25*Math.min(1,sum/8));b.bait=Math.round(10*Math.min(1,bsum/8)*b.temp/10);}
+  else b.sharks=Math.round(35*Math.min(1,sum/8));
   var d=dp?dp.d10:'';b.deep=dp&&dp.c==='i'?12:!d?7:d.charAt(0)==='+'||+d>800?2:+d<=150?15:Math.round(15-10*Math.min(1,(+d-150)/450));
-  b.front=w&&w.front?5:0;b.tide=hiTide?5:0;return {tot:b.wind+b.waves+b.temp+b.sharks+(b.bait||0)+b.deep+b.front+b.tide,b:b};}
+  b.front=w&&w.front?5:0;b.tide=hiTide?5:0;var tot=b.wind+b.waves+b.temp+b.sharks+(b.bait||0)+b.deep+b.front+b.tide;
+  if(w&&w.avg>=25){b.nofly=1;tot=Math.min(tot,40);}if(!tgt){b.notarget=1;tot=Math.min(tot,FC_NOTGT_CAP);}return {tot:tot,b:b};}
 function fcNearBeach(lat,lon){var b=null,bd=1e9;FC_BEACH.forEach(function(x){var d=km(lat,lon,x.lat,x.lon);if(d<bd){bd=d;b=x;}});return bd<=15?b:null;}
 function fcDeep(b){if(!b||!b.depth)return null;var d=b.depth,C={high:'h',medium:'m',low:'l',inlet:'i'};return {d10:d.to10ftYd==null?'':String(d.to10ftYd).replace(/^>\s*/,'+'),c:C[d.confidence]||'m'};}
 function fcBB(){if(!FC_BBP)FC_BBP=fetch('https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/best-beaches.json?t='+Math.floor(Date.now()/3e5)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return FC_BBP;}
@@ -239,7 +242,7 @@ function fcDays(P,lat,lon){var now=Date.now(),out=[],seen={},S0=eveNext(lat,lon,
     var before=P.slice(i,i+4).every(function(p){var d=FC_DIRS.indexOf(p.windDirection);return d>=5&&d<=11;});
     out.push({start:t,avg:Math.round(avg),dir:W[0].windDirection,front:n>=2&&before});}
   return out;}
-function fcWhy(b,v,wv,wt){if(!b)return '';var r=[['wind',b.wind/25],['waves',wv==null?1:b.waves/15],['temp',wt==null?1:b.temp/20],['sharks',(b.sharks+(b.bait||0))/25],['deep',b.deep/15]].sort(function(x,y){return x[1]-y[1];})[0];if(r[1]>=0.6)return '';
+function fcWhy(b,v,wv,wt){if(!b)return '';if(b.notarget)return '🦈 no target sharks';var r=[['wind',b.wind/25],['waves',wv==null?1:b.waves/15],['temp',wt==null?1:b.temp/10],['sharks',(b.sharks+(b.bait||0))/35],['deep',b.deep/15]].sort(function(x,y){return x[1]-y[1];})[0];if(r[1]>=0.6)return '';
   return r[0]==='wind'?(v!=null&&v<5?'🍃 very light wind':'💨 windy'):r[0]==='waves'?(wv!=null&&wv<1?'🏖️ flat surf':'🌊 rough surf'):r[0]==='temp'?(wt!=null&&wt>82?'🔥 hot water':'🥶 cold water'):r[0]==='sharks'?'🦈 few sharks':'📏 deep water far';}
 function fcCol(v){return v>=80?'#7ee787':v>=60?'#ffb020':'#ff6a6a';}
 /* ===== Past years (TEST): this night in past seasons + best weeks, from the backfill files in the public repo (data/past/<beach>.json) ===== */
@@ -550,7 +553,7 @@ function fcStrip(lat,lon,w,wv,wt,t,label){
         +'<div class="fx">'+(wf!=null?ftTxt(wf)+' ft '+(wfb?'(offshore)':'surf'):'surf n/a')+'</div>'+(wf!=null&&wpF>0?'<div class="fx">'+Math.round(wpF)+'s'+(wdF!=null&&!isNaN(wdF)?' from '+DIRS[Math.round(((+wdF%360)+360)%360/22.5)%16]:'')+'</div>':'')
         +(tc?'<div class="fx">'+(tc.type==='H'?'⬆️ High ':'⬇️ Low ')+tc.t.replace(':00','').replace(' PM','p').replace(' AM','a')+'</div>':'')
         +(why?'<div class="fwy">'+why+'</div>':'')+(d.front?'<div class="ffr">⚡ front</div>':'')+(useBB?'<div class="fce" style="color:#6ee7ff">live</div>':i>=3?'<div class="fce">early look</div>':'<div class="fce">forecast</div>')+'</div>';});
-    box.innerHTML='<div class="fch"><b>🎯 SharkLeash Drop Score · next 7 evenings</b><span>2 hrs before sunset to ~4 hrs after'+(days[0]?' · '+(days[0].start.toDateString()===today?'tonight ':'')+eveLbl(eveS(lat,lon,days[0].start)):'')+'</span></div><p class="fcx">The SharkLeash Drop Score rates each evening for a drone drop, out of 100 (a front coming can push it higher). <b>100</b> = light wind, fishable surf (not flat, not rough: size, wave period and swell direction all count), warm water, sharks running and deep water close. Tonight is live from the latest Top 5 run; the other evenings are forecasts.</p><div class="fcr">'+tiles.join('')+'</div>'
+    box.innerHTML='<div class="fch"><b>🎯 SharkLeash Drop Score · next 7 evenings</b><span>2 hrs before sunset to ~4 hrs after'+(days[0]?' · '+(days[0].start.toDateString()===today?'tonight ':'')+eveLbl(eveS(lat,lon,days[0].start)):'')+'</span></div><p class="fcx">The SharkLeash Drop Score rates each evening for a drone drop, out of 100 (a front coming can push it higher). <b>100</b> = light wind, fishable surf (not flat, not rough: size, wave period and swell direction all count), warm water, target sharks running and deep water close. No target sharks running caps it at 50. Tonight is live from the latest Top 5 run; the other evenings are forecasts.</p><div class="fcr">'+tiles.join('')+'</div>'
       +'<p class="fcn">Wind: NWS hourly forecast. Surf: NWS wave model (Tonight falls back to the nearest buoy or NOAA wave model). Water temp: '+(wtJob?'today’s offshore buoy/satellite reading (same as Top 5)':'today’s reading')+'. Days 4–7 are an early look; forecasts get shakier past 3 days.'+(near?' Deep water from '+esc(near.name)+'.':'')+'</p>';
     FC_ROWS=null;if(window.gtag)gtag('event','forecast_strip_view');
   });}
@@ -684,6 +687,16 @@ Promise.all([getJSON(DATA_URL,{cache:'no-cache'}),getJSON(STATIONS_URL),getJSON(
   if(document.readyState==='complete')afterLoad();else window.addEventListener('load',afterLoad);
   if(PENDING){var p=PENDING;PENDING=null;window.slmcRun(p[0],p[1],p[2],p[3]);}
 }).catch(function(){var o=document.getElementById('slmc-out');if(o)o.innerHTML='<p class="msg err">Couldn\'t load the beach list right now. Refresh the page to try again.</p>';});
+/* ===== Dec 4 2026: Top 5 cards (#slbb, its own Webflow embed) still print the old point maxes. Until that embed is next edited,
+   relabel them here: sharks /25 (was /15; /35 without bait data), temp /10 (was /20), and add the no-target-sharks cap to the intro. ===== */
+(function(){function fix(){var root=document.getElementById('slbb');if(!root)return;
+  var sub=root.querySelector('.sub');if(sub&&sub.textContent.indexOf('caps it at 50')<0&&sub.textContent.indexOf('caps it at 40.')>=0)
+    sub.innerHTML=sub.innerHTML.replace('caps it at 40.','caps it at 40. No target sharks running (blacktip, spinner, bull, tiger, lemon, hammerheads, sandbar, sand tiger, nurse) caps it at 50.');
+  root.querySelectorAll('.det').forEach(function(d){var t=d.textContent;if(!/wind \d+\/25 · sharks/.test(t)||/temp \d+\/10/.test(t))return;var tv=/temp (\d+)\//.exec(t);if(!tv||+tv[1]>10)return;/* old-formula numbers (before the job's first Dec 4 run): leave as is */
+    d.textContent=t.replace(/sharks (\d+)\/15 · bait/,'sharks $1/25 · bait').replace(/sharks (\d+)\/25 · temp/,'sharks $1/35 · temp').replace(/temp (\d+)\/20/,'temp $1/10');});}
+  var T=null;function soon(){clearTimeout(T);T=setTimeout(fix,150);}
+  function watch(){var r=document.getElementById('slbb');if(!r){if(document.readyState!=='complete')setTimeout(watch,800);return;}fix();if(window.MutationObserver)new MutationObserver(soon).observe(r,{childList:true,subtree:true});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();})();
 /* ===== Version badge + What's new (changelog.json in sharkleash-data; edit that file to announce updates, no code change) ===== */
 var CHANGELOG_URL="https://sharkleashdevelopment.github.io/sharkleash-data/changelog.json";
 (function(){
