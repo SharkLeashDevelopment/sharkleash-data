@@ -697,6 +697,14 @@ Promise.all([getJSON(DATA_URL,{cache:'no-cache'}),getJSON(STATIONS_URL),getJSON(
   var T=null;function soon(){clearTimeout(T);T=setTimeout(fix,150);}
   function watch(){var r=document.getElementById('slbb');if(!r){if(document.readyState!=='complete')setTimeout(watch,800);return;}fix();if(window.MutationObserver)new MutationObserver(soon).observe(r,{childList:true,subtree:true});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();})();
+/* ===== Dec 5 2026: Beach mode link right under the beach name (the full Beach mode box sits far down the page) ===== */
+window.addEventListener('slmc:conditions',function(){setTimeout(function(){try{
+  var L=window.SLMC_LAST,out=document.getElementById('slmc-out'),old=document.getElementById('slbm-top');if(old)old.remove();
+  if(!L||!L.beach||!out)return;var w=out.querySelector('.where');if(!w)return;
+  var a=document.createElement('a');a.id='slbm-top';a.href='/beach?b='+encodeURIComponent(L.beach);a.textContent='📶 Beach mode · works on one bar';
+  a.style.cssText='display:inline-block;margin:0 0 10px;padding:7px 12px;border-radius:999px;border:1px solid rgba(110,231,255,.5);color:#6ee7ff;font-weight:800;font-size:13px;text-decoration:none';
+  a.addEventListener('click',function(){try{if(window.gtag)gtag('event','beach_mode_click',{from:'top',beach:L.beach});}catch(x){}});
+  w.parentNode.insertBefore(a,w.nextSibling);}catch(e){}},200);});
 /* ===== Version badge + What's new (changelog.json in sharkleash-data; edit that file to announce updates, no code change) ===== */
 var CHANGELOG_URL="https://sharkleashdevelopment.github.io/sharkleash-data/changelog.json";
 (function(){
