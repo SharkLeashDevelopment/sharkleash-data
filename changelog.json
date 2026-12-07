@@ -1,8 +1,14 @@
 {
   "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
-  "version": 59,
+  "version": 60,
   "date": "2026-12-07",
   "updates": [
+    {
+      "date": "2026-12-07",
+      "notes": [
+        "Miami Beach repealed its shore-based shark fishing ban (Ordinance 2026-4828, in effect Aug 1, 2026). State rules apply there now."
+      ]
+    },
     {
       "date": "2026-12-07",
       "notes": [
