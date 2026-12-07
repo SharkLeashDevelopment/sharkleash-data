@@ -4038,7 +4038,6 @@
    "state": "FL",
    "lat": 25.79,
    "lon": -80.128,
-   "localBan": "Miami Beach: land-based shark fishing banned by city ordinance (Feb 2026)",
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 219,
@@ -4049,9 +4048,9 @@
     "FLZ173",
     "FLC086"
    ],
-   "localRules": "Miami Beach: no shore-based shark fishing in city waters, even with an FWC permit; shark gear includes wire leaders over 4 ft, harnesses, baits sent out by drone, boat or swimming, and hook gaps over 1.1\" (§10-21, Feb 2026). Whether state preemption (§379.2412) limits it is an open question.",
+   "localRules": "Miami Beach: the city's shore-based shark fishing ban (§10-21, Feb 2026) was repealed by Ordinance 2026-4828, adopted July 22, 2026 and in effect Aug 1, 2026, citing state preemption (§379.2412). State rules apply: free FWC shore-based shark permit, non-offset non-stainless circle hooks, prohibited sharks stay in the water, no chumming from the beach. The online city code (Municode) hadn't removed §10-21 as of its Sept 2026 update.",
    "rulesStatus": "posted",
-   "rulesChecked": "2026-12-04"
+   "rulesChecked": "2026-12-07"
   },
   {
    "id": "key-biscayne-fl",
