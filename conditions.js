@@ -238,13 +238,15 @@ function fcDirF(from,faces){if(from==null||isNaN(from)||faces==null)return 1;var
 /* Dec 4 2026: same as the nightly job: sharks 15 + bait 10 where the region has a bait calendar (bait scaled by the temp score), and +5 when a high tide falls in the evening window. */
 var FC_BAIT={};
 /* Dec 4 2026: only land-based targets count (same list as the nightly job); no target running at all (even occasional) at this water temp caps the score at 50 */
-var FC_TGT=['bt','sp','bu','ti','le','gh','sh','sb','st','nu'],FC_NOTGT_CAP=50;
+/* Dec 7 2026: dusky counts too; tiger gets full points from 75 to 84 F, half points at the edges of its range (same as the nightly job) */
+var FC_TGT=['bt','sp','bu','ti','le','gh','sh','sb','st','nu','du'],FC_NOTGT_CAP=50,FC_PREF={ti:[75,84]};
+function fcPrefF(c,wt,t){var p=FC_PREF[c];if(!p||wt==null||(wt>=p[0]&&wt<=p[1]))return 1;return wt<p[0]?1-0.5*Math.min(1,(p[0]-wt)/Math.max(1,p[0]-t[0])):1-0.5*Math.min(1,(wt-p[1])/Math.max(1,t[1]-p[1]));}
 function fcScore(st,lat,w,wv,wt,dp,mo,wp,wd,faces,rk,hiTide){var b={};
   var v=w?w.avg:null;b.wind=v===null?10:v<5?10+3*v:v<=12?25:v>=29?0:Math.round(25*(29-v)/17);
   var we=wv==null?null:wv*fcDirF(wd,faces)*(wp>9?Math.pow(Math.min(wp,20)/9,0.4):1);
   b.waves=we==null?8:we<1?9:we<=3?15:we<=5?Math.round(15-5*(we-3)):we<=6?3:0;if(we!=null&&wp>0&&wp<5&&we>=2)b.waves=Math.max(0,b.waves-2);
   b.temp=wt==null?4:(wt>=66&&wt<=82)?10:Math.max(0,Math.round(10-(wt<66?66-wt:wt-82)));
-  var sum=0,tgt=0;(FC_ROWS||FC_SPM[st]||[]).forEach(function(r){if(FC_TGT.indexOf(r[0])<0)return;var l=fcLv(r[0],st,mo,lat),t=FC_SPX[r[0]];if(!l||!t)return;if(wt!=null&&(wt<t[0]||wt>t[1]))return;sum+=l===3?3:l===2?2:0.5;tgt=1;});
+  var sum=0,tgt=0;(FC_ROWS||FC_SPM[st]||[]).forEach(function(r){if(FC_TGT.indexOf(r[0])<0)return;var l=fcLv(r[0],st,mo,lat),t=FC_SPX[r[0]];if(!l||!t)return;if(wt!=null&&(wt<t[0]||wt>t[1]))return;sum+=(l===3?3:l===2?2:0.5)*fcPrefF(r[0],wt,t);tgt=1;});
   var bt=FC_BAIT[rk]||FC_BAIT[st],bsum=0;
   if(bt){bt.forEach(function(r){var l=+String(r[1]).charAt(mo);if(l)bsum+=l===3?3:l===2?2:0.5;});b.sharks=Math.round(25*Math.min(1,sum/8));b.bait=Math.round(10*Math.min(1,bsum/8)*b.temp/10);}
   else b.sharks=Math.round(35*Math.min(1,sum/8));
