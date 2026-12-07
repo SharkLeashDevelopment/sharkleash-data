@@ -1,3 +1,24 @@
+/* ===== Shark Water map: satellite water temps from the scoring job (Dec 7, 2026).
+   The map embed asks NOAA for 23 satellite tiles, one request each, from every visitor's phone (slow, and some fail).
+   The scoring job now saves the same tiles in one file (sst-tiles.json, written by sst.js). This hands the map
+   each tile it asks for straight from that file. Any tile missing there or over 36 hours old still goes to NOAA. ===== */
+(function(){
+var URL='https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/sst-tiles.json?t='+Math.floor(Date.now()/36e5),MAX=36*36e5;
+var T=null,P=fetch(URL).then(function(r){return r.ok?r.json():null;}).then(function(j){T=j&&j.tiles||{};return T;}).catch(function(){T={};return T;});
+var head=document.head,ap=head.appendChild;
+head.appendChild=function(n){
+  var src=n&&n.tagName==='SCRIPT'&&n.src||'',i=src.indexOf('jplMURSST41F.json?');
+  if(i<0)return ap.call(head,n);
+  var rest=src.slice(i+18),j=rest.indexOf('&.jsonp='),q,cb;
+  try{q=decodeURIComponent(rest.slice(0,j));cb=rest.slice(j+8);}catch(e){return ap.call(head,n);}
+  if(j<0)return ap.call(head,n);
+  function serve(){var t=T&&T[q];
+    if(!t||!t.cells||!t.cells.length||!(Date.now()-new Date(t.at)<MAX)||typeof window[cb]!=='function'){ap.call(head,n);return;}
+    window[cb]({table:{columnNames:['time','latitude','longitude','analysed_sst'],rows:t.cells.map(function(c){return [t.day,c[0],c[1],c[2]];})}});}
+  /* wait up to 4 s for the file on a slow connection, then fall back to NOAA */
+  if(T)setTimeout(serve,0);else Promise.race([P,new Promise(function(r){setTimeout(r,4000);})]).then(serve);
+  return n;};
+})();
 (function(){
 var ST=[];
 var SPOTS=[];
