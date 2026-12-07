@@ -419,6 +419,24 @@ function clDecide(o,r){if(!r||!r.counts)return null;var W=r.w||r.counts,top=null
   /* v15: reports are weighted by where the phone was (on the beach 1, nearby .85, location off .75, far away .25); 1.5 = two solid reports */
   if(r.trusted||wn>=1.5)return {rating:top,line:'Reported by '+(r.trusted?'a SharkLeash tester':n+' anglers')+' · '+clAgo(r.latest)+(o?' · outlook said '+CL[o.rating][0]:''),strong:true};
   return {rating:o?o.rating:top,line:(n>1?n+' anglers say ':'1 angler says ')+CL[top][0]+' ('+clAgo(r.latest)+')',strong:false};}
+/* ===== Dec 7 2026: grass / weed reports (type "grass" in the report Sheet, Apps Script v17). None / Some / Heavy, shown on the
+   clarity tile for 8 hours, weighted by where the phone was (same as clarity). Display only: not in the Drop Score. ===== */
+var GR={none:['No grass','#7ee787'],some:['Some grass','#ffb020'],heavy:['Heavy grass','#ff6a6a']},GR_REP=null;
+function grReports(){if(!REPORT_URL)return Promise.resolve(null);if(!GR_REP)GR_REP=getJSON(REPORT_URL+'?type=grass').catch(function(){return null;});return GR_REP;}
+function grDecide(r){if(!r||!r.counts)return null;var W=r.w||r.counts,top=null,wn=0;for(var k in W)if(W[k]>wn){top=k;wn=W[k];}if(r.trusted){top=r.trusted;wn=Math.max(W[top]||0,1);}if(!GR[top])return null;
+  var n=r.counts[top]||0,tot=0;for(var k2 in r.counts)tot+=r.counts[k2];
+  return {v:top,strong:!!r.trusted||wn>=1.5,line:GR[top][0]+' · '+(r.trusted?'a SharkLeash tester':n+(n>1?' anglers':' angler'))+(tot>n?' ('+tot+' reports)':'')+' · '+clAgo(r.latest)};}
+function grWire(el,beachKey){if(!el||!beachKey)return;var row=el.querySelector('.grr');
+  grReports().then(function(j){var d=grDecide(j&&j.beaches?j.beaches[beachKey]:null);if(!d||!row||!el.isConnected)return;
+    row.innerHTML='🌿 <b style="color:'+GR[d.v][1]+'">'+esc(d.line.split(' · ')[0])+'</b> · '+esc(d.line.split(' · ').slice(1).join(' · '))+(d.strong?'':' <span style="opacity:.6">· unconfirmed</span>');row.style.display='';
+    if(window.SLMC_LAST&&window.SLMC_LAST.beach===beachKey)window.SLMC_LAST.grass=d.strong?d.v:null;});
+  el.querySelectorAll('.clb[data-k="gr"] button').forEach(function(btn){btn.addEventListener('click',function(){
+    el.querySelectorAll('.clb[data-k="gr"] button').forEach(function(x){x.disabled=true;});var msg=el.querySelector('.grt');
+    var p={type:'grass',beach:beachKey,value:btn.getAttribute('data-v'),device:clDevice(),tester:clStore('sl_tester')||'',app:SL_APP,extra:{app:SL_APP}};
+    fetch(REPORT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)}).then(function(r){return r.json();})
+      .then(function(j){msg.textContent=j.ok?'Thanks! Anglers checking '+beachKey.replace(/,\s*[A-Z]{2}$/,'')+' will see it for the next 8 hours.':(j.error==='already reported'?(SL_APP?'You already reported grass here in the last hour.':'You already reported grass here recently.'):'Couldn’t log that. Try again later.');GR_REP=null;})
+      .catch(function(){msg.textContent='Couldn’t log that. Try again later.';});
+    if(window.gtag)gtag('event','grass_report',{beach:beachKey,reported:p.value});});});}
 /* ===== v15: on the beach or not? Every clarity, bait, rule and stamp report gets a "where" tag: on_site (within 1 mile of
    the beach it's about), nearby (10 miles), far, or unknown. Only the tag is sent, never the location. It uses the fix from
    "Use my location", or a fresh one ONLY if this phone already allowed location for the site: it never pops a permission ask. */
@@ -432,7 +450,7 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
   return Promise.race([slFix(),t]).then(function(f){if(!f)return 'unknown';var d=km(f.lat,f.lon,+b.lat,+b.lon);return d<=1.7?'on_site':d<=16.1?'nearby':'far';}).catch(function(){return 'unknown';});}
 (function(){var of=window.fetch;if(!of||window.__slWhereHook)return;window.__slWhereHook=1;
   window.fetch=function(u,o){var self=this,args=arguments;try{if(typeof u==='string'&&u.indexOf('script.google.com/macros/s/')>=0&&o&&o.method==='POST'&&typeof o.body==='string'){
-    var b=JSON.parse(o.body);if(b&&/^(clarity|bait|rule|stamp)$/.test(b.type)&&!b.where&&b.beach){
+    var b=JSON.parse(o.body);if(b&&/^(clarity|bait|grass|rule|stamp)$/.test(b.type)&&!b.where&&b.beach){
       return slWhere(b.beach).then(function(w){b.where=w;var o2={};for(var k in o)o2[k]=o[k];o2.body=JSON.stringify(b);
         try{if(window.gtag)gtag('event','report_where',{report_type:b.type,where:w});}catch(x){}return of.call(self,u,o2);});}}}catch(e){}
     return of.apply(self,args);};})();
@@ -534,19 +552,22 @@ function clTile(beachKey,o){if(!o&&!REPORT_URL)return '';
   var h='<div class="tile" id="slmc-cl"><div class="lab">Water clarity <span style="opacity:.6">· outlook</span></div>';
   h+=o?'<div class="big" style="color:'+CL[o.rating][1]+'">'+CL[o.rating][0]+'</div><div class="small">~'+o.vis[0]+'–'+o.vis[1]+' ft visibility · '+esc(o.why)+'</div>':'<div class="big">--</div><div class="small">No outlook for this spot yet</div>';
   h+='<div class="small clr" style="color:#6ee7ff"></div>';
-  if(REPORT_URL&&beachKey)h+='<div class="clq">How’s the water right now?</div><div class="clb"><button type="button" data-v="clean">Clean</button><button type="button" data-v="stained">Stained</button><button type="button" data-v="dirty">Dirty</button></div><div class="clt"></div><div class="small" style="margin-top:6px;opacity:.65">&#128274; Shared under the beach name only. Never your exact spot or your name.</div>';
+  if(REPORT_URL&&beachKey)h+='<div class="clq">How’s the water right now?</div><div class="clb" data-k="cl"><button type="button" data-v="clean">Clean</button><button type="button" data-v="stained">Stained</button><button type="button" data-v="dirty">Dirty</button></div><div class="clt"></div>'
+    +'<div class="small grr" style="display:none;margin-top:8px"></div><div class="clq">🌿 Grass or weed in the water?</div><div class="clb" data-k="gr"><button type="button" data-v="none">None</button><button type="button" data-v="some">Some</button><button type="button" data-v="heavy">Heavy</button></div><div class="clt grt"></div>'
+    +'<div class="small" style="margin-top:6px;opacity:.65">&#128274; Shared under the beach name only. Never your exact spot or your name.</div>';
   return h+'</div>';}
 function clWire(beachKey,o){var el=out&&out.querySelector('#slmc-cl');if(!el||!beachKey)return;
   clReports().then(function(j){var r=j&&j.beaches?j.beaches[beachKey]:null,d=clDecide(o,r);if(!d||!el.isConnected)return;
     if(d.strong){var b=el.querySelector('.big');b.textContent=CL[d.rating][0];b.style.color=CL[d.rating][1];el.querySelector('.lab span').textContent=' · angler reports';if(o&&d.rating!==o.rating){var sm=el.querySelector('.small');if(sm)sm.style.display='none';}}
     el.querySelector('.clr').textContent=d.line;});
-  el.querySelectorAll('.clb button').forEach(function(btn){btn.addEventListener('click',function(){
-    el.querySelectorAll('.clb button').forEach(function(x){x.disabled=true;});var msg=el.querySelector('.clt');
+  el.querySelectorAll('.clb[data-k="cl"] button').forEach(function(btn){btn.addEventListener('click',function(){
+    el.querySelectorAll('.clb[data-k="cl"] button').forEach(function(x){x.disabled=true;});var msg=el.querySelector('.clt:not(.grt)');
     var p={type:'clarity',beach:beachKey,value:btn.getAttribute('data-v'),device:clDevice(),tester:clStore('sl_tester')||'',predicted:o?o.rating:'',predictedVisFt:o?(o.vis[0]+o.vis[1])/2:'',app:SL_APP,extra:{app:SL_APP}};
     fetch(REPORT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)}).then(function(r){return r.json();})
       .then(function(j){msg.textContent=j.ok?'Thanks! Anglers checking '+beachKey.replace(/,\s*[A-Z]{2}$/,'')+' will see your report for the next 8 hours.':(j.error==='already reported'?(SL_APP?'You already reported this beach in the last hour.':'You already reported this beach recently.'):'Couldn’t log that. Try again later.');CL_REP=null;})
       .catch(function(){msg.textContent='Couldn’t log that. Try again later.';});
-    if(window.gtag)gtag('event','clarity_report',{beach:beachKey,reported:p.value,predicted:p.predicted||'none'});});});}
+    if(window.gtag)gtag('event','clarity_report',{beach:beachKey,reported:p.value,predicted:p.predicted||'none'});});});
+  try{grWire(el,beachKey);}catch(e){}}
 function fcStrip(lat,lon,w,wv,wt,t,label){
   var g=out&&out.querySelector('.grid');if(!g||!w||!w.P)return;
   if(BAN_NOW){var bx=document.createElement('div');bx.className='fc';bx.innerHTML='<p class="fcn">🚫 No SharkLeash Drop Score here: shark fishing is banned at '+esc(BAN_NOW.name)+'. It\u2019s also left out of Top 5 Drop Spots.</p>';g.parentNode.insertBefore(bx,g.nextSibling);return;}
