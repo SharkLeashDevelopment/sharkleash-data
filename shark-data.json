@@ -1197,9 +1197,9 @@
     "MAZ019",
     "MAC023"
    ],
-   "localRules": "Duxbury's town code and Duxbury Beach Reservation rules couldn't be checked online.",
-   "rulesStatus": "unverified",
-   "rulesChecked": "2026-12-04"
+   "localRules": "Duxbury Beach is owned by Duxbury Beach Reservation, Inc.; Duxbury Police enforce its posted rules (2020 Beach Guide & Rules): no drones launched, flown over or retrieved on beach property without the Reservation's approval; fishing poles must stay at the water's edge; no fishing in the marked channel; take bait and carcasses with you; no boats within 150 ft of the oceanside water's edge except designated areas. Massachusetts also bans drones, bait cannons and RC boats for shore bait drops (322 CMR 4.09).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-07"
   },
   {
    "id": "race-point-ma",
@@ -1342,9 +1342,9 @@
     "MAZ023",
     "MAC007"
    ],
-   "localRules": "Edgartown and Trustees of Reservations rules couldn't be checked online. Martha's Vineyard is in the 2027 statewide shark-gear proposal.",
-   "rulesStatus": "unverified",
-   "rulesChecked": "2026-12-04"
+   "localRules": "Wasque, Leland and Cape Poge (The Trustees and state Wasque Point WMA): surfcasting is allowed on all beaches, subject to temporary shorebird or safety closures; drones are prohibited without the Trustees' written approval (2023 Beach Management Plan §2.3.4–2.3.5). Trustees refuges close 10 PM to 5 AM except for active surfcasting. Massachusetts bans drones, bait cannons and RC boats for shore bait drops (322 CMR 4.09). Martha's Vineyard is in the proposed 2027 statewide shark-gear rule.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-07"
   },
   {
    "id": "narragansett-ri",
@@ -1628,9 +1628,9 @@
     "NYZ179",
     "NYC059"
    ],
-   "localRules": "City of Long Beach code isn't online, so local rules couldn't be checked.",
-   "rulesStatus": "unverified",
-   "rulesChecked": "2026-12-04"
+   "localRules": "Long Beach city code (Supp. 87, through Apr 2026): the beach is closed to everyone 11 PM to 5 AM (§18-32; the boardwalk is excluded), so no night fishing from the sand. Swimming only in guarded hours (§18-34). No local shark, chum or drone rule.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-07"
   },
   {
    "id": "jones-beach-ny",
@@ -5413,6 +5413,7 @@
    "state": "LA",
    "lat": 29.105,
    "lon": -90.195,
+   "localBan": "Fourchon Beach is closed to the public (new access bridge and beach restoration, per the Greater Lafourche Port Commission)",
    "speciesRegion": "LA",
    "depth": {
     "to10ftYd": 137,
@@ -5425,9 +5426,9 @@
     "LAZ095",
     "LAC057"
    ],
-   "localRules": "Local code isn't online, so local rules couldn't be checked. Ask the town or county before you fish.",
-   "rulesStatus": "unverified",
-   "rulesChecked": "2026-12-04"
+   "localRules": "Closed: the Greater Lafourche Port Commission says Fourchon Beach is closed to the public pending construction of a new access bridge and completion of beach restoration work. No reopening date posted (portfourchon.com, Outdoor Recreation).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-07"
   },
   {
    "id": "holly-beach-la",
@@ -5768,9 +5769,9 @@
     "TXZ245",
     "TXC007"
    ],
-   "localRules": "Local code isn't online, so local rules couldn't be checked. Ask the town or county before you fish.",
-   "rulesStatus": "unverified",
-   "rulesChecked": "2026-12-04"
+   "localRules": "Rockport city code (eCode360): no fishing from the boat dock at the Rockport Beach Park boat ramp (§114-34(g)) or in buoyed or signed restricted areas (§114-31). No local shark, chum or drone rule. The park is run by the Aransas County Navigation District and the City; it's a bay beach on Aransas Bay.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-07"
   },
   {
    "id": "port-aransas-tx",
