@@ -1,8 +1,14 @@
 {
   "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
-  "version": "57",
-  "date": "2026-12-04",
+  "version": "58",
+  "date": "2026-12-07",
   "updates": [
+    {
+      "date": "2026-12-07",
+      "notes": [
+        "New: report grass and weed. Under Water clarity, tap None, Some or Heavy so anglers heading to your beach know before they make the drive."
+      ]
+    },
     {
       "date": "2026-12-04",
       "notes": [
