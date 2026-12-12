@@ -1,8 +1,16 @@
 {
   "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
-  "version": 61,
-  "date": "2026-12-07",
+  "version": 62,
+  "date": "2026-12-12",
   "updates": [
+    {
+      "date": "2026-12-12",
+      "notes": [
+        "Cleaner page: pick a beach and its conditions now show first, right under the picker.",
+        "Top 5 drop spots and Past years fold away. Tap to open them, and \"See the list\" opens Top 5 for you.",
+        "Bigger, easier-to-read text on small screens."
+      ]
+    },
     {
       "date": "2026-12-07",
       "notes": [
