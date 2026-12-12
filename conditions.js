@@ -477,7 +477,9 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
         var a=e.target.closest&&e.target.closest('a[data-c]');if(a&&window.gtag)try{gtag('event','charter_click',{charter:a.getAttribute('data-c'),beach:beach});}catch(x){}});
       var at=document.getElementById('slmc-rule'),out=document.getElementById('slmc-out');
       if(at&&at.parentNode)at.parentNode.insertBefore(d,at.nextSibling);else if(out)out.appendChild(d);else return;
-      if(window.gtag)try{gtag('event','charter_card_shown',{beach:beach,count:list.length,preview:PV});}catch(x){}});}
+      if(window.gtag)try{gtag('event','charter_card_shown',{beach:beach,count:list.length,preview:PV});
+        /* one charter_impression per guide on screen, so reports can show views per guide (custom dimension "charter") */
+        list.forEach(function(c){gtag('event','charter_impression',{charter:c.id,beach:beach,preview:PV});});}catch(x){}});}
   window.addEventListener('slmc:conditions',function(){setTimeout(show,500);});})();
 /* ===== Rules on the table: pending rules that could change fishing at a beach (rules-watch.json in sharkleash-data).
    Only items with verified:true show (posted law / official agenda only); ?rules=1 once on a phone previews unverified ones (?rules=0 to stop).
