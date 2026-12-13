@@ -8,7 +8,7 @@
       "notes": [
         "The Drop Score now counts wind gusts, not just the average wind.",
         "Wind blowing in off the water lowers the score: it stacks the surf and pushes your baits back to the beach.",
-        "At inlets, an outgoing tide running into an onshore wind lowers the score more. That's when the water gets steep and choppy.",
+        "Strong wind blowing off the land during an incoming tide lowers the score. It builds the waves up.",
         "Tonight's score now checks the wind actually being measured at the nearest buoy or pier, and uses it when it's stronger than the forecast."
       ]
     },
