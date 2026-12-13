@@ -263,6 +263,10 @@ function fcScore(st,lat,w,wv,wt,dp,mo,wp,wd,faces,rk,hiTide,ex){var b={};ex=ex||
 function fcNearBeach(lat,lon){var b=null,bd=1e9;FC_BEACH.forEach(function(x){var d=km(lat,lon,x.lat,x.lon);if(d<bd){bd=d;b=x;}});return bd<=15?b:null;}
 function fcDeep(b){if(!b||!b.depth)return null;var d=b.depth,C={high:'h',medium:'m',low:'l',inlet:'i'};return {d10:d.to10ftYd==null?'':String(d.to10ftYd).replace(/^>\s*/,'+'),c:C[d.confidence]||'m'};}
 function fcBB(){if(!FC_BBP)FC_BBP=fetch('https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/best-beaches.json?t='+Math.floor(Date.now()/3e5)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return FC_BBP;}
+/* thunderstorms in the forecast between window start S and 6 hours later: {pop, from} or null */
+function fcStorm(P,S){if(!P||S==null)return null;var now=Date.now(),a=Math.max(S,now-36e5),hit=P.filter(function(p){var t=new Date(p.startTime).getTime();return t>=a&&t<S+6*36e5&&/thunder|t-storm/i.test(p.shortForecast||'');});if(!hit.length)return null;
+  var pop=0;hit.forEach(function(p){var v=p.probabilityOfPrecipitation&&p.probabilityOfPrecipitation.value;if(v>pop)pop=v;});
+  return {pop:pop||null,from:new Date(hit[0].startTime).toLocaleTimeString([],{hour:'numeric'})};}
 function fcMax(p){var m=String(p.windSpeed).match(/\d+/g)||[0];return Math.max.apply(null,m.map(Number));}
 function fcDays(P,lat,lon){var now=Date.now(),out=[],seen={},S0=eveNext(lat,lon,now);if(S0==null)return out;
   for(var k=0;k<8&&out.length<7;k++){var S=eveS(lat,lon,new Date(S0+k*864e5+2*36e5)),i=-1;for(var j=0;j<P.length;j++){var tj=new Date(P[j].startTime).getTime();if(tj>=now-36e5&&tj>=S&&tj<S+6*36e5){i=j;break;}}if(i<0)continue;
@@ -271,7 +275,7 @@ function fcDays(P,lat,lon){var now=Date.now(),out=[],seen={},S0=eveNext(lat,lon,
     var A=P.slice(i,i+36),t0=A[0].temperature,n=0;A.forEach(function(p){var d=FC_DIRS.indexOf(p.windDirection);if((d>=13||d<=2)&&t0-p.temperature>=8)n++;});
     var before=P.slice(i,i+4).every(function(p){var d=FC_DIRS.indexOf(p.windDirection);return d>=5&&d<=11;});
     var vx=0,vy=0;W.forEach(function(p,k){var dg=FC_DIRDEG[p.windDirection];if(dg==null)return;vx+=sp[k]*Math.sin(dg*Math.PI/180);vy+=sp[k]*Math.cos(dg*Math.PI/180);});
-    out.push({start:t,avg:Math.round(avg),dir:W[0].windDirection,dirDeg:vx||vy?(Math.atan2(vx,vy)*180/Math.PI+360)%360:null,front:n>=2&&before});}
+    out.push({storm:W.some(function(p){return /thunder|t-storm/i.test(p.shortForecast||'');}),start:t,avg:Math.round(avg),dir:W[0].windDirection,dirDeg:vx||vy?(Math.atan2(vx,vy)*180/Math.PI+360)%360:null,front:n>=2&&before});}
   return out;}
 function fcWhy(b,v,wv,wt){if(!b)return '';if(b.notarget)return '🦈 no target sharks';var r=[['wind',b.wind/25],['waves',wv==null?1:b.waves/15],['temp',wt==null?1:b.temp/10],['sharks',(b.sharks+(b.bait||0))/35],['deep',b.deep/15]].sort(function(x,y){return x[1]-y[1];})[0];if(r[1]>=0.6)return '';
   return r[0]==='wind'?(v!=null&&v<5?'🍃 very light wind':'💨 windy'):r[0]==='waves'?(wv!=null&&wv<1?'🏖️ flat surf':'🌊 rough surf'):r[0]==='temp'?(wt!=null&&wt>82?'🔥 hot water':'🥶 cold water'):r[0]==='sharks'?'🦈 few sharks':'📏 deep water far';}
@@ -607,7 +611,7 @@ function fcStrip(lat,lon,w,wv,wt,t,label){
       var lbl=d.start.toDateString()===today?'Tonight':i===0||(i===1&&days[0].start.toDateString()===today)?'Tomorrow':d.start.toLocaleDateString(undefined,{weekday:'short'});
       return '<div class="fcd'+(i>=3?' early':'')+'"><div class="fdn">'+lbl+'</div><div class="fdd">'+d.start.toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</div>'
         +'<div class="fsc" style="color:'+fcCol(sc)+'">'+sc+'</div><div class="fsl">drop score</div>'
-        +'<div class="fx">'+(d.avg<2||!d.dir?'Calm':esc(d.dir)+' '+d.avg+' mph')+'</div>'
+        +'<div class="fx">'+(d.avg<2||!d.dir?'Calm':esc(d.dir)+' '+d.avg+' mph')+'</div>'+(d.storm?'<div class="fx" style="color:#ffd60a">⚡ storms</div>':'')
         +'<div class="fx">'+(wf!=null?ftTxt(wf)+' ft '+(wfb?'(offshore)':'surf'):'surf n/a')+'</div>'+(wf!=null&&wpF>0?'<div class="fx">'+Math.round(wpF)+'s'+(wdF!=null&&!isNaN(wdF)?' from '+DIRS[Math.round(((+wdF%360)+360)%360/22.5)%16]:'')+'</div>':'')
         +(tc?'<div class="fx">'+(tc.type==='H'?'⬆️ High ':'⬇️ Low ')+tc.t.replace(':00','').replace(' PM','p').replace(' AM','a')+'</div>':'')
         +(why?'<div class="fwy">'+why+'</div>':'')+(d.front?'<div class="ffr">⚡ front</div>':'')+(useBB?'<div class="fce" style="color:#6ee7ff">live</div>':i>=3?'<div class="fce">early look</div>':'<div class="fce">forecast</div>')+'</div>';});
@@ -630,6 +634,8 @@ var BM=bbMatch(lat,lon,label,bb),bm=BM.match,bkey=BM.near?BM.near.name+', '+BM.n
 if(bm&&bm.wt!=null&&(!wt||!wt.sat&&(wt.mi>15||Math.abs(wt.f-bm.wt)>6))){var src=bm.tsrc||'';wt={f:+bm.wt,name:/^buoy/.test(src)?'Offshore buoy '+src.replace(/^buoy\s*/,''):'Nearshore satellite',job:1,ref:wt?{name:wt.name,f:wt.f,mi:wt.mi}:null};}
 var where=label||(w&&w.town?'Near '+w.town:'Your location');
 var h='<p class="where">'+esc(where)+'</p>';
+/* Dec 13 2026: lightning warning (warning only, the score is not changed): thunderstorms in the hourly forecast during tonight's drop window */
+try{var SW=fcStorm(w&&w.P,eveNext(lat,lon,Date.now()));if(SW)h+='<div class="sllt" style="margin:10px 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,214,10,.55);background:rgba(255,214,10,.10);color:#fff;font-weight:700">⚡ Thunderstorms in the forecast for tonight\u2019s drop window'+(SW.pop?' ('+SW.pop+'% chance of rain)':'')+', '+esc(SW.from)+'.<small style="display:block;font-weight:500;opacity:.85;margin-top:4px">Lightning hits the beach first. When you hear thunder, leave the rods and get off the sand.</small></div>';}catch(e){}
 BAN_NOW=banNear(lat,lon,label);if(BAN_NOW){h+='<div class="ban">🚫 Shark fishing is banned '+(BAN_NOW.exact?'here':'near you ('+esc(BAN_NOW.name)+')')+'<small>'+esc(BAN_NOW.rule)+'. '+(BAN_NOW.exact?'':'Check exactly where the boundary is before you set up. ')+'Regular surf fishing rules may still apply.</small></div>';if(window.gtag)gtag('event','local_ban_view',{beach:BAN_NOW.name});}
 else if(SEAS_NOW)h+='<div class="nws">📅 Seasonal rule '+(SEAS_NOW.exact?'here':'near you ('+esc(SEAS_NOW.name)+')')+', not in effect right now<small>'+esc(SEAS_NOW.rule)+'.</small></div>';
 /* tonight's place on the Drop Score list: same order as the Top 5 (raw score, beaches with a fishing ban or red tide left out) */
