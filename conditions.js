@@ -242,13 +242,14 @@ var FC_BAIT={};
 var FC_TGT=['bt','sp','bu','ti','le','gh','sh','sb','st','nu','du'],FC_NOTGT_CAP=50,FC_PREF={ti:[75,84]};
 function fcPrefF(c,wt,t){var p=FC_PREF[c];if(!p||wt==null||(wt>=p[0]&&wt<=p[1]))return 1;return wt<p[0]?1-0.5*Math.min(1,(p[0]-wt)/Math.max(1,p[0]-t[0])):1-0.5*Math.min(1,(wt-p[1])/Math.max(1,t[1]-p[1]));}
 /* Dec 13 2026: same as the nightly job: gusts (scored wind = average + half the gap up to the gusts), onshore wind (up to -14 at 16 mph+ straight onshore)
-   and wind against an outgoing tide at inlets (up to -5). Gusts of 35 mph+ count as too windy to fly. */
+   and wind against the tide (incoming tide with wind blowing off the land, every beach; up to -5). Gusts of 35 mph+ count as too windy to fly. */
 var FC_DIRDEG={};FC_DIRS.forEach(function(d,i){FC_DIRDEG[d]=i*22.5;});
 function fcOnF(from,faces){if(from==null||isNaN(from)||faces==null)return 0;var d=Math.abs(from-faces)%360;if(d>180)d=360-d;return d>=90?0:Math.cos(d*Math.PI/180);}
 function fcScore(st,lat,w,wv,wt,dp,mo,wp,wd,faces,rk,hiTide,ex){var b={};ex=ex||{};
   var v=w?(w.gust!=null&&w.gust>w.avg?w.avg+0.5*(w.gust-w.avg):w.avg):null;b.wind=v===null?10:v<5?10+3*v:v<=12?25:v>=29?0:Math.round(25*(29-v)/17);
   var on=w?fcOnF(w.dirDeg!=null?w.dirDeg:FC_DIRDEG[w.dir],faces):0;b.onshore=v==null?0:-Math.round(14*on*Math.max(0,Math.min(1,(v-8)/8)));
-  b.tidewind=ex.inlet&&v!=null?-Math.round(5*(ex.fall||0)*on*Math.max(0,Math.min(1,(v-8)/10))):0;
+  var dg=w?(w.dirDeg!=null?w.dirDeg:FC_DIRDEG[w.dir]):null,off=dg==null?0:fcOnF((dg+180)%360,faces),ag=ex.fall==null?0:(1-ex.fall)*off;
+  b.tidewind=v!=null?-Math.round(5*ag*Math.max(0,Math.min(1,(v-8)/10))):0;
   var we=wv==null?null:wv*fcDirF(wd,faces)*(wp>9?Math.pow(Math.min(wp,20)/9,0.4):1);
   b.waves=we==null?8:we<1?9:we<=3?15:we<=5?Math.round(15-5*(we-3)):we<=6?3:0;if(we!=null&&wp>0&&wp<5&&we>=2)b.waves=Math.max(0,b.waves-2);
   b.temp=wt==null?4:(wt>=66&&wt<=82)?10:Math.max(0,Math.round(10-(wt<66?66-wt:wt-82)));
@@ -599,7 +600,7 @@ function fcStrip(lat,lon,w,wv,wt,t,label){
       /* gusts over the window (NWS gridpoint, km/h) and how much of the window the tide is going out */
       if(wv&&wv.gu){var gs=[];for(var h=0;h<6;h++){var gx=waveAt(wv.gu,d.start.getTime()+h*36e5+18e5);if(gx!=null)gs.push(gx*0.621371);}d.gust=gs.length?Math.round(gs.reduce(function(a,b){return a+b;},0)/gs.length):null;}
       var TE=(t&&(t.full||t.all)||[]).filter(function(e){return e.type==='H'||e.type==='L';}),nf=0,nh=0;for(var h2=0;h2<6;h2++){var tt=d.start.getTime()+h2*36e5+18e5,last=null;TE.forEach(function(e){var x=e.date.getTime();if(x<=tt&&(!last||x>last.date.getTime()))last=e;});if(last){nh++;if(last.type==='H')nf++;}}
-      var ex={inlet:(dp&&dp.c==='i')||/inlet/i.test(near&&near.name||''),fall:nh?nf/nh:0};
+      var ex={fall:nh?nf/nh:null};
       var S=fcScore(st,lat,d,wf,wtf,dp,d.start.getMonth(),wpF,wdF,near&&near.faces,near&&near.speciesRegion,hiT,ex),sc=S.tot,why=fcWhy(S.b,d.avg,wf,wtf),useBB=false;
       if(i===0&&match&&match.w&&new Date(match.w.start).toDateString()===d.start.toDateString()){sc=match.score;useBB=true;why=fcWhy(match.parts,match.w&&match.w.avg,match.wv,match.wt);}
       var tc=null;(t&&t.all||[]).some(function(e){if(e.date.getTime()>=d.start.getTime()&&e.date.getTime()<=d.start.getTime()+6*36e5){tc=e;return true;}return false;});
