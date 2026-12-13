@@ -42,7 +42,11 @@ var ROOT=(function(){var a=document.querySelectorAll('[id="slmc"]');return a[a.l
 var out,sel;
 var DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 function km(a,b,c,d){var r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);var h=x*x+Math.cos(a*r)*Math.cos(c*r)*y*y;return 12742*Math.asin(Math.sqrt(h));}
-function nearest(lat,lon){var best=null,bd=1e9;for(var i=0;i<ST.length;i++){var d=km(lat,lon,ST[i][2],ST[i][3]);if(d<bd){bd=d;best=ST[i];}}return [best,bd];}
+/* Dec 13 2026: same station rule as the scoring job and the beach pages, so the app, the Drop Score and the beach pages show the same tide:
+   the nearest listed station (tide-stations.json) within 30 km, else the nearest other NOAA prediction station within 30 km, else the nearest station of either kind. */
+var ST_LIST=[],ST_NOAA=[];
+function nearIn(L,lat,lon){var best=null,bd=1e9;for(var i=0;i<L.length;i++){var d=km(lat,lon,L[i][2],L[i][3]);if(d<bd){bd=d;best=L[i];}}return [best,bd];}
+function nearest(lat,lon){if(!ST_LIST.length)return nearIn(ST,lat,lon);var a=nearIn(ST_LIST,lat,lon);if(a[0]&&a[1]<=30)return a;var b=nearIn(ST_NOAA,lat,lon);if(b[0]&&b[1]<=30)return b;return b[0]&&b[1]<a[1]?b:a;}
 function ymd(d){return d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2);}
 function fmtT(s){var p=s.split(/[- :]/),h=+p[3],m=p[4],ap=h>=12?'PM':'AM',h12=h%12||12;var d=new Date(+p[0],p[1]-1,+p[2]),t=new Date();var day=(d.toDateString()===t.toDateString())?'Today':(d.getDate()===new Date(t.getTime()+864e5).getDate()?'Tomorrow':d.toLocaleDateString(undefined,{weekday:'short'}));return {t:h12+':'+m+' '+ap,day:day,date:new Date(+p[0],p[1]-1,+p[2],h,+m)};}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
@@ -746,6 +750,7 @@ window.slmcStates=STATES;
 Promise.all([getJSON(DATA_URL,{cache:'no-cache'}),getJSON(STATIONS_URL),getJSON('https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions').catch(function(){return null;})]).then(function(r){
   FC_REG=r[0].speciesByRegion||{};FC_BAIT=r[0].baitByRegion||{};FC_STATES=r[0].states||[];
   /* Gulf tide stations come live from NOAA (Florida's Gulf side west to Texas) */
+  ST_LIST=r[1].stations.slice();if(r[2]&&r[2].stations){var hv={};ST_LIST.forEach(function(s){hv[String(s[0])]=1;});r[2].stations.forEach(function(x){var la=+x.lat,lo=+x.lng;if(!hv[String(x.id)]&&la>=24&&la<=45.5&&lo>=-98&&lo<=-66)ST_NOAA.push([String(x.id),x.name,la,lo]);});}
   if(r[2]&&r[2].stations){r[2].stations.forEach(function(x){var la=+x.lat,lo=+x.lng;if(la<31.5&&la>25.3&&lo>-98&&(lo<-82.5||(lo<-81.65&&la<28.5)))r[1].stations.push([x.id,x.name,la,lo]);});}
   r[0].beaches.forEach(function(b){SPOTS.push([b.name+', '+b.state,b.lat,b.lon]);});FC_SPM=r[0].speciesByMonth||{};FC_BEACH=r[0].beaches;
   r[1].stations.forEach(function(s){ST.push(s);});
