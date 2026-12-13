@@ -1,8 +1,17 @@
 {
   "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
-  "version": 62,
-  "date": "2026-12-12",
+  "version": 63,
+  "date": "2026-12-13",
   "updates": [
+    {
+      "date": "2026-12-13",
+      "notes": [
+        "The Drop Score now counts wind gusts, not just the average wind.",
+        "Wind blowing in off the water lowers the score: it stacks the surf and pushes your baits back to the beach.",
+        "At inlets, an outgoing tide running into an onshore wind lowers the score more. That's when the water gets steep and choppy.",
+        "Tonight's score now checks the wind actually being measured at the nearest buoy or pier, and uses it when it's stronger than the forecast."
+      ]
+    },
     {
       "date": "2026-12-12",
       "notes": [
