@@ -1,8 +1,15 @@
 {
   "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
-  "version": 63,
+  "version": 64,
   "date": "2026-12-13",
   "updates": [
+    {
+      "date": "2026-12-13",
+      "notes": [
+        "Lightning warning: if thunderstorms are in the forecast during tonight's drop window, you'll see a warning at the top, and ⚡ on those nights in the 7-evening outlook.",
+        "Water clarity now counts wind blowing off the land on an incoming tide, which builds the waves up and stirs the water."
+      ]
+    },
     {
       "date": "2026-12-13",
       "notes": [
