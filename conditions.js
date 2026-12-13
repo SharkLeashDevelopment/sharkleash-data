@@ -637,8 +637,8 @@ var BM=bbMatch(lat,lon,label,bb),bm=BM.match,bkey=BM.near?BM.near.name+', '+BM.n
 /* show the scoring job's ocean reading for this beach (seaward buoy or nearshore satellite) instead of a sensor that is far away (over 15 mi, often up a bay) or more than 6F off it (harbor or bay water) */
 if(bm&&bm.wt!=null&&(!wt||!wt.sat&&(wt.mi>15||Math.abs(wt.f-bm.wt)>6))){var src=bm.tsrc||'';wt={f:+bm.wt,name:/^buoy/.test(src)?'Offshore buoy '+src.replace(/^buoy\s*/,''):'Nearshore satellite',job:1,ref:wt?{name:wt.name,f:wt.f,mi:wt.mi}:null};}
 var where=label||(w&&w.town?'Near '+w.town:'Your location');
-/* Dec 13 2026: tonight's Drop Score for this beach, one compact line right under the beach name (above the drop plan). Skipped where there is no score (banned beaches, no match). */
-var DSL='';try{if(bm&&bm.score!=null&&!bm.flag){var dsT=bm.w&&bm.w.start&&new Date(bm.w.start).toDateString()!==new Date().toDateString()?'tomorrow night':'tonight',dsW=fcWhy(bm.parts,bm.w&&bm.w.avg,bm.wv,bm.wt);
+/* Dec 13 2026: tonight's Drop Score for this beach, one compact line right under the beach name (above the drop plan). Skipped where there is no score or shark fishing is banned (no-drone parks and drone-ban states still show it). */
+var DSL='';try{if(bm&&bm.score!=null&&!/shark fishing banned/i.test(bm.flag||'')){var dsT=bm.w&&bm.w.start&&new Date(bm.w.start).toDateString()!==new Date().toDateString()?'tomorrow night':'tonight',dsW=fcWhy(bm.parts,bm.w&&bm.w.avg,bm.wv,bm.wt);
   DSL='<span class="sldsl" style="display:block;margin-top:4px;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;color:#fff">Drop Score '+dsT+': <span style="color:'+fcCol(bm.score)+'">'+bm.score+'</span>'+(dsW?' <span style="font-weight:600;opacity:.8">· '+esc(dsW)+'</span>':'')+'</span>';}}catch(e){DSL='';}
 var h='<p class="where">'+esc(where)+DSL+'</p>';
 /* Dec 13 2026: lightning warning (warning only, the score is not changed): thunderstorms in the hourly forecast during tonight's drop window */
