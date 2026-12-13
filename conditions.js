@@ -59,7 +59,7 @@ var pop=per.probabilityOfPrecipitation&&per.probabilityOfPrecipitation.value;ret
 }
 function durMs(d){var m=/P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?/.exec(d)||[];return ((+m[1]||0)*24*36e5)+((+m[2]||0)*36e5)+((+m[3]||0)*6e4);}
 function waveAt(vals,t){for(var i=0;i<vals.length;i++){var p=vals[i].validTime.split('/'),s0=new Date(p[0]).getTime(),e=s0+durMs(p[1]);if(t>=s0&&t<e)return vals[i].value;}return null;}
-function waveFrom(grid){return getJSON(grid,{headers:{Accept:'application/geo+json'}}).then(function(g){var wh=g.properties.waveHeight;var k=(wh&&wh.uom&&/ft|foot/i.test(wh.uom))?1:3.28084;var vals=wh&&wh.values?wh.values.filter(function(v){return v.value!==null;}):[];var gv=function(n){var x=g.properties[n];return x&&x.values?x.values.filter(function(v){return v.value!==null;}):[];},pv=gv('wavePeriod'),dv=gv('waveDirection');if(!dv.length)dv=gv('primarySwellDirection');if(!vals.length||vals.every(function(v){return v.value<=0;}))return null;var now=Date.now(),a=waveAt(vals,now),b=waveAt(vals,now+3*36e5);if(a===null||a<=0)return null;if(b!==null&&b<=0)b=null;return {now:a*k,in3:b===null?null:b*k,vals:vals,k:k,pv:pv.length?pv:null,dv:dv.length?dv:null};});}
+function waveFrom(grid){return getJSON(grid,{headers:{Accept:'application/geo+json'}}).then(function(g){var wh=g.properties.waveHeight;var k=(wh&&wh.uom&&/ft|foot/i.test(wh.uom))?1:3.28084;var vals=wh&&wh.values?wh.values.filter(function(v){return v.value!==null;}):[];var gv=function(n){var x=g.properties[n];return x&&x.values?x.values.filter(function(v){return v.value!==null;}):[];},pv=gv('wavePeriod'),dv=gv('waveDirection'),gu=gv('windGust');if(!dv.length)dv=gv('primarySwellDirection');if(!vals.length||vals.every(function(v){return v.value<=0;}))return null;var now=Date.now(),a=waveAt(vals,now),b=waveAt(vals,now+3*36e5);if(a===null||a<=0)return null;if(b!==null&&b<=0)b=null;return {now:a*k,in3:b===null?null:b*k,vals:vals,k:k,pv:pv.length?pv:null,dv:dv.length?dv:null,gu:gu.length?gu:null};});}
 function gridFor(lat,lon){return getJSON('https://api.weather.gov/points/'+lat.toFixed(4)+','+lon.toFixed(4),{headers:{Accept:'application/geo+json'}}).then(function(p){return p.properties.forecastGridData;});}
 function waves(lat,lon,grid){
 return waveFrom(grid).then(function(r){if(r)return r;
@@ -241,8 +241,14 @@ var FC_BAIT={};
 /* Dec 7 2026: dusky counts too; tiger gets full points from 75 to 84 F, half points at the edges of its range (same as the nightly job) */
 var FC_TGT=['bt','sp','bu','ti','le','gh','sh','sb','st','nu','du'],FC_NOTGT_CAP=50,FC_PREF={ti:[75,84]};
 function fcPrefF(c,wt,t){var p=FC_PREF[c];if(!p||wt==null||(wt>=p[0]&&wt<=p[1]))return 1;return wt<p[0]?1-0.5*Math.min(1,(p[0]-wt)/Math.max(1,p[0]-t[0])):1-0.5*Math.min(1,(wt-p[1])/Math.max(1,t[1]-p[1]));}
-function fcScore(st,lat,w,wv,wt,dp,mo,wp,wd,faces,rk,hiTide){var b={};
-  var v=w?w.avg:null;b.wind=v===null?10:v<5?10+3*v:v<=12?25:v>=29?0:Math.round(25*(29-v)/17);
+/* Dec 13 2026: same as the nightly job: gusts (scored wind = average + half the gap up to the gusts), onshore wind (up to -14 at 16 mph+ straight onshore)
+   and wind against an outgoing tide at inlets (up to -5). Gusts of 35 mph+ count as too windy to fly. */
+var FC_DIRDEG={};FC_DIRS.forEach(function(d,i){FC_DIRDEG[d]=i*22.5;});
+function fcOnF(from,faces){if(from==null||isNaN(from)||faces==null)return 0;var d=Math.abs(from-faces)%360;if(d>180)d=360-d;return d>=90?0:Math.cos(d*Math.PI/180);}
+function fcScore(st,lat,w,wv,wt,dp,mo,wp,wd,faces,rk,hiTide,ex){var b={};ex=ex||{};
+  var v=w?(w.gust!=null&&w.gust>w.avg?w.avg+0.5*(w.gust-w.avg):w.avg):null;b.wind=v===null?10:v<5?10+3*v:v<=12?25:v>=29?0:Math.round(25*(29-v)/17);
+  var on=w?fcOnF(w.dirDeg!=null?w.dirDeg:FC_DIRDEG[w.dir],faces):0;b.onshore=v==null?0:-Math.round(14*on*Math.max(0,Math.min(1,(v-8)/8)));
+  b.tidewind=ex.inlet&&v!=null?-Math.round(5*(ex.fall||0)*on*Math.max(0,Math.min(1,(v-8)/10))):0;
   var we=wv==null?null:wv*fcDirF(wd,faces)*(wp>9?Math.pow(Math.min(wp,20)/9,0.4):1);
   b.waves=we==null?8:we<1?9:we<=3?15:we<=5?Math.round(15-5*(we-3)):we<=6?3:0;if(we!=null&&wp>0&&wp<5&&we>=2)b.waves=Math.max(0,b.waves-2);
   b.temp=wt==null?4:(wt>=66&&wt<=82)?10:Math.max(0,Math.round(10-(wt<66?66-wt:wt-82)));
@@ -251,8 +257,8 @@ function fcScore(st,lat,w,wv,wt,dp,mo,wp,wd,faces,rk,hiTide){var b={};
   if(bt){bt.forEach(function(r){var l=+String(r[1]).charAt(mo);if(l)bsum+=l===3?3:l===2?2:0.5;});b.sharks=Math.round(25*Math.min(1,sum/8));b.bait=Math.round(10*Math.min(1,bsum/8)*b.temp/10);}
   else b.sharks=Math.round(35*Math.min(1,sum/8));
   var d=dp?dp.d10:'';b.deep=dp&&dp.c==='i'?12:!d?7:d.charAt(0)==='+'||+d>800?2:+d<=150?15:Math.round(15-10*Math.min(1,(+d-150)/450));
-  b.front=w&&w.front?5:0;b.tide=hiTide?5:0;var tot=b.wind+b.waves+b.temp+b.sharks+(b.bait||0)+b.deep+b.front+b.tide;
-  if(w&&w.avg>=25){b.nofly=1;tot=Math.min(tot,40);}if(!tgt){b.notarget=1;tot=Math.min(tot,FC_NOTGT_CAP);}return {tot:tot,b:b};}
+  b.front=w&&w.front?5:0;b.tide=hiTide?5:0;var tot=Math.max(0,b.wind+b.waves+b.temp+b.sharks+(b.bait||0)+b.deep+b.front+b.tide+b.onshore+b.tidewind);
+  if(w&&(w.avg>=25||(w.gust!=null&&w.gust>=35))){b.nofly=1;tot=Math.min(tot,40);}if(!tgt){b.notarget=1;tot=Math.min(tot,FC_NOTGT_CAP);}return {tot:tot,b:b};}
 function fcNearBeach(lat,lon){var b=null,bd=1e9;FC_BEACH.forEach(function(x){var d=km(lat,lon,x.lat,x.lon);if(d<bd){bd=d;b=x;}});return bd<=15?b:null;}
 function fcDeep(b){if(!b||!b.depth)return null;var d=b.depth,C={high:'h',medium:'m',low:'l',inlet:'i'};return {d10:d.to10ftYd==null?'':String(d.to10ftYd).replace(/^>\s*/,'+'),c:C[d.confidence]||'m'};}
 function fcBB(){if(!FC_BBP)FC_BBP=fetch('https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/best-beaches.json?t='+Math.floor(Date.now()/3e5)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return FC_BBP;}
@@ -263,7 +269,8 @@ function fcDays(P,lat,lon){var now=Date.now(),out=[],seen={},S0=eveNext(lat,lon,
     var W=P.slice(i,i+6);if(W.length<3)break;var sp=W.map(fcMax),avg=sp.reduce(function(a,b){return a+b;},0)/sp.length;
     var A=P.slice(i,i+36),t0=A[0].temperature,n=0;A.forEach(function(p){var d=FC_DIRS.indexOf(p.windDirection);if((d>=13||d<=2)&&t0-p.temperature>=8)n++;});
     var before=P.slice(i,i+4).every(function(p){var d=FC_DIRS.indexOf(p.windDirection);return d>=5&&d<=11;});
-    out.push({start:t,avg:Math.round(avg),dir:W[0].windDirection,front:n>=2&&before});}
+    var vx=0,vy=0;W.forEach(function(p,k){var dg=FC_DIRDEG[p.windDirection];if(dg==null)return;vx+=sp[k]*Math.sin(dg*Math.PI/180);vy+=sp[k]*Math.cos(dg*Math.PI/180);});
+    out.push({start:t,avg:Math.round(avg),dir:W[0].windDirection,dirDeg:vx||vy?(Math.atan2(vx,vy)*180/Math.PI+360)%360:null,front:n>=2&&before});}
   return out;}
 function fcWhy(b,v,wv,wt){if(!b)return '';if(b.notarget)return '🦈 no target sharks';var r=[['wind',b.wind/25],['waves',wv==null?1:b.waves/15],['temp',wt==null?1:b.temp/10],['sharks',(b.sharks+(b.bait||0))/35],['deep',b.deep/15]].sort(function(x,y){return x[1]-y[1];})[0];if(r[1]>=0.6)return '';
   return r[0]==='wind'?(v!=null&&v<5?'🍃 very light wind':'💨 windy'):r[0]==='waves'?(wv!=null&&wv<1?'🏖️ flat surf':'🌊 rough surf'):r[0]==='temp'?(wt!=null&&wt>82?'🔥 hot water':'🥶 cold water'):r[0]==='sharks'?'🦈 few sharks':'📏 deep water far';}
@@ -589,7 +596,11 @@ function fcStrip(lat,lon,w,wv,wt,t,label){
       /* a forecast swell from behind the beach (more than 90 degrees off the way it faces) can't reach it: treat the direction as bad data and use the latest buoy direction for this beach, or none */
       if(wdF!=null&&!isNaN(wdF)&&near&&near.faces!=null){var dd=Math.abs(wdF-near.faces)%360;if(dd>180)dd=360-dd;if(dd>90)wdF=match&&match.wd!=null?match.wd:null;}
       var hiT=(t&&t.all||[]).some(function(e){var x=e.date.getTime();return e.type==='H'&&x>=d.start.getTime()&&x<=d.start.getTime()+6*36e5;});
-      var S=fcScore(st,lat,d,wf,wtf,dp,d.start.getMonth(),wpF,wdF,near&&near.faces,near&&near.speciesRegion,hiT),sc=S.tot,why=fcWhy(S.b,d.avg,wf,wtf),useBB=false;
+      /* gusts over the window (NWS gridpoint, km/h) and how much of the window the tide is going out */
+      if(wv&&wv.gu){var gs=[];for(var h=0;h<6;h++){var gx=waveAt(wv.gu,d.start.getTime()+h*36e5+18e5);if(gx!=null)gs.push(gx*0.621371);}d.gust=gs.length?Math.round(gs.reduce(function(a,b){return a+b;},0)/gs.length):null;}
+      var TE=(t&&(t.full||t.all)||[]).filter(function(e){return e.type==='H'||e.type==='L';}),nf=0,nh=0;for(var h2=0;h2<6;h2++){var tt=d.start.getTime()+h2*36e5+18e5,last=null;TE.forEach(function(e){var x=e.date.getTime();if(x<=tt&&(!last||x>last.date.getTime()))last=e;});if(last){nh++;if(last.type==='H')nf++;}}
+      var ex={inlet:(dp&&dp.c==='i')||/inlet/i.test(near&&near.name||''),fall:nh?nf/nh:0};
+      var S=fcScore(st,lat,d,wf,wtf,dp,d.start.getMonth(),wpF,wdF,near&&near.faces,near&&near.speciesRegion,hiT,ex),sc=S.tot,why=fcWhy(S.b,d.avg,wf,wtf),useBB=false;
       if(i===0&&match&&match.w&&new Date(match.w.start).toDateString()===d.start.toDateString()){sc=match.score;useBB=true;why=fcWhy(match.parts,match.w&&match.w.avg,match.wv,match.wt);}
       var tc=null;(t&&t.all||[]).some(function(e){if(e.date.getTime()>=d.start.getTime()&&e.date.getTime()<=d.start.getTime()+6*36e5){tc=e;return true;}return false;});
       var lbl=d.start.toDateString()===today?'Tonight':i===0||(i===1&&days[0].start.toDateString()===today)?'Tomorrow':d.start.toLocaleDateString(undefined,{weekday:'short'});
