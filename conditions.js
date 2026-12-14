@@ -255,7 +255,7 @@ function fcScore(st,lat,w,wv,wt,dp,mo,wp,wd,faces,rk,hiTide,ex){var b={};ex=ex||
   var dg=w?(w.dirDeg!=null?w.dirDeg:FC_DIRDEG[w.dir]):null,off=dg==null?0:fcOnF((dg+180)%360,faces),ag=ex.fall==null?0:(1-ex.fall)*off;
   b.tidewind=v!=null?-Math.round(5*ag*Math.max(0,Math.min(1,(v-8)/10))):0;
   var we=wv==null?null:wv*fcDirF(wd,faces)*(wp>9?Math.pow(Math.min(wp,20)/9,0.4):1);
-  b.waves=we==null?8:we<1?9:we<=3?15:we<=5?Math.round(15-5*(we-3)):we<=6?3:0;if(we!=null&&wp>0&&wp<5&&we>=2)b.waves=Math.max(0,b.waves-2);
+  b.waves=we==null?8:we<1?9:we<=3?15:we<=5?Math.round(15-5*(we-3)):Math.max(-40,Math.round(5-15*(we-5)));if(we!=null&&wp>0&&wp<5&&we>=2&&b.waves>0)b.waves=Math.max(0,b.waves-2);
   b.temp=wt==null?4:(wt>=66&&wt<=82)?10:Math.max(0,Math.round(10-(wt<66?66-wt:wt-82)));
   var sum=0,tgt=0;(FC_ROWS||FC_SPM[st]||[]).forEach(function(r){if(FC_TGT.indexOf(r[0])<0)return;var l=fcLv(r[0],st,mo,lat),t=FC_SPX[r[0]];if(!l||!t)return;if(wt!=null&&(wt<t[0]||wt>t[1]))return;sum+=(l===3?3:l===2?2:0.5)*fcPrefF(r[0],wt,t);tgt=1;});
   var bt=FC_BAIT[rk]||FC_BAIT[st],bsum=0;
@@ -263,7 +263,7 @@ function fcScore(st,lat,w,wv,wt,dp,mo,wp,wd,faces,rk,hiTide,ex){var b={};ex=ex||
   else b.sharks=Math.round(35*Math.min(1,sum/8));
   var d=dp?dp.d10:'';b.deep=dp&&dp.c==='i'?12:!d?7:d.charAt(0)==='+'||+d>800?2:+d<=150?15:Math.round(15-10*Math.min(1,(+d-150)/450));
   b.front=w&&w.front?5:0;b.tide=hiTide?5:0;var tot=Math.max(0,b.wind+b.waves+b.temp+b.sharks+(b.bait||0)+b.deep+b.front+b.tide+b.onshore+b.tidewind);
-  if(w&&(w.avg>=25||(w.gust!=null&&w.gust>=35))){b.nofly=1;tot=Math.min(tot,40);}if(!tgt){b.notarget=1;tot=Math.min(tot,FC_NOTGT_CAP);}return {tot:tot,b:b};}
+  if(w&&(w.avg>=25||(w.gust!=null&&w.gust>=35))){b.nofly=1;tot=Math.min(tot,40);}if(we!=null&&we>6){b.rough=1;tot=Math.min(tot,40);}if(!tgt){b.notarget=1;tot=Math.min(tot,FC_NOTGT_CAP);}return {tot:tot,b:b};}
 function fcNearBeach(lat,lon){var b=null,bd=1e9;FC_BEACH.forEach(function(x){var d=km(lat,lon,x.lat,x.lon);if(d<bd){bd=d;b=x;}});return bd<=15?b:null;}
 function fcDeep(b){if(!b||!b.depth)return null;var d=b.depth,C={high:'h',medium:'m',low:'l',inlet:'i'};return {d10:d.to10ftYd==null?'':String(d.to10ftYd).replace(/^>\s*/,'+'),c:C[d.confidence]||'m'};}
 function fcBB(){if(!FC_BBP)FC_BBP=fetch('https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/best-beaches.json?t='+Math.floor(Date.now()/3e5)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return FC_BBP;}
@@ -281,7 +281,7 @@ function fcDays(P,lat,lon){var now=Date.now(),out=[],seen={},S0=eveNext(lat,lon,
     var vx=0,vy=0;W.forEach(function(p,k){var dg=FC_DIRDEG[p.windDirection];if(dg==null)return;vx+=sp[k]*Math.sin(dg*Math.PI/180);vy+=sp[k]*Math.cos(dg*Math.PI/180);});
     out.push({storm:W.some(function(p){return /thunder|t-storm/i.test(p.shortForecast||'');}),start:t,avg:Math.round(avg),dir:W[0].windDirection,dirDeg:vx||vy?(Math.atan2(vx,vy)*180/Math.PI+360)%360:null,front:n>=2&&before});}
   return out;}
-function fcWhy(b,v,wv,wt){if(!b)return '';if(b.notarget)return '🦈 no target sharks';var r=[['wind',b.wind/25],['waves',wv==null?1:b.waves/15],['temp',wt==null?1:b.temp/10],['sharks',(b.sharks+(b.bait||0))/35],['deep',b.deep/15]].sort(function(x,y){return x[1]-y[1];})[0];if(r[1]>=0.6)return '';
+function fcWhy(b,v,wv,wt){if(!b)return '';if(b.notarget)return '🦈 no target sharks';if(b.rough)return '🌊 too rough to hold bottom';var r=[['wind',b.wind/25],['waves',wv==null?1:b.waves/15],['temp',wt==null?1:b.temp/10],['sharks',(b.sharks+(b.bait||0))/35],['deep',b.deep/15]].sort(function(x,y){return x[1]-y[1];})[0];if(r[1]>=0.6)return '';
   return r[0]==='wind'?(v!=null&&v<5?'🍃 very light wind':'💨 windy'):r[0]==='waves'?(wv!=null&&wv<1?'🏖️ flat surf':'🌊 rough surf'):r[0]==='temp'?(wt!=null&&wt>82?'🔥 hot water':'🥶 cold water'):r[0]==='sharks'?'🦈 few sharks':'📏 deep water far';}
 function fcCol(v){return v>=80?'#7ee787':v>=60?'#ffb020':'#ff6a6a';}
 /* ===== Past years (TEST): this night in past seasons + best weeks, from the backfill files in the public repo (data/past/<beach>.json) ===== */
