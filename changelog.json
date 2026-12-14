@@ -1,13 +1,14 @@
 {
   "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
-  "version": 66,
+  "version": 67,
   "date": "2026-12-14",
   "updates": [
     {
       "date": "2026-12-14",
       "notes": [
         "Big surf now pulls the score down. Past 5 ft the surf counts against the night, and over 6 ft the score is capped at 40 with \"too rough to hold bottom\".",
-        "Beaches where drones aren't allowed (Texas, national parks like Flamingo) now count in the Top 5 and the map. They show a \"no drones: kayak or cast\" note. Only a beach where shark fishing itself is banned is left out."
+        "Beaches where drones aren't allowed (Texas, national parks like Flamingo) now count in the Top 5 and the map. They show a \"no drones: kayak or cast\" note. Only a beach where shark fishing itself is banned is left out.",
+        "Speak up in one tap: under each beach's rules there are now buttons to call or email that state's saltwater fisheries agency, plus a link to find your state lawmakers. Rule changes up for a vote get call buttons too, when a phone number is posted."
       ]
     },
     {
