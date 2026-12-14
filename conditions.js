@@ -389,8 +389,8 @@ function banOn(b){if(!b||!b.localBan)return false;var m=b.banMonths;if(!m||!m.le
 var BAN_NOW=null,SEAS_NOW=null;function banNear(lat,lon,label){SEAS_NOW=null;var b=null;if(label)FC_BEACH.forEach(function(x){if(x.name+', '+x.state===label)b=x;});
   if(!b){var bd=1e9,nb=null;FC_BEACH.forEach(function(x){var d=km(lat,lon,x.lat,x.lon);if(d<bd){bd=d;nb=x;}});if(nb&&bd<=8)b=nb;else return null;}
   if(!b||!b.localBan)return null;var r={name:b.name,rule:b.localBan,exact:!!label};if(!banOn(b)){SEAS_NOW=r;return null;}return r;}
-function bbRank(bb,bm){if(!bb||!bm)return null;if(bm.flag||bm.redtide)return {out:bm.flag?bm.flag.replace(/\s*\(.*\)\s*$/,''):'red tide reported '+bm.redtide.mi+' mi away'};var rv=function(x){return x.raw!=null?x.raw:x.score;};
-  var ok=(bb.beaches||[]).filter(function(x){return !x.flag&&!x.redtide&&rv(x)!=null;}).sort(function(a,b){return rv(b)-rv(a);}),i=ok.indexOf(bm);return i<0?null:{n:i+1,of:ok.length};}
+function bbRank(bb,bm){if(!bb||!bm)return null;var BANF=function(x){return /shark fishing banned/i.test(x.flag||'');};if(BANF(bm)||bm.redtide)return {out:BANF(bm)?bm.flag.replace(/\s*\(.*\)\s*$/,''):'red tide reported '+bm.redtide.mi+' mi away'};var rv=function(x){return x.raw!=null?x.raw:x.score;};
+  var ok=(bb.beaches||[]).filter(function(x){return !BANF(x)&&!x.redtide&&rv(x)!=null;}).sort(function(a,b){return rv(b)-rv(a);}),i=ok.indexOf(bm);return i<0?null:{n:i+1,of:ok.length};}
 function bbMatch(lat,lon,label,bb){var near=null;if(label)FC_BEACH.forEach(function(x){if(x.name+', '+x.state===label)near=x;});if(!near)near=fcNearBeach(lat,lon);
   var m=null;if(bb&&near){var nm=near.name+', '+near.state;(bb.beaches||[]).forEach(function(x){if(x.name===nm)m=x;});}return {near:near,match:m};}
 /* ===== Rules: when this state's rules were last checked, plus "Rule wrong or changed?" reports (type "rule" in the report Sheet) ===== */
