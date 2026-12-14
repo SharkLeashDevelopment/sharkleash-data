@@ -15,7 +15,7 @@ function raw(l,p){var r=F/Math.pow(ty(p),N);return [r*Math.sin(N*l),F-r*Math.cos
 var C0=raw(0,0),DX=TX-K*C0[0],DY=TY+K*C0[1];
 function proj(lon,lat){var q=raw((lon+ROT)*R,lat*R);return [DX+K*q[0],DY-K*q[1]];}
 function km(a,b,c,d){var x=Math.sin((c-a)*R/2),y=Math.sin((d-b)*R/2);var h=x*x+Math.cos(a*R)*Math.cos(c*R)*y*y;return 12742*Math.asin(Math.sqrt(h));}
-function col(b){if(b.flag)return BANCOL;for(var i=0;i<BUCKETS.length;i++)if(b.score>=BUCKETS[i].min)return BUCKETS[i].col;return BANCOL;}
+function col(b){if(/shark fishing banned/i.test(b.flag||''))return BANCOL;for(var i=0;i<BUCKETS.length;i++)if(b.score>=BUCKETS[i].min)return BUCKETS[i].col;return BANCOL;}
 var LINES=[],DATA={pm:null,am:null},mode='temps',win='pm';
 try{mode=localStorage.getItem('slh_mode')==='score'?'score':'temps';win=localStorage.getItem('slh_win')==='am'?'am':'pm';}catch(e){}
 function get(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
@@ -68,7 +68,7 @@ layer.innerHTML='';
 function P(d,stroke,w){var p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('fill','none');p.setAttribute('stroke',stroke);p.setAttribute('stroke-width',w);p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');layer.appendChild(p);}
 P(casing.join(''),'#02080d',BAND+4);
 [BANCOL].concat(BUCKETS.slice().reverse().map(function(b){return b.col;})).forEach(function(c){if(paths[c])P(paths[c].join(''),c,BAND);});
-var up=j.updated?new Date(j.updated).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'',ok=bs.filter(function(b){return !b.flag&&b.score!=null;}).sort(function(a,b){return b.score-a.score;});
+var up=j.updated?new Date(j.updated).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'',ok=bs.filter(function(b){return !/shark fishing banned/i.test(b.flag||'')&&b.score!=null;}).sort(function(a,b){return b.score-a.score;});
 var h=leg.querySelector('.sub').outerHTML+'<div class="row">'+BUCKETS.map(function(b){return '<span class="k"><i style="background:'+b.col+'"></i>'+b.label+'</span>';}).join('')+'<span class="k"><i style="background:'+BANCOL+'"></i>Banned / no drones</span><span class="k"><i style="background:#7fa3b5;height:3px"></i>Not scored (marsh, bay or no beach access)</span></div>';
 if(ok.length)h+='<div class="n" style="color:#fff;font-weight:800">Best right now: '+ok.slice(0,3).map(function(b){return b.name.replace(/,\s*[A-Z]{2}$/,'')+' '+b.score;}).join(' · ')+'</div>';
 h+='<div class="n">Drop Score out of 100 for '+(win==='am'?'the morning window (5–11 AM)':'tonight (2 hours before sunset to about 4 hours after)')+(up?', updated '+up:'')+'. Tap the shoreline for a beach. Conditions only: the sharks still decide.</div>';
@@ -77,8 +77,8 @@ function onTap(e){if(mode!=='score'||!DATA[win])return;var m=svg.getScreenCTM();
 var lim=36/(Math.abs(m.a)||1),best=null,bd=lim;LINES.forEach(function(l){l.forEach(function(q){var d=Math.hypot(q[0]-s.x,q[1]-s.y);if(d<bd){bd=d;best=q;}});});
 if(!best)return;var b=nearest(DATA[win].beaches||[],best[2],best[3],REACH_KM);if(!b)return;
 setTimeout(function(){if(!info)return;var old=info.querySelector('.slh-tap');if(old)old.remove();
-var t=b.flag?'<b>'+b.name+'</b>: 🚫 '+b.flag:'🎯 <b>'+b.score+'</b> Drop Score '+(win==='am'?'for the morning':'tonight')+' at <b>'+b.name+'</b>'+(b.w&&b.w.dir?' · '+b.w.dir+' '+b.w.avg+' mph':'')+(b.wv!=null?' · '+Math.round(b.wv*2)/2+' ft':'');
-var d=document.createElement('div');d.className='slh-tap';d.style.cssText='margin:0 0 8px;padding:8px 11px;border-radius:10px;background:'+(b.flag?'rgba(91,100,112,.25)':'rgba(34,197,94,.12)')+';border:1px solid '+col(b)+';font-size:13.5px';d.innerHTML=t;
+var bn=/shark fishing banned/i.test(b.flag||'');var t=bn?'<b>'+b.name+'</b>: 🚫 '+b.flag:'🎯 <b>'+b.score+'</b> Drop Score '+(win==='am'?'for the morning':'tonight')+' at <b>'+b.name+'</b>'+(b.w&&b.w.dir?' · '+b.w.dir+' '+b.w.avg+' mph':'')+(b.wv!=null?' · '+Math.round(b.wv*2)/2+' ft':'')+(b.flag?' · 🚫 no drones, kayak or cast':'');
+var d=document.createElement('div');d.className='slh-tap';d.style.cssText='margin:0 0 8px;padding:8px 11px;border-radius:10px;background:'+(bn?'rgba(91,100,112,.25)':'rgba(34,197,94,.12)')+';border:1px solid '+col(b)+';font-size:13.5px';d.innerHTML=t;
 var nm=info.querySelector('.slsw-nm');if(nm)nm.parentNode.insertBefore(d,nm.nextSibling);else info.insertBefore(d,info.firstChild);
 if(window.gtag)gtag('event','heat_tap',{beach:b.id||b.name,window:win});},30);}
 start();
