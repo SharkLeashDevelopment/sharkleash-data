@@ -288,7 +288,8 @@ function fcCol(v){return v>=80?'#7ee787':v>=60?'#ffb020':'#ff6a6a';}
 var PAST_BASE='https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/past/',PAST_C={};
 var PAST_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function pastSlug(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
-function pastGet(fid){if(!PAST_C[fid])PAST_C[fid]=fetch(PAST_BASE+fid+'.json?t='+Math.floor(Date.now()/36e5)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return PAST_C[fid];}
+function pastGet(fid){if(!PAST_C[fid])PAST_C[fid]=fetch(PAST_BASE+fid+'.json?t='+Math.floor(Date.now()/36e5)).then(function(r){return r.ok?r.json():null;})
+  .then(function(j){/* Dec 15 2026: scores show out of 100, never more */if(j&&j.days)Object.keys(j.days).forEach(function(k){var r=j.days[k];if(Array.isArray(r)&&r[0]>100)r[0]=100;});return j;}).catch(function(){return null;});return PAST_C[fid];}
 /* week of the year, 0-51 (Dec 31 and Feb 29 fold into their neighbors) */
 function pastWk(md){var m=+md.slice(0,2),d=+md.slice(3,5),doy=Math.round((Date.UTC(2025,m-1,Math.min(d,m===2?28:31))-Date.UTC(2025,0,1))/864e5);return Math.min(51,Math.floor(doy/7));}
 function pastWkLabel(w){var a=new Date(Date.UTC(2025,0,1+w*7)),b=new Date(Date.UTC(2025,0,1+w*7+6));if(w===51)b=new Date(Date.UTC(2025,11,31));
@@ -626,12 +627,12 @@ function fcStrip(lat,lon,w,wv,wt,t,label){
       var tc=null;(t&&t.all||[]).some(function(e){if(e.date.getTime()>=d.start.getTime()&&e.date.getTime()<=d.start.getTime()+6*36e5){tc=e;return true;}return false;});
       var lbl=d.start.toDateString()===today?'Tonight':i===0||(i===1&&days[0].start.toDateString()===today)?'Tomorrow':d.start.toLocaleDateString(undefined,{weekday:'short'});
       return '<div class="fcd'+(i>=3?' early':'')+'"><div class="fdn">'+lbl+'</div><div class="fdd">'+d.start.toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</div>'
-        +'<div class="fsc" style="color:'+fcCol(sc)+'">'+sc+'</div><div class="fsl">drop score</div>'
+        +'<div class="fsc" style="color:'+fcCol(sc)+'">'+Math.min(100,sc)+'</div><div class="fsl">drop score</div>'
         +'<div class="fx">'+(d.avg<2||!d.dir?'Calm':esc(d.dir)+' '+d.avg+' mph')+'</div>'+(d.storm?'<div class="fx" style="color:#ffd60a">⚡ storms</div>':'')
         +'<div class="fx">'+(wf!=null?ftTxt(wf)+' ft '+(wfb?'(offshore)':'surf'):'surf n/a')+'</div>'+(wf!=null&&wpF>0?'<div class="fx">'+Math.round(wpF)+'s'+(wdF!=null&&!isNaN(wdF)?' from '+DIRS[Math.round(((+wdF%360)+360)%360/22.5)%16]:'')+'</div>':'')
         +(tc?'<div class="fx">'+(tc.type==='H'?'⬆️ High ':'⬇️ Low ')+tc.t.replace(':00','').replace(' PM','p').replace(' AM','a')+'</div>':'')
         +(why?'<div class="fwy">'+why+'</div>':'')+(d.front?'<div class="ffr">⚡ front</div>':'')+(useBB?'<div class="fce" style="color:#6ee7ff">live</div>':i>=3?'<div class="fce">early look</div>':'<div class="fce">forecast</div>')+'</div>';});
-    box.innerHTML='<div class="fch"><b>🎯 SharkLeash Drop Score · next 7 evenings</b><span>2 hrs before sunset to ~4 hrs after'+(days[0]?' · '+(days[0].start.toDateString()===today?'tonight ':'')+eveLbl(eveS(lat,lon,days[0].start)):'')+'</span></div><p class="fcx">The SharkLeash Drop Score rates each evening for a drone drop, out of 100 (a front coming can push it higher). <b>100</b> = light wind, fishable surf (not flat, not rough: size, wave period and swell direction all count), warm water, target sharks running and deep water close. No target sharks running caps it at 50. Tonight is live from the latest Top 5 run; the other evenings are forecasts.</p><div class="fcr">'+tiles.join('')+'</div>'
+    box.innerHTML='<div class="fch"><b>🎯 SharkLeash Drop Score · next 7 evenings</b><span>2 hrs before sunset to ~4 hrs after'+(days[0]?' · '+(days[0].start.toDateString()===today?'tonight ':'')+eveLbl(eveS(lat,lon,days[0].start)):'')+'</span></div><p class="fcx">The SharkLeash Drop Score rates each evening for a drone drop, out of 100. <b>100</b> = light wind, fishable surf (not flat, not rough: size, wave period and swell direction all count), warm water, target sharks running and deep water close. No target sharks running caps it at 50. Tonight is live from the latest Top 5 run; the other evenings are forecasts.</p><div class="fcr">'+tiles.join('')+'</div>'
       +'<p class="fcn">Wind: NWS hourly forecast. Surf: NWS wave model (Tonight falls back to the nearest buoy or NOAA wave model). Water temp: '+(wtJob?'today’s offshore buoy/satellite reading (same as Top 5)':'today’s reading')+'. Days 4–7 are an early look; forecasts get shakier past 3 days.'+(near?' Deep water from '+esc(near.name)+'.':'')+'</p>';
     FC_ROWS=null;if(window.gtag)gtag('event','forecast_strip_view');
   });}
@@ -651,7 +652,7 @@ if(bm&&bm.wt!=null&&(!wt||!wt.sat&&(wt.mi>15||Math.abs(wt.f-bm.wt)>6))){var src=
 var where=label||(w&&w.town?'Near '+w.town:'Your location');
 /* Dec 13 2026: tonight's Drop Score for this beach, one compact line right under the beach name (above the drop plan). Skipped where there is no score or shark fishing is banned (no-drone parks and drone-ban states still show it). */
 var DSL='';try{if(bm&&bm.score!=null&&!/shark fishing banned/i.test(bm.flag||'')){var dsT=bm.w&&bm.w.start&&new Date(bm.w.start).toDateString()!==new Date().toDateString()?'tomorrow night':'tonight',dsW=fcWhy(bm.parts,bm.w&&bm.w.avg,bm.wv,bm.wt);
-  DSL='<span class="sldsl" style="display:block;margin-top:4px;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;color:#fff">Drop Score '+dsT+': <span style="color:'+fcCol(bm.score)+'">'+bm.score+'</span>'+(dsW?' <span style="font-weight:600;opacity:.8">· '+esc(dsW)+'</span>':'')+'</span>';}}catch(e){DSL='';}
+  DSL='<span class="sldsl" style="display:block;margin-top:4px;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;color:#fff">Drop Score '+dsT+': <span style="color:'+fcCol(bm.score)+'">'+Math.min(100,bm.score)+'</span>'+(dsW?' <span style="font-weight:600;opacity:.8">· '+esc(dsW)+'</span>':'')+'</span>';}}catch(e){DSL='';}
 var h='<p class="where">'+esc(where)+DSL+'</p>';
 /* Dec 13 2026: lightning warning (warning only, the score is not changed): thunderstorms in the hourly forecast during tonight's drop window */
 try{var SW=fcStorm(w&&w.P,eveNext(lat,lon,Date.now()));if(SW)h+='<div class="sllt" style="margin:10px 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,214,10,.55);background:rgba(255,214,10,.10);color:#fff;font-weight:700">⚡ Thunderstorms in the forecast for tonight\u2019s drop window'+(SW.pop?' ('+SW.pop+'% chance of rain)':'')+', '+esc(SW.from)+'.<small style="display:block;font-weight:500;opacity:.85;margin-top:4px">Lightning hits the beach first. When you hear thunder, leave the rods and get off the sand.</small></div>';}catch(e){}
@@ -672,7 +673,9 @@ var mo=moon(new Date()),spring=Math.min(mo.age,Math.abs(mo.age-mo.syn/2),mo.syn-
 var RC={Low:['#2ecc71','🟢'],Moderate:['#ffb020','🟡'],High:['#ff4444','🔴']},rk=rc&&rc.risk&&RC[rc.risk]?rc.risk:null;
 h+='<div class="tile"><div class="lab">Rip current risk</div>'+(rk?'<div class="big" style="color:'+RC[rk][0]+'">'+RC[rk][1]+' '+rk+'</div><div class="small">'+esc(rc.src)+(rc.old?' · may be out of date':'')+'</div>':'<div class="big">--</div><div class="small">'+(rc&&rc.src?esc(rc.src):'No NWS surf forecast for this spot right now (many offices only issue it in beach season)')+'</div>')+'</div>';
 var bw=bestWindow(t,lat,lon);
-h+='<div class="tile"><div class="lab">Best window</div>'+(bw?'<div class="big" style="font-size:clamp(22px,2.1vw,30px);white-space:normal;flex-wrap:wrap">'+hmr(bw.a,bw.b)+'</div><div class="small">'+(new Date(bw.a).toDateString()===new Date().toDateString()?'Today':'Tomorrow')+' · around '+(bw.p.type==='H'?'high':'low')+' tide '+bw.p.t+(bw.dark?' · after dark':bw.dusk?' · at dusk/dawn':'')+(spring?' · strong '+(mo.age<5||mo.age>24?'new':'full')+'-moon tides':'')+'</div>':'<div class="big">--</div><div class="small">Needs tide data</div>')+'</div>';
+/* Dec 15 2026 (David: one time window, keep it simple): the old "Best window" tile showed a second time range next to the Drop Score's evening window.
+   It now shows the tide turn it was built around, as a moment, so the page has one window: the Drop Score's. */
+h+='<div class="tile"><div class="lab">Tide turn</div>'+(bw?'<div class="big" style="font-size:clamp(22px,2.1vw,30px);white-space:normal;flex-wrap:wrap">'+(bw.p.type==='H'?'High ':'Low ')+esc(bw.p.t)+'</div><div class="small">'+(new Date(bw.a).toDateString()===new Date().toDateString()?'Today':'Tomorrow')+(bw.dark?' · after dark':bw.dusk?' · at dusk/dawn':'')+' · bites often pick up around the turn'+(spring?' · strong '+(mo.age<5||mo.age>24?'new':'full')+'-moon tides':'')+'</div>':'<div class="big">--</div><div class="small">Needs tide data</div>')+'</div>';
 var mo=moon(new Date());h+='<div class="tile"><div class="lab">Moon</div><div class="big">'+mo.icon+' '+mo.ill+'<span style="font-size:16px">%</span></div><div class="small">'+mo.name+' · '+mo.next+'</div></div>';
 h+='</div><p class="small" style="margin:8px 0 0">Tide station: '+esc(st[1])+' ('+mi+' mi away)</p>';
 /* Black Friday: shows until Mon Nov 30, 11:59 PM Eastern (Dec 1 04:59 UTC), then switches back on its own. The /discount/ link applies DROPDAY in the cart. */
@@ -941,7 +944,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(!loc||!aim||key(loc.textContent)!==L.beach||BAN_NOW){if(old)old.remove();return;}
     var rows=[].filter.call(src.children,function(e){return e.classList.contains('row')&&/Line drag|Spider weight/.test(e.textContent);}).slice(0,2);
     var al=[].filter.call(src.children,function(e){return e.classList.contains('alert');})[0];
-    var h='<div class="h"><b>🎯 Drop plan</b><a href="#sldrop">Full Drop Assist ↓</a></div>'+aim.outerHTML+rows.map(function(r){return r.outerHTML;}).join('')+(al?al.outerHTML:'');
+    /* Dec 15 2026: the caution names a wind speed with no label, next to a Wind card showing the average. Say what it is (gusts or wind, right now). */
+    var alH='';if(al){var gm=src.textContent.match(/gusts\s+(\d+)\)?\s*mph/i),am=al.textContent.match(/(\d+)\s*mph( is)?/);alH=al.outerHTML;
+      if(am)alH=alH.replace(am[0],(gm&&gm[1]===am[1]?'gusts to '+am[1]+' mph right now'+(am[2]?' are':''):am[1]+' mph wind right now'+(am[2]||'')));}
+    var h='<div class="h"><b>🎯 Drop plan</b><a href="#sldrop">Full Drop Assist ↓</a></div>'+aim.outerHTML+rows.map(function(r){return r.outerHTML;}).join('')+alH;
     if(old){if(old.__h===h)return;old.innerHTML=h;old.__h=h;return;}
     var g=out.querySelector('.grid');if(!g)return;var d=document.createElement('div');d.className='sldp';d.innerHTML=h;d.__h=h;g.parentNode.insertBefore(d,g);
     try{if(window.gtag)gtag('event','drop_plan_view',{beach:L.beach});}catch(e){}}
