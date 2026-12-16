@@ -3738,7 +3738,7 @@
    "state": "FL",
    "lat": 27.2556,
    "lon": -80.1959,
-   "localBan": "Martin County: no shark fishing at guarded beach parks (rule under county review after an FWC directive)",
+   "partialBan": true, "localBan": "Martin County: no shark fishing at guarded beach parks (rule under county review after an FWC directive)",
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 301,
@@ -3759,7 +3759,7 @@
    "state": "FL",
    "lat": 27.2003,
    "lon": -80.1657,
-   "localBan": "Martin County: no shark fishing at guarded beach parks (rule under county review after an FWC directive)",
+   "partialBan": true, "localBan": "Martin County: no shark fishing at guarded beach parks (rule under county review after an FWC directive)",
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 219,
@@ -3790,7 +3790,7 @@
     "FLZ164",
     "FLC085"
    ],
-   "localBan": "Martin County: no shark fishing at guarded beach parks (rule under county review after an FWC directive)",
+   "partialBan": true, "localBan": "Martin County: no shark fishing at guarded beach parks (rule under county review after an FWC directive)",
    "localRules": "Martin County: no chumming on county beaches, and no shark fishing from county property within 1,000 yards of the guarded beach parks (Hobe Sound, Stuart, Bathtub Reef, Jensen), §17.9. A rewrite is pending.",
    "rulesStatus": "posted",
    "rulesChecked": "2026-12-04"
@@ -3899,7 +3899,7 @@
    "state": "FL",
    "lat": 26.46,
    "lon": -80.0574,
-   "localBan": "Delray Beach: no shark fishing within 300 ft of the municipal beach and Atlantic Dunes Park",
+   "partialBan": true, "localBan": "Delray Beach: no shark fishing within 300 ft of the municipal beach and Atlantic Dunes Park",
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 246,
