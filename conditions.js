@@ -348,7 +348,7 @@ function pastCalc(p,now){if(!p||!p.days)return null;var D=p.days,md=('0'+(now.ge
   +'#slmc .ph h4{margin:12px 0 6px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.12em;color:#ff4444}';
   document.head.appendChild(s);})();
 function pastPanel(key,id){
-  if(!key||BAN_NOW||!out)return;
+  if(!key||!out)return; /* Dec 16 2026: past years show on banned beaches too */
   var box=document.createElement('div');box.className='fc ph';box.innerHTML='<p class="msg"><i class="sp"></i>Loading past years…</p>';
   var rig=out.querySelector('.rig');if(rig)out.insertBefore(box,rig);else out.appendChild(box);
   pastGet(id||pastSlug(key)).then(function(p){if(!box.isConnected)return;var c=pastCalc(p,new Date());if(!c||!c.of){box.remove();return;}
@@ -603,7 +603,8 @@ function clWire(beachKey,o){var el=out&&out.querySelector('#slmc-cl');if(!el||!b
   try{grWire(el,beachKey);}catch(e){}}
 function fcStrip(lat,lon,w,wv,wt,t,label){
   var g=out&&out.querySelector('.grid');if(!g||!w||!w.P)return;
-  if(BAN_NOW){var bx=document.createElement('div');bx.className='fc';bx.innerHTML='<p class="fcn">🚫 No SharkLeash Drop Score here: shark fishing is banned at '+esc(BAN_NOW.name)+'. It\u2019s also left out of Top 5 Drop Spots.</p>';g.parentNode.insertBefore(bx,g.nextSibling);return;}
+  /* Dec 16 2026 (David): a local ban no longer hides the outlook. Bans like Martin County's cover only part of the shore (the guarded parks), so show the 7 evenings with a note; the beach stays out of Top 5. */
+  var banNote=BAN_NOW?'<p class="fcn" style="color:#ffd27a;font-weight:700">🚫 Shark fishing is banned at '+esc(BAN_NOW.name)+' itself ('+esc(BAN_NOW.rule)+'). These scores are for this stretch of coast: fish only where it\u2019s allowed. It\u2019s left out of Top 5 Drop Spots.</p>':'';
   /* too far from any listed beach (inland or offshore tap): no Drop Score, point them to the nearest beach instead */
   if(!label){var nb=null,nd=1e9;FC_BEACH.forEach(function(x){var d=km(lat,lon,x.lat,x.lon);if(d<nd){nd=d;nb=x;}});
     if(nb&&nd>25){var ix=document.createElement('div');ix.className='fc';ix.innerHTML='<p class="fcn">🦈 No SharkLeash Drop Score here: you\u2019re about '+Math.round(nd*0.621)+' miles from the nearest beach we score ('+esc(nb.name+', '+nb.state)+'). Pick a beach above to see its score.</p>';g.parentNode.insertBefore(ix,g.nextSibling);return;}}
@@ -632,7 +633,7 @@ function fcStrip(lat,lon,w,wv,wt,t,label){
         +'<div class="fx">'+(wf!=null?ftTxt(wf)+' ft '+(wfb?'(offshore)':'surf'):'surf n/a')+'</div>'+(wf!=null&&wpF>0?'<div class="fx">'+Math.round(wpF)+'s'+(wdF!=null&&!isNaN(wdF)?' from '+DIRS[Math.round(((+wdF%360)+360)%360/22.5)%16]:'')+'</div>':'')
         +(tc?'<div class="fx">'+(tc.type==='H'?'⬆️ High ':'⬇️ Low ')+tc.t.replace(':00','').replace(' PM','p').replace(' AM','a')+'</div>':'')
         +(why?'<div class="fwy">'+why+'</div>':'')+(d.front?'<div class="ffr">⚡ front</div>':'')+(useBB?'<div class="fce" style="color:#6ee7ff">live</div>':i>=3?'<div class="fce">early look</div>':'<div class="fce">forecast</div>')+'</div>';});
-    box.innerHTML='<div class="fch"><b>🎯 SharkLeash Drop Score · next 7 evenings</b><span>2 hrs before sunset to ~4 hrs after'+(days[0]?' · '+(days[0].start.toDateString()===today?'tonight ':'')+eveLbl(eveS(lat,lon,days[0].start)):'')+'</span></div><p class="fcx">The SharkLeash Drop Score rates each evening for a drone drop, out of 100. <b>100</b> = light wind, fishable surf (not flat, not rough: size, wave period and swell direction all count), warm water, target sharks running and deep water close. No target sharks running caps it at 50. Tonight is live from the latest Top 5 run; the other evenings are forecasts.</p><div class="fcr">'+tiles.join('')+'</div>'
+    box.innerHTML=banNote+'<div class="fch"><b>🎯 SharkLeash Drop Score · next 7 evenings</b><span>2 hrs before sunset to ~4 hrs after'+(days[0]?' · '+(days[0].start.toDateString()===today?'tonight ':'')+eveLbl(eveS(lat,lon,days[0].start)):'')+'</span></div><p class="fcx">The SharkLeash Drop Score rates each evening for a drone drop, out of 100. <b>100</b> = light wind, fishable surf (not flat, not rough: size, wave period and swell direction all count), warm water, target sharks running and deep water close. No target sharks running caps it at 50. Tonight is live from the latest Top 5 run; the other evenings are forecasts.</p><div class="fcr">'+tiles.join('')+'</div>'
       +'<p class="fcn">Wind: NWS hourly forecast. Surf: NWS wave model (Tonight falls back to the nearest buoy or NOAA wave model). Water temp: '+(wtJob?'today’s offshore buoy/satellite reading (same as Top 5)':'today’s reading')+'. Days 4–7 are an early look; forecasts get shakier past 3 days.'+(near?' Deep water from '+esc(near.name)+'.':'')+'</p>';
     FC_ROWS=null;if(window.gtag)gtag('event','forecast_strip_view');
   });}
