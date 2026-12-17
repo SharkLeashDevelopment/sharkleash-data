@@ -543,7 +543,7 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
           +(it.deadline?'<p><b>Comments due:</b> '+fd(it.deadline)+'</p>':'')+(it.howTo?'<p><b>How to speak up:</b> '+E(it.howTo)+'</p>':'')
           +(m?'<a class="go" href="'+E(m)+'" data-act="email">✉️ Email the decision-makers</a>':'')+(it.contacts||[]).filter(function(x){return String(x.phone||'').replace(/[^0-9]/g,'').length>=10;}).slice(0,3).map(function(x){var t=String(x.phone).replace(/[^0-9]/g,'').slice(-10);return '<a class="go" style="background:#0f6b8a" href="tel:+1'+t+'" data-act="call">📞 Call '+E(x.name||x.role||'them')+'</a>';}).join('')+(it.commentUrl?'<a class="go" style="background:#0f6b8a" href="'+E(it.commentUrl)+'" target="_blank" rel="noopener" data-act="comment">Submit a public comment ↗</a>':'')
           +(it.source?'<div class="src">Official source: <a href="'+E(it.source.url)+'" target="_blank" rel="noopener">'+E(it.source.title||it.source.url)+'</a>'+(it.checked?' · checked '+fd(it.checked):'')+'</div>':'')
-          +'<a class="go" style="background:#0e7490" href=https://www.sharkleashfishing.com/alerts?b='+encodeURIComponent(b.id)+'&src=rules" data-act="alerts">🔔 Email me when this changes</a><div class="src" style="text-align:center">Rules watch for your area, plus Drop Score alerts · $4.99/mo</div>'
+          +'<a class="go" style="background:#0e7490" href=https://www.sharkleashfishing.com/alerts?b='+encodeURIComponent(b.id)+'&src=rules" data-act="alerts">🔔 Email me when this changes</a><div class="src" style="text-align:center">Rules watch for your area, plus Drop Score alerts · $5.99/mo</div>'
           +'</div></details>';}).join('');
       var out=document.getElementById('slmc-out'),w=out&&out.querySelector('.where');if(w&&w.parentNode)w.parentNode.insertBefore(d,w.nextSibling);else if(out)out.insertBefore(d,out.firstChild);else return;
       d.addEventListener('toggle',function(e){var t=e.target;if(t.open&&window.gtag)try{gtag('event','rule_watch_open',{beach:beach,item:t.getAttribute('data-id')});}catch(x){}},true);
@@ -572,9 +572,9 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
     load().then(function(J){if(!window.SLMC_LAST||window.SLMC_LAST.beach!==beach||document.getElementById('slaln'))return;
       var a=document.createElement('a');a.id='slaln';a.href=AL+'?b='+encodeURIComponent(b.id)+'&src=nudge';
       if(mine){a.className='mine';a.href=AL+'?src=nudge';a.innerHTML='🔔 Your SharkLeash alerts <span class="ar">›</span>';}
-      else if(ban)a.innerHTML='<b>🔔 Get an email if shark fishing rules change at '+E(b.name)+'</b> <span class="ar">›</span><small>Rules watch: proposed, up for a vote, or passed, with who to contact · $4.99/mo</small>';
+      else if(ban)a.innerHTML='<b>🔔 Get an email if shark fishing rules change at '+E(b.name)+'</b> <span class="ar">›</span><small>Rules watch: proposed, up for a vote, or passed, with who to contact · $5.99/mo</small>';
       else{var t=suggest(J,b.id);
-        a.innerHTML='<b>🔔 Get an email when '+E(b.name)+' hits '+(t||'your score')+'</b> <span class="ar">›</span><small>What changed and why, plus shark fishing rule changes for your area · $4.99/mo</small>';}
+        a.innerHTML='<b>🔔 Get an email when '+E(b.name)+' hits '+(t||'your score')+'</b> <span class="ar">›</span><small>What changed and why, plus shark fishing rule changes for your area · $5.99/mo</small>';}
       var out=document.getElementById('slmc-out');if(!out)return;
       var at=out.querySelector('.rank')||document.getElementById('slrw')||out.querySelector('.where');
       if(at&&at.parentNode)at.parentNode.insertBefore(a,at.nextSibling);else out.insertBefore(a,out.firstChild);
