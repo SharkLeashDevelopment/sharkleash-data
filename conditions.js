@@ -234,7 +234,7 @@ function arrowSVG(dir){var i=DIRS.indexOf(dir);var deg=i<0?0:i*22.5+180;return '
 
 /* ===== 7-evening outlook: same scoring as Best Beaches (wind, surf, water temp, sharks running, deep water, front) ===== */
 var FC_SPM={},FC_BEACH=[],FC_BBP=null,FC_DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
-var FC_SPX={sk:[70,88],bn:[70,88],sb:[58,82],st:[55,76],du:[62,80],bt:[68,86],sp:[68,86],sn:[66,88],bo:[68,90],ft:[70,88],bu:[70,92],le:[70,90],ti:[72,90],nu:[72,90],sh:[72,88],gh:[72,88],sm:[50,72],sd:[40,64]};
+var FC_SPX={sk:[70,88],bn:[70,88],sb:[58,82],st:[55,76],du:[62,80],bt:[68,86],sp:[68,86],sn:[66,88],bo:[68,90],ft:[70,88],bu:[70,92],le:[70,90],ti:[72,90],nu:[72,90],sh:[72,88],gh:[72,88],sm:[50,72],sd:[40,64],wh:[54,75]};
 var FC_ROWS=null,FC_REG={};function fcLv(code,st,mo,lat){var rows=FC_ROWS||FC_SPM[st]||[];for(var i=0;i<rows.length;i++)if(rows[i][0]===code){var P=rows[i][1];if(code==='bu'&&st==='FL'&&lat<27.6)P='222333333222';return +P.charAt(mo);}return 0;}
 /* Dec 3 2026: same wave math as the nightly Drop Score job. Long-period swell (over 9 s) counts as taller by (period/9)^0.4, the breaker-height rule (Komar & Gaylord);
    a swell running along the beach or from behind it counts less (head-on 1, side-on 0.6, from behind 0.4); short chop under 5 s at 2 ft+ is -2. */
@@ -243,7 +243,7 @@ function fcDirF(from,faces){if(from==null||isNaN(from)||faces==null)return 1;var
 var FC_BAIT={};
 /* Dec 4 2026: only land-based targets count (same list as the nightly job); no target running at all (even occasional) at this water temp caps the score at 50 */
 /* Dec 7 2026: dusky counts too; tiger gets full points from 75 to 84 F, half points at the edges of its range (same as the nightly job) */
-var FC_TGT=['bt','sp','bu','ti','le','gh','sh','sb','st','nu','du'],FC_NOTGT_CAP=50,FC_PREF={ti:[75,84]};
+var FC_TGT=['bt','sp','bu','ti','le','gh','sh','sb','st','nu','du','wh'],FC_NOTGT_CAP=50,FC_PREF={ti:[75,84]};
 function fcPrefF(c,wt,t){var p=FC_PREF[c];if(!p||wt==null||(wt>=p[0]&&wt<=p[1]))return 1;return wt<p[0]?1-0.5*Math.min(1,(p[0]-wt)/Math.max(1,p[0]-t[0])):1-0.5*Math.min(1,(wt-p[1])/Math.max(1,t[1]-p[1]));}
 /* Dec 13 2026: same as the nightly job: gusts (scored wind = average + half the gap up to the gusts), onshore wind (up to -14 at 16 mph+ straight onshore)
    and wind against the tide (incoming tide with wind blowing off the land, every beach; up to -5). Gusts of 35 mph+ count as too windy to fly. */

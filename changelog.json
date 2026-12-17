@@ -1,8 +1,15 @@
 {
   "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
-  "version": 69,
-  "date": "2026-12-14",
+  "version": 70,
+  "date": "2026-12-17",
   "updates": [
+    {
+      "date": "2026-12-17",
+      "notes": [
+        "White sharks now show up where they can bite a line: Gulf beaches in Florida and Alabama from December through May, the Southeast in winter and the Northeast in summer and fall. They count toward the Drop Score like every other shark that can bite, protected or not, so a beach where whites are around is no longer capped at 50.",
+        "Trip reports can now say when the bite happened: before dark, dark to 9 PM, 9 PM to midnight or after midnight."
+      ]
+    },
     {
       "date": "2026-12-14",
       "notes": [
