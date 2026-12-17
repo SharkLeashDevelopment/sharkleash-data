@@ -574,7 +574,10 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
       if(mine){a.className='mine';a.href=AL+'?src=nudge';a.innerHTML='🔔 Your SharkLeash alerts <span class="ar">›</span>';}
       else if(ban)a.innerHTML='<b>🔔 Get an email if shark fishing rules change at '+E(b.name)+'</b> <span class="ar">›</span><small>Rules watch: proposed, up for a vote, or passed, with who to contact · $5.99/mo</small>';
       else{var t=suggest(J,b.id);
-        a.innerHTML='<b>🔔 Get an email when '+E(b.name)+' hits '+(t||'your score')+'</b> <span class="ar">›</span><small>What changed and why, plus shark fishing rule changes for your area · $5.99/mo</small>';}
+        var nat=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+        a.innerHTML=nat
+          ?'<b>📧 Email alerts for every beach near you</b> <span class="ar">›</span><small>When any of them hits your score: what changed and why, plus shark fishing rule changes for your area · $5.99/mo. Phone notifications for one beach are free in the Alerts card.</small>'
+          :'<b>🔔 Get an email when '+E(b.name)+' hits '+(t||'your score')+'</b> <span class="ar">›</span><small>What changed and why, plus shark fishing rule changes for your area · $5.99/mo</small>';}
       var out=document.getElementById('slmc-out');if(!out)return;
       var at=out.querySelector('.rank')||document.getElementById('slrw')||out.querySelector('.where');
       if(at&&at.parentNode)at.parentNode.insertBefore(a,at.nextSibling);else out.insertBefore(a,out.firstChild);
