@@ -433,7 +433,7 @@ function ruleWire(beachKey,ab){var el=out&&out.querySelector('#slmc-rule');if(!e
   send.addEventListener('click',function(){if(!pick)return;send.disabled=true;var m=el.querySelector('.rlm');
     var p={type:'rule',beach:beachKey||'unlisted',value:pick,device:clDevice(),tester:clStore('sl_tester')||'',app:SL_APP,extra:{comment:String(el.querySelector('.rlt').value||'').slice(0,300),state:ab||'',app:SL_APP}};
     fetch(REPORT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)}).then(function(r){return r.json();})
-      .then(function(j){m.textContent=j.ok?'Thanks! We check every rule report and fix the app when it’s confirmed.':(j.error==='already reported'?'You already sent a report for this beach today. Thanks!':'Couldn’t send that. Try again later.');if(!j.ok&&j.error!=='already reported')send.disabled=false;})
+      .then(function(j){m.textContent=j.queued?'Saved on your phone. It’ll post on its own when you have signal.':j.ok?'Thanks! We check every rule report and fix the app when it’s confirmed.':(j.error==='already reported'?'You already sent a report for this beach today. Thanks!':'Couldn’t send that. Try again later.');if(!j.ok&&j.error!=='already reported')send.disabled=false;})
       .catch(function(){m.textContent='Couldn’t send that. Try again later.';send.disabled=false;});
     if(window.gtag)gtag('event','rule_report',{beach:beachKey||'unlisted',reason:pick,beach_state:ab||''});});}
 /* ===== Water clarity: outlook from the scoring job; angler reports override it (see REPORT_URL) ===== */
@@ -465,7 +465,7 @@ function grWire(el,beachKey){if(!el||!beachKey)return;var row=el.querySelector('
     el.querySelectorAll('.clb[data-k="gr"] button').forEach(function(x){x.disabled=true;});var msg=el.querySelector('.grt');
     var p={type:'grass',beach:beachKey,value:btn.getAttribute('data-v'),device:clDevice(),tester:clStore('sl_tester')||'',app:SL_APP,extra:{app:SL_APP}};
     fetch(REPORT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)}).then(function(r){return r.json();})
-      .then(function(j){msg.textContent=j.ok?'Thanks! Anglers checking '+beachKey.replace(/,\s*[A-Z]{2}$/,'')+' will see it for the next 8 hours.':(j.error==='already reported'?(SL_APP?'You already reported grass here in the last hour.':'You already reported grass here recently.'):'Couldn’t log that. Try again later.');GR_REP=null;})
+      .then(function(j){msg.textContent=j.queued?'Saved on your phone. It’ll post on its own when you have signal.':j.ok?'Thanks! Anglers checking '+beachKey.replace(/,\s*[A-Z]{2}$/,'')+' will see it for the next 8 hours.':(j.error==='already reported'?(SL_APP?'You already reported grass here in the last hour.':'You already reported grass here recently.'):'Couldn’t log that. Try again later.');GR_REP=null;})
       .catch(function(){msg.textContent='Couldn’t log that. Try again later.';});
     if(window.gtag)gtag('event','grass_report',{beach:beachKey,reported:p.value});});});}
 /* ===== v15: on the beach or not? Every clarity, bait, rule and stamp report gets a "where" tag: on_site (within 1 mile of
@@ -600,7 +600,7 @@ function clWire(beachKey,o){var el=out&&out.querySelector('#slmc-cl');if(!el||!b
     el.querySelectorAll('.clb[data-k="cl"] button').forEach(function(x){x.disabled=true;});var msg=el.querySelector('.clt:not(.grt)');
     var p={type:'clarity',beach:beachKey,value:btn.getAttribute('data-v'),device:clDevice(),tester:clStore('sl_tester')||'',predicted:o?o.rating:'',predictedVisFt:o?(o.vis[0]+o.vis[1])/2:'',app:SL_APP,extra:{app:SL_APP}};
     fetch(REPORT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)}).then(function(r){return r.json();})
-      .then(function(j){msg.textContent=j.ok?'Thanks! Anglers checking '+beachKey.replace(/,\s*[A-Z]{2}$/,'')+' will see your report for the next 8 hours.':(j.error==='already reported'?(SL_APP?'You already reported this beach in the last hour.':'You already reported this beach recently.'):'Couldn’t log that. Try again later.');CL_REP=null;})
+      .then(function(j){msg.textContent=j.queued?'Saved on your phone. It’ll post on its own when you have signal.':j.ok?'Thanks! Anglers checking '+beachKey.replace(/,\s*[A-Z]{2}$/,'')+' will see your report for the next 8 hours.':(j.error==='already reported'?(SL_APP?'You already reported this beach in the last hour.':'You already reported this beach recently.'):'Couldn’t log that. Try again later.');CL_REP=null;})
       .catch(function(){msg.textContent='Couldn’t log that. Try again later.';});
     if(window.gtag)gtag('event','clarity_report',{beach:beachKey,reported:p.value,predicted:p.predicted||'none'});});});
   try{grWire(el,beachKey);}catch(e){}}
@@ -886,7 +886,7 @@ function ask(){var L=jget(K);if(!L||!L.b||!REPORT_URL)return;var now=Date.now(),
     box.innerHTML='<div style="font-size:16px;font-weight:800;color:#7ee787">Sending…</div>';
     function fin(t){box.innerHTML='<div style="font-size:16px;font-weight:800;color:#7ee787">'+t+'</div>'+(v==='landed'?'<a href="/shark-id" style="display:inline-block;margin-top:8px;color:#6ee7ff;font-weight:900">Identify your shark →</a>':'')+'<div style="margin-top:6px;font-size:13px;color:rgba(255,255,255,.7)">Reports like yours are how the Drop Score at '+name.replace(/</g,'&lt;')+' gets more accurate.</div>';setTimeout(function(){if(box.parentNode)box.remove();},v==='landed'?20000:8000);}
     fetch(REPORT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();})
-      .then(function(j){fin(j&&j.ok?'Thanks! Logged: '+LBL[v].toLowerCase()+'. Tight lines.':j&&j.error==='already reported'?'Thanks! You already reported this beach.':'Thanks! (Couldn’t save it this time.)');})
+      .then(function(j){fin(j&&j.queued?'Saved on your phone. It’ll post on its own when you have signal.':j&&j.ok?'Thanks! Logged: '+LBL[v].toLowerCase()+'. Tight lines.':j&&j.error==='already reported'?'Thanks! You already reported this beach.':'Thanks! (Couldn’t save it this time.)');})
       .catch(function(){try{var q=JSON.parse(localStorage.getItem('sl_q')||'[]');q.push({id:Date.now()+'_t',at:Date.now(),body:body});localStorage.setItem('sl_q',JSON.stringify(q));}catch(x){}fin('Thanks! Weak signal, so it’s saved on your phone and will send when you have signal.');});});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(ask,600);});else setTimeout(ask,600);
 })();
