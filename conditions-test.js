@@ -576,7 +576,7 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
       else{var t=suggest(J,b.id);
         var nat=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
         a.innerHTML=nat
-          ?'<b>📧 Email alerts for every beach near you</b> <span class="ar">›</span><small>When any of them hits your score: what changed and why, plus shark fishing rule changes for your area · $5.99/mo. Phone notifications for one beach are free in the Alerts card.</small>'
+          ?'<b>📧 Email alerts for every beach near you</b> <span class="ar">›</span><small>When any of them hits your score: what changed and why, plus shark fishing rule changes for your area · $5.99/mo. '+(function(){var on=false;try{on=localStorage.getItem('sl_push_on')==='1';}catch(e){}return on?'Your free phone alert covers one beach.':'Phone notifications for one beach are free: tap 🔔 Free Drop Score alerts.';})()+'</small>'
           :'<b>🔔 Get an email when '+E(b.name)+' hits '+(t||'your score')+'</b> <span class="ar">›</span><small>What changed and why, plus shark fishing rule changes for your area · $5.99/mo</small>';}
       var out=document.getElementById('slmc-out');if(!out)return;
       var at=out.querySelector('.rank')||document.getElementById('slrw')||out.querySelector('.where');
