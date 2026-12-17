@@ -911,15 +911,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   var row=document.createElement('div');row.id='slfav';var ctl=ROOT.querySelector('.ctl');if(!ctl)return;ctl.parentNode.insertBefore(row,ctl);
   function draw(){var f=get().filter(function(n){return idx(n)>-1;}),saved=CUR&&f.indexOf(CUR)>-1,h='';
     if(!f.length&&!CUR){row.className='';row.innerHTML='';return;}
-    h+='<span class="fl">⭐ My beaches</span>';
+    h+='<span class="fl">⭐ Favorites</span>';
     f.forEach(function(n){h+='<button type="button" class="'+(n===CUR?'cur':'')+'" data-o="'+esc(n).replace(/"/g,'&quot;')+'" title="'+esc(n).replace(/"/g,'&quot;')+'">'+esc(short(n))+'</button>';});
-    if(CUR&&saved)h+='<button type="button" class="un" data-u="1">★ Saved · remove</button>';
-    else if(CUR)h+='<button type="button" class="sv" data-s="1">☆ Save '+esc(short(CUR))+'</button>';
+    if(CUR&&saved)h+='<button type="button" class="un" data-u="1">★ Favorite · remove</button>';
+    else if(CUR)h+='<button type="button" class="sv" data-s="1">☆ Add '+esc(short(CUR))+' to favorites</button>';
     if(NOTE)h+='<span class="fn">'+NOTE+'</span>';
     row.className='on';row.innerHTML=h;}
   row.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;var f=get();NOTE='';
-    if(b.getAttribute('data-s')){if(!CUR)return;if(f.length>=MAX){NOTE='You can save 5 beaches. Open one and tap “★ Saved · remove” to make room.';draw();return;}
-      f.push(CUR);put(f);ev('fav_save',{beach:CUR,count:f.length});NOTE='Saved. It’s one tap from here next time.';draw();return;}
+    if(b.getAttribute('data-s')){if(!CUR)return;if(f.length>=MAX){NOTE='You can have 5 favorites. Open one and tap “★ Favorite · remove” to make room.';draw();return;}
+      f.push(CUR);put(f);ev('fav_save',{beach:CUR,count:f.length});NOTE='Added to favorites: one tap from here next time. Favorites are shortcuts; alerts are set in the 🔔 card.';draw();return;}
     if(b.getAttribute('data-u')){put(f.filter(function(n){return n!==CUR;}));ev('fav_remove',{beach:CUR});draw();return;}
     var n=b.getAttribute('data-o'),i=idx(n);if(i<0)return;var s=SPOTS[i],st=spotSt(s);
     if(stSel){stSel.value=st;fillSpots(st,String(i));}SRC='fav';NOMEM=false;memBeach(n);CUR=n;draw();ev('fav_open',{beach:n});run(s[1],s[2],n);});
