@@ -559,7 +559,7 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
   function suggest(J,id){var s=J&&J.areas&&J.areas[id+'|b'];if(!s)return null;var n=J.thresholds.length,all=[];
     for(var m=0;m<12;m++){var seg=s.substr(m*n,n);if(seg.length<n||seg.indexOf('_')>=0)continue;var r=seg.split('').map(function(c){return parseInt(c,36)/4;});all.push({r:r,hi:r[n-1]+r[n-2]+r[n-3]+r[n-4]});}
     if(!all.length)return null;var pk=all.sort(function(a,b){return b.hi-a.hi;}).slice(0,3),best=0;
-    for(var i=0;i<n;i++){var a=0;pk.forEach(function(p){a+=p.r[i];});if(a/pk.length>=2)best=i;}return J.thresholds[best];}
+    for(var i=0;i<n;i++){var a=0;pk.forEach(function(p){a+=p.r[i];});if(a/pk.length>=2&&J.thresholds[i]<=100)best=i;}return J.thresholds[best];} /* the Drop Score tops out at 100 */
   if(!document.getElementById('slal-n-css')){var c=document.createElement('style');c.id='slal-n-css';
     c.textContent='#slaln{display:block;margin:0 0 12px;padding:11px 14px;border-radius:14px;border:1px solid rgba(110,231,255,.45);background:rgba(14,116,144,.18);color:#fff;text-decoration:none}'
       +'#slaln b{font-size:15px;font-weight:900}#slaln small{display:block;font-size:12.5px;color:rgba(255,255,255,.75);margin-top:2px}#slaln .ar{color:#6ee7ff;font-weight:900}'
