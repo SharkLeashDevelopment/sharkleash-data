@@ -264,7 +264,8 @@ layer.style.display='';legend();
 preload();
 svg.style.touchAction='manipulation';
 var TAP_PX=28;
-function spotName(q,stName){var b=null,bd=1e9;DEEP.forEach(function(d){var k=km(q[2],q[3],d[0],d[1]);if(k<bd){bd=k;b=d;}});if(b&&bd<=13)return b[5];
+function spotName(q,stName){var c0=window.SLMC_LAST;if(!pickT&&c0&&c0.beach&&c0.lat!=null&&km(q[2],q[3],c0.lat,c0.lon)<8)return c0.beach; /* Dec 18 2026: a beach picked in conditions keeps its own name (Juno showed as Singer Island) */
+var b=null,bd=1e9;DEEP.forEach(function(d){var k=km(q[2],q[3],d[0],d[1]);if(k<bd){bd=k;b=d;}});if(b&&bd<=13)return b[5];
 var c=window.SLMC_LAST;if(c&&c.town&&c.lat!=null&&Math.abs(c.lat-q[2])<.15&&Math.abs(c.lon-q[3])<.15)return 'Near '+c.town;return (stName||'')+' shoreline';}
 function nameHTML(q,stName){return '<div class="slsw-nm" style="font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#6ee7ff;margin:0 0 6px">📍 '+spotName(q,stName)+'</div>';}
 var lastSt='';
