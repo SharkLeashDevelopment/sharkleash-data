@@ -94,7 +94,7 @@ BT=J.baitByRegion||{};BR=J.baitRules||{};(J.baitSpecies||[]).forEach(function(b)
 var C={high:'h',medium:'m',low:'l',inlet:'i'},f=function(v){return v==null?'':String(v).replace(/^>\s*/,'+');};
 /* a local ban with banMonths (1-12) only applies in those months, Eastern time */
 function banOn(b){if(!b||!b.localBan)return false;var m=b.banMonths;if(!m||!m.length)return true;var mo=+new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:'America/New_York'}).format(new Date());return m.indexOf(mo)>=0;}
-(J.beaches||[]).forEach(function(b){var d=b.depth;if(!d)return;DEEP.push([b.lat,b.lon,f(d.to10ftYd),f(d.to15ftYd),C[d.confidence]||'m',b.name+(b.state?', '+b.state:''),banOn(b)?b.localBan:'']);});
+(J.beaches||[]).forEach(function(b){var d=b.depth;if(!d)return;DEEP.push([b.lat,b.lon,f(d.to10ftYd),f(d.to15ftYd),C[d.confidence]||'m',b.name+(b.state?', '+b.state:''),banOn(b)?b.localBan:'',d.barsYd||0]);});
 try{window.dispatchEvent(new Event('slsw:data'));}catch(e){}
 }).catch(function(){});
 var SHOW_ID=true,ID_URL='/shark-id';
@@ -308,6 +308,7 @@ return '<div style="margin-top:4px;opacity:.85">🌊 No depth data for this exac
 function deepLine(c){var d=deepAt(c.lat,c.lon);if(!d)return gapLine(c);
 if(d[4]==='i')return '<div style="margin-top:4px">🌊 Inlet: the deep channel runs right along the jetty.</div>';
 var far=d[2].charAt(0)==='+'||+d[2]>800,no15=d[3].charAt(0)==='+',h='🌊 '+(far?'Stays under 10 ft for '+yd(d[2])+' yd'+(d[3]&&!no15?', 15 ft about '+yd(d[3])+' yd':''):'Deep water (10 ft at low tide) about <b>'+yd(d[2])+' yd</b> out, '+(no15?'stays under 15 ft past '+yd(d[3].slice(1))+' yd':'15 ft about '+yd(d[3])+' yd'))+(d[4]==='l'?' (rough estimate)':'');
+if(d[7])h+='<br>🏖️ Sandbars usually end about <b>'+yd(String(d[7]))+' yd</b> out here; past that the bottom stays put. Big storm years can push them farther.'; /* depth.barsYd, Dec 18, 2026 */
 var w=c.w||{},sp=String(w.spd||'').match(/\d+/g),mx=sp?Math.max.apply(null,sp.map(Number)):0,dp=document.querySelector('#slm-panel .drone.ban');
 if(!dp){if(mx>=29)h+='<br>💨 '+mx+' mph: too windy to fly a drop safely.';
 else if(mx>=17)h+='<br>💨 Windy ('+mx+' mph): try a shorter drop'+(far?' to the nearest trough you can reach':', just past ~'+yd(d[2])+' yd')+'.';

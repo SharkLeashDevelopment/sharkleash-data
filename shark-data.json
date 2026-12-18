@@ -1,5 +1,5 @@
 {
- "_readme": "SharkLeash data for the laws map, conditions panel and Shark Water. Edit text, then set lastVerified (YYYY-MM-DD) on anything you checked. States: category must be a key in categories; drone.status is ban, limit or none. Beaches: state is the 2-letter code; depth is yards from the low-tide waterline to 10 ft and 15 ft (write \">2543\" when it never gets that deep within that distance; confidence is high, medium, low or inlet; noDrones names the park where drones are banned and keeps the beach out of the Best Beaches Top 5, unless privateLaunch is true, meaning anglers can launch from private property next to the park, so the beach stays in with a private-property note). speciesByMonth: per state, [species code, 12 digits Jan..Dec] where 0 absent, 1 occasional, 2 common, 3 peak. Gulf beaches carry speciesRegion (key in speciesByRegion; falls back to the state in speciesByMonth). Any beach can carry optional localBan (shark fishing banned there; kept out of Top 5). protected lists species each state bans from harvest beyond the coast-wide sandbar, sand tiger and dusky. faces: compass direction (degrees) the beach looks out to open water; Drop Assist uses it near the beach. baitByRegion: per region, [bait code, 12 digits Jan..Dec] with 0 absent, 1 occasional, 2 common, 3 peak (estimates, not survey data); codes are in baitSpecies. baitRules: bait-catching rules shown to anglers only; they never change the Drop Score. Season strings taper: a month at 0 next to a month at 2 or 3 should be 1 (migrations don't stop in one month). Apply any season or temperature fix to every state and region, not just the beach that exposed it. nws: [land forecast zone, county zone] for the beach, used to look up NWS alerts (floods, rip currents, surf) because many beach points sit just offshore in a marine zone; offshore islands with no land zone have none. id: each beach's PERMANENT id (lowercase name-state, e.g. nags-head-nc). Never change an id, even if you rename the beach; history, reports and the Past Years files are linked by it. A new beach gets a new id. A localBan can have banMonths (1-12, e.g. [5,6,7,8,9] for May-Sept): the ban only applies in those months, Eastern time; outside them the beach is scored and shows the rule as seasonal. localRules: plain-language local and land-manager rules for the beach (from posted code, park rules or agency regs), shown on the conditions panel. rulesStatus: posted (a local rule is posted), none (nothing posted) or unverified (local code not online). rulesChecked: date the posted-law check was done.",
+ "_readme": "SharkLeash data for the laws map, conditions panel and Shark Water. Edit text, then set lastVerified (YYYY-MM-DD) on anything you checked. States: category must be a key in categories; drone.status is ban, limit or none. Beaches: state is the 2-letter code; depth is yards from the low-tide waterline to 10 ft and 15 ft (write \">2543\" when it never gets that deep within that distance; confidence is high, medium, low or inlet; noDrones names the park where drones are banned and keeps the beach out of the Best Beaches Top 5, unless privateLaunch is true, meaning anglers can launch from private property next to the park, so the beach stays in with a private-property note). speciesByMonth: per state, [species code, 12 digits Jan..Dec] where 0 absent, 1 occasional, 2 common, 3 peak. Gulf beaches carry speciesRegion (key in speciesByRegion; falls back to the state in speciesByMonth). Any beach can carry optional localBan (shark fishing banned there; kept out of Top 5). protected lists species each state bans from harvest beyond the coast-wide sandbar, sand tiger and dusky. faces: compass direction (degrees) the beach looks out to open water; Drop Assist uses it near the beach. baitByRegion: per region, [bait code, 12 digits Jan..Dec] with 0 absent, 1 occasional, 2 common, 3 peak (estimates, not survey data); codes are in baitSpecies. baitRules: bait-catching rules shown to anglers only; they never change the Drop Score. Season strings taper: a month at 0 next to a month at 2 or 3 should be 1 (migrations don't stop in one month). Apply any season or temperature fix to every state and region, not just the beach that exposed it. nws: [land forecast zone, county zone] for the beach, used to look up NWS alerts (floods, rip currents, surf) because many beach points sit just offshore in a marine zone; offshore islands with no land zone have none. id: each beach's PERMANENT id (lowercase name-state, e.g. nags-head-nc). Never change an id, even if you rename the beach; history, reports and the Past Years files are linked by it. A new beach gets a new id. A localBan can have banMonths (1-12, e.g. [5,6,7,8,9] for May-Sept): the ban only applies in those months, Eastern time; outside them the beach is scored and shows the rule as seasonal. localRules: plain-language local and land-manager rules for the beach (from posted code, park rules or agency regs), shown on the conditions panel. rulesStatus: posted (a local rule is posted), none (nothing posted) or unverified (local code not online). rulesChecked: date the posted-law check was done. depth.barsYd (added Dec 18, 2026): where sandbars usually end, yards from the shoreline: Birkemeier depth of closure from 46 years of Army Corps WIS waves on the NOAA CUDEM bottom profile (validated at Duck, NC: 503 yd measured vs the formula). Only on beaches that passed the quality checks; leave it out rather than guess.",
  "lastVerified": "2026-11-18",
  "coastWide": "most states require non-offset, non-stainless (corrodible) circle hooks when fishing sharks with natural bait, and it's good practice everywhere. Shortfin mako can't be kept. Sandbar, sand tiger and dusky are prohibited and the most common from shore. Keep any shark you're releasing in the water. Drones are banned in every National Seashore, and FAA drone rules apply everywhere.",
  "categories": {
@@ -983,7 +983,8 @@
    "depth": {
     "to10ftYd": 137,
     "to15ftYd": 164,
-    "confidence": "medium"
+    "confidence": "medium",
+    "barsYd": 160
    },
    "faces": 140,
    "nws": [
@@ -1027,7 +1028,8 @@
    "depth": {
     "to10ftYd": 301,
     "to15ftYd": 492,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 425
    },
    "faces": 165,
    "nws": [
@@ -1048,7 +1050,8 @@
    "depth": {
     "to10ftYd": 328,
     "to15ftYd": 519,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 515
    },
    "faces": 123,
    "nws": [
@@ -1069,7 +1072,8 @@
    "depth": {
     "to10ftYd": 383,
     "to15ftYd": 519,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 580
    },
    "faces": 103,
    "nws": [
@@ -1108,7 +1112,8 @@
    "depth": {
     "to10ftYd": 273,
     "to15ftYd": 383,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 455
    },
    "faces": 90,
    "nws": [
@@ -1128,7 +1133,8 @@
    "depth": {
     "to10ftYd": 273,
     "to15ftYd": 383,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 415
    },
    "faces": 90,
    "nws": [
@@ -1148,7 +1154,8 @@
    "depth": {
     "to10ftYd": 137,
     "to15ftYd": 410,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 450
    },
    "faces": 73,
    "nws": [
@@ -1170,7 +1177,8 @@
    "depth": {
     "to10ftYd": 355,
     "to15ftYd": 629,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 680
    },
    "faces": 80,
    "nws": [
@@ -1190,7 +1198,8 @@
    "depth": {
     "to10ftYd": 355,
     "to15ftYd": 519,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 580
    },
    "faces": 95,
    "nws": [
@@ -1231,7 +1240,8 @@
    "depth": {
     "to10ftYd": 82,
     "to15ftYd": 219,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 310
    },
    "noDrones": "Cape Cod NS",
    "faces": 85,
@@ -1252,7 +1262,8 @@
    "depth": {
     "to10ftYd": 109,
     "to15ftYd": 301,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 595
    },
    "faces": 6,
    "nws": [
@@ -1295,7 +1306,8 @@
    "depth": {
     "to10ftYd": 109,
     "to15ftYd": 246,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 550
    },
    "faces": 196,
    "nws": [
@@ -1375,7 +1387,8 @@
    "depth": {
     "to10ftYd": 410,
     "to15ftYd": 519,
-    "confidence": "medium"
+    "confidence": "medium",
+    "barsYd": 560
    },
    "faces": 170,
    "nws": [
@@ -1396,7 +1409,8 @@
    "depth": {
     "to10ftYd": 137,
     "to15ftYd": 246,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 375
    },
    "faces": 148,
    "nws": [
@@ -1417,7 +1431,8 @@
    "depth": {
     "to10ftYd": 82,
     "to15ftYd": 137,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 180
    },
    "faces": 149,
    "nws": [
@@ -1438,7 +1453,8 @@
    "depth": {
     "to10ftYd": 137,
     "to15ftYd": 219,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 395
    },
    "faces": 75,
    "nws": [
@@ -1579,7 +1595,8 @@
    "depth": {
     "to10ftYd": 82,
     "to15ftYd": 383,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 485
    },
    "faces": 158,
    "nws": [
@@ -1600,7 +1617,8 @@
    "depth": {
     "to10ftYd": 328,
     "to15ftYd": 574,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 405
    },
    "faces": 164,
    "nws": [
@@ -1621,7 +1639,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 355,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 355
    },
    "faces": 150,
    "nws": [
@@ -1662,7 +1681,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 301,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 260
    },
    "faces": 143,
    "nws": [
@@ -1683,7 +1703,8 @@
    "depth": {
     "to10ftYd": 246,
     "to15ftYd": 301,
-    "confidence": "medium"
+    "confidence": "medium",
+    "barsYd": 285
    },
    "noDrones": "Gateway NRA",
    "faces": 165,
@@ -1725,7 +1746,8 @@
    "depth": {
     "to10ftYd": 82,
     "to15ftYd": 109,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 170
    },
    "noDrones": "Gateway NRA",
    "faces": 118,
@@ -1746,7 +1768,8 @@
    "depth": {
     "to10ftYd": 82,
     "to15ftYd": 82,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 135
    },
    "faces": 118,
    "nws": [
@@ -1767,7 +1790,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 246,
-    "confidence": "medium"
+    "confidence": "medium",
+    "barsYd": 215
    },
    "faces": 113,
    "nws": [
@@ -1788,7 +1812,8 @@
    "depth": {
     "to10ftYd": 82,
     "to15ftYd": 137,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 165
    },
    "faces": 95,
    "nws": [
@@ -1809,7 +1834,8 @@
    "depth": {
     "to10ftYd": 109,
     "to15ftYd": 137,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 195
    },
    "faces": 101,
    "nws": [
@@ -1830,7 +1856,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 246,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 260
    },
    "faces": 98,
    "nws": [
@@ -1870,7 +1897,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 191,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 220
    },
    "faces": 125,
    "nws": [
@@ -1912,7 +1940,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 437,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 580
    },
    "faces": 130,
    "nws": [
@@ -1950,7 +1979,8 @@
    "depth": {
     "to10ftYd": 273,
     "to15ftYd": 383,
-    "confidence": "medium"
+    "confidence": "medium",
+    "barsYd": 405
    },
    "faces": 133,
    "nws": [
@@ -1970,7 +2000,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 301,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 375
    },
    "faces": 130,
    "nws": [
@@ -1990,7 +2021,8 @@
    "depth": {
     "to10ftYd": 246,
     "to15ftYd": 492,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 630
    },
    "faces": 125,
    "nws": [
@@ -2009,7 +2041,8 @@
    "depth": {
     "to10ftYd": 848,
     "to15ftYd": 902,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 750
    },
    "faces": 123,
    "nws": [
@@ -2030,7 +2063,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 301,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 165
    },
    "faces": 135,
    "nws": [
@@ -2049,7 +2083,8 @@
    "depth": {
     "to10ftYd": 55,
     "to15ftYd": 109,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 105
    },
    "faces": 105,
    "nws": [
@@ -2109,7 +2144,8 @@
    "depth": {
     "to10ftYd": 137,
     "to15ftYd": 137,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 230
    },
    "faces": 100,
    "nws": [
@@ -2130,7 +2166,8 @@
    "depth": {
     "to10ftYd": 55,
     "to15ftYd": 109,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 105
    },
    "faces": 90,
    "nws": [
@@ -2151,7 +2188,8 @@
    "depth": {
     "to10ftYd": 55,
     "to15ftYd": 109,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 130
    },
    "faces": 97,
    "nws": [
@@ -2171,7 +2209,8 @@
    "depth": {
     "to10ftYd": 137,
     "to15ftYd": 191,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 195
    },
    "noDrones": "Ocean City: baits must be cast (no drones or kayaks)",
    "faces": 108,
@@ -2192,7 +2231,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 246,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 285
    },
    "noDrones": "Assateague NS",
    "faces": 108,
@@ -2213,7 +2253,8 @@
    "depth": {
     "to10ftYd": 547,
     "to15ftYd": 601,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 565
    },
    "noDrones": "Chincoteague NWR",
    "faces": 118,
@@ -2273,7 +2314,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 246,
-    "confidence": "medium"
+    "confidence": "medium",
+    "barsYd": 240
    },
    "faces": 90,
    "nws": [
@@ -2294,7 +2336,8 @@
    "depth": {
     "to10ftYd": 137,
     "to15ftYd": 273,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 300
    },
    "faces": 83,
    "nws": [
@@ -2314,7 +2357,8 @@
    "depth": {
     "to10ftYd": 328,
     "to15ftYd": 492,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 585
    },
    "noDrones": "False Cape SP",
    "faces": 80,
@@ -2336,7 +2380,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 273,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 310
    },
    "faces": 78,
    "nws": [
@@ -2355,7 +2400,8 @@
    "depth": {
     "to10ftYd": 328,
     "to15ftYd": 465,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 485
    },
    "faces": 75,
    "nws": [
@@ -2375,7 +2421,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 273,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 345
    },
    "faces": 65,
    "nws": [
@@ -2394,7 +2441,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 246,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 350
    },
    "faces": 69,
    "nws": [
@@ -2435,7 +2483,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 273,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 395
    },
    "faces": 95,
    "nws": [
@@ -2457,7 +2506,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 301,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 720
    },
    "noDrones": "Cape Hatteras NS",
    "privateLaunch": true,
@@ -2501,7 +2551,8 @@
    "depth": {
     "to10ftYd": 355,
     "to15ftYd": 437,
-    "confidence": "medium"
+    "confidence": "medium",
+    "barsYd": 480
    },
    "noDrones": "Cape Hatteras NS",
    "privateLaunch": true,
@@ -2544,7 +2595,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 273,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 535
    },
    "noDrones": "Cape Hatteras NS",
    "faces": 139,
@@ -2565,7 +2617,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 246,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 365
    },
    "noDrones": "Cape Lookout NS",
    "faces": 134,
@@ -2586,7 +2639,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 410,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 450
    },
    "faces": 183,
    "nws": [
@@ -2606,7 +2660,8 @@
    "depth": {
     "to10ftYd": 246,
     "to15ftYd": 465,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 505
    },
    "faces": 170,
    "nws": [
@@ -2625,7 +2680,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 301,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 305
    },
    "faces": 165,
    "nws": [
@@ -2645,7 +2701,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 410,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 400
    },
    "faces": 145,
    "nws": [
@@ -2664,7 +2721,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 273,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 275
    },
    "faces": 135,
    "nws": [
@@ -2683,7 +2741,8 @@
    "depth": {
     "to10ftYd": 175,
     "to15ftYd": 363,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 350
    },
    "faces": 140,
    "nws": [
@@ -2704,7 +2763,8 @@
    "depth": {
     "to10ftYd": 137,
     "to15ftYd": 328,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 360
    },
    "faces": 128,
    "nws": [
@@ -2724,7 +2784,8 @@
    "depth": {
     "to10ftYd": 273,
     "to15ftYd": 437,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 430
    },
    "faces": 118,
    "nws": [
@@ -2744,7 +2805,8 @@
    "depth": {
     "to10ftYd": 137,
     "to15ftYd": 273,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 330
    },
    "faces": 118,
    "nws": [
@@ -2785,7 +2847,8 @@
    "depth": {
     "to10ftYd": 109,
     "to15ftYd": 383,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 520
    },
    "faces": 190,
    "nws": [
@@ -2825,7 +2888,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 301,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 275
    },
    "faces": 172,
    "nws": [
@@ -2865,7 +2929,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 301,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 255
    },
    "faces": 165,
    "nws": [
@@ -2885,7 +2950,8 @@
    "depth": {
     "to10ftYd": 246,
     "to15ftYd": 301,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 275
    },
    "faces": 170,
    "nws": [
@@ -2906,7 +2972,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 301,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 270
    },
    "faces": 130,
    "nws": [
@@ -2927,7 +2994,8 @@
    "depth": {
     "to10ftYd": 137,
     "to15ftYd": 246,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 175
    },
    "faces": 138,
    "nws": [
@@ -2948,7 +3016,8 @@
    "depth": {
     "to10ftYd": 82,
     "to15ftYd": 137,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 180
    },
    "faces": 133,
    "nws": [
@@ -2969,7 +3038,8 @@
    "depth": {
     "to10ftYd": 137,
     "to15ftYd": 191,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 175
    },
    "faces": 120,
    "nws": [
@@ -2989,7 +3059,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 273,
-    "confidence": "medium"
+    "confidence": "medium",
+    "barsYd": 225
    },
    "faces": 120,
    "nws": [
@@ -3009,7 +3080,8 @@
    "depth": {
     "to10ftYd": 273,
     "to15ftYd": 1012,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 620
    },
    "faces": 110,
    "nws": [
@@ -3030,7 +3102,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 246,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 210
    },
    "faces": 120,
    "nws": [
@@ -3057,7 +3130,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 273,
-    "confidence": "medium"
+    "confidence": "medium",
+    "barsYd": 255
    },
    "faces": 120,
    "nws": [
@@ -3118,7 +3192,8 @@
    "depth": {
     "to10ftYd": 355,
     "to15ftYd": ">2543",
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 595
    },
    "faces": 143,
    "nws": [
@@ -3281,7 +3356,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 629,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 235
    },
    "noDrones": "Cumberland Island NS",
    "faces": 95,
@@ -3302,7 +3378,8 @@
    "depth": {
     "to10ftYd": 273,
     "to15ftYd": 1640,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 210
    },
    "faces": 93,
    "nws": [
@@ -3343,7 +3420,8 @@
    "depth": {
     "to10ftYd": 273,
     "to15ftYd": 383,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 325
    },
    "faces": 80,
    "nws": [
@@ -3362,7 +3440,8 @@
    "depth": {
     "to10ftYd": 246,
     "to15ftYd": 383,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 290
    },
    "faces": 90,
    "nws": [
@@ -3404,7 +3483,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 301,
-    "confidence": "medium"
+    "confidence": "medium",
+    "barsYd": 310
    },
    "faces": 75,
    "nws": [
@@ -3425,7 +3505,8 @@
    "depth": {
     "to10ftYd": 246,
     "to15ftYd": 355,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 405
    },
    "faces": 85,
    "nws": [
@@ -3467,7 +3548,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 301,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 315
    },
    "faces": 68,
    "nws": [
@@ -3487,7 +3569,8 @@
    "depth": {
     "to10ftYd": 273,
     "to15ftYd": 355,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 345
    },
    "faces": 75,
    "nws": [
@@ -3507,7 +3590,8 @@
    "depth": {
     "to10ftYd": 328,
     "to15ftYd": 437,
-    "confidence": "medium"
+    "confidence": "medium",
+    "barsYd": 390
    },
    "faces": 65,
    "nws": [
@@ -3563,7 +3647,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 246,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 255
    },
    "noDrones": "Canaveral NS",
    "faces": 58,
@@ -3584,7 +3669,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 383,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 375
    },
    "faces": 95,
    "nws": [
@@ -3604,7 +3690,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 383,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 375
    },
    "faces": 80,
    "nws": [
@@ -3623,7 +3710,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 355,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 370
    },
    "faces": 80,
    "nws": [
@@ -3642,7 +3730,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 355,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 300
    },
    "faces": 80,
    "nws": [
@@ -3721,7 +3810,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 355,
-    "confidence": "medium"
+    "confidence": "medium",
+    "barsYd": 365
    },
    "faces": 65,
    "nws": [
@@ -3743,7 +3833,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 301,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 365
    },
    "faces": 70,
    "nws": [
@@ -3765,7 +3856,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 219,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 240
    },
    "faces": 75,
    "nws": [
@@ -3785,7 +3877,8 @@
    "depth": {
     "to10ftYd": 301,
     "to15ftYd": 437,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 515
    },
    "faces": 75,
    "nws": [
@@ -3825,7 +3918,8 @@
    "depth": {
     "to10ftYd": 109,
     "to15ftYd": 410,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 465
    },
    "faces": 78,
    "nws": [
@@ -3845,7 +3939,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 328,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 360
    },
    "faces": 90,
    "nws": [
@@ -3865,7 +3960,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 355,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 400
    },
    "faces": 93,
    "nws": [
@@ -3885,7 +3981,8 @@
    "depth": {
     "to10ftYd": 246,
     "to15ftYd": 383,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 395
    },
    "faces": 90,
    "nws": [
@@ -3907,7 +4004,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 246,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 280
    },
    "faces": 90,
    "nws": [
@@ -3927,7 +4025,8 @@
    "depth": {
     "to10ftYd": 109,
     "to15ftYd": 191,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 305
    },
    "faces": 98,
    "nws": [
@@ -3946,7 +4045,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 246,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 275
    },
    "faces": 90,
    "nws": [
@@ -3966,7 +4066,8 @@
    "depth": {
     "to10ftYd": 109,
     "to15ftYd": 246,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 180
    },
    "faces": 98,
    "nws": [
@@ -3986,7 +4087,8 @@
    "depth": {
     "to10ftYd": 55,
     "to15ftYd": 82,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 220
    },
    "faces": 95,
    "nws": [
@@ -4006,7 +4108,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 246,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 240
    },
    "faces": 90,
    "nws": [
@@ -4045,7 +4148,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 219,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 195
    },
    "faces": 98,
    "nws": [
@@ -4191,7 +4295,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 246,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 250
    },
    "faces": 170,
    "nws": [
@@ -4212,7 +4317,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 273,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 295
    },
    "faces": 173,
    "nws": [
@@ -4234,7 +4340,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 301,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 330
    },
    "faces": 170,
    "nws": [
@@ -4256,7 +4363,8 @@
    "depth": {
     "to10ftYd": 301,
     "to15ftYd": 383,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 430
    },
    "faces": 175,
    "nws": [
@@ -4277,7 +4385,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 246,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 250
    },
    "faces": 178,
    "nws": [
@@ -4298,7 +4407,8 @@
    "depth": {
     "to10ftYd": 246,
     "to15ftYd": 301,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 295
    },
    "faces": 185,
    "nws": [
@@ -4319,7 +4429,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 219,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 250
    },
    "faces": 188,
    "nws": [
@@ -4341,7 +4452,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 273,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 290
    },
    "faces": 200,
    "nws": [
@@ -4362,7 +4474,8 @@
    "depth": {
     "to10ftYd": 137,
     "to15ftYd": 383,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 365
    },
    "faces": 215,
    "nws": [
@@ -4383,7 +4496,8 @@
    "depth": {
     "to10ftYd": 137,
     "to15ftYd": 191,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 200
    },
    "faces": 235,
    "nws": [
@@ -4444,7 +4558,8 @@
    "depth": {
     "to10ftYd": 137,
     "to15ftYd": 383,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 345
    },
    "faces": 250,
    "noDrones": "T.H. Stone Memorial St. Joseph Peninsula State Park",
@@ -4462,7 +4577,8 @@
    "depth": {
     "to10ftYd": 355,
     "to15ftYd": 766,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 695
    },
    "faces": 188,
    "nws": [
@@ -4624,7 +4740,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 246,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 215
    },
    "faces": 240,
    "nws": [
@@ -4645,7 +4762,8 @@
    "depth": {
     "to10ftYd": 109,
     "to15ftYd": 410,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 120
    },
    "faces": 250,
    "nws": [
@@ -4688,7 +4806,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 1121,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 445
    },
    "faces": 273,
    "nws": [
@@ -4711,7 +4830,8 @@
    "depth": {
     "to10ftYd": 137,
     "to15ftYd": 191,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 150
    },
    "faces": 265,
    "nws": [
@@ -4732,7 +4852,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 875,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 220
    },
    "faces": 255,
    "nws": [
@@ -4753,7 +4874,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 1394,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 175
    },
    "faces": 250,
    "nws": [
@@ -4775,7 +4897,8 @@
    "depth": {
     "to10ftYd": 246,
     "to15ftYd": 1148,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 255
    },
    "faces": 240,
    "nws": [
@@ -4796,7 +4919,8 @@
    "depth": {
     "to10ftYd": 191,
     "to15ftYd": 1449,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 190
    },
    "faces": 220,
    "nws": [
@@ -4817,7 +4941,8 @@
    "depth": {
     "to10ftYd": 137,
     "to15ftYd": 875,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 185
    },
    "faces": 243,
    "nws": [
@@ -4838,7 +4963,8 @@
    "depth": {
     "to10ftYd": 109,
     "to15ftYd": 547,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 120
    },
    "faces": 253,
    "nws": [
@@ -4943,7 +5069,8 @@
    "depth": {
     "to10ftYd": 219,
     "to15ftYd": 301,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 210
    },
    "faces": 240,
    "nws": [
@@ -5198,7 +5325,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 219,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 235
    },
    "faces": 170,
    "nws": [
@@ -5257,7 +5385,8 @@
    "depth": {
     "to10ftYd": 164,
     "to15ftYd": 355,
-    "confidence": "medium"
+    "confidence": "medium",
+    "barsYd": 215
    },
    "faces": 165,
    "localRules": "National park land: no launching, landing or flying a drone (NPS rule, 36 CFR 1.5).",
@@ -5596,7 +5725,8 @@
    "depth": {
     "to10ftYd": 465,
     "to15ftYd": 930,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 540
    },
    "faces": 140,
    "nws": [
@@ -5744,7 +5874,8 @@
    "depth": {
     "to10ftYd": 82,
     "to15ftYd": 383,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 430
    },
    "faces": 153,
    "clarityBase": 0.6,
@@ -5807,7 +5938,8 @@
    "depth": {
     "to10ftYd": 410,
     "to15ftYd": 656,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 720
    },
    "faces": 118,
    "nws": [
@@ -5829,7 +5961,8 @@
    "depth": {
     "to10ftYd": 383,
     "to15ftYd": 629,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 675
    },
    "faces": 117,
    "nws": [
@@ -5872,7 +6005,8 @@
    "depth": {
     "to10ftYd": 465,
     "to15ftYd": 738,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 745
    },
    "faces": 105,
    "nws": [
@@ -5894,7 +6028,8 @@
    "depth": {
     "to10ftYd": 328,
     "to15ftYd": 738,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 755
    },
    "faces": 98,
    "nws": [
@@ -5916,7 +6051,8 @@
    "depth": {
     "to10ftYd": 465,
     "to15ftYd": 711,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 705
    },
    "faces": 90,
    "nws": [
@@ -5938,7 +6074,8 @@
    "depth": {
     "to10ftYd": 246,
     "to15ftYd": 629,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 630
    },
    "faces": 83,
    "nws": [
@@ -5960,7 +6097,8 @@
    "depth": {
     "to10ftYd": 246,
     "to15ftYd": 711,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 725
    },
    "faces": 80,
    "nws": [
@@ -5981,7 +6119,8 @@
    "depth": {
     "to10ftYd": 273,
     "to15ftYd": 410,
-    "confidence": "high"
+    "confidence": "high",
+    "barsYd": 545
    },
    "faces": 83,
    "nws": [
