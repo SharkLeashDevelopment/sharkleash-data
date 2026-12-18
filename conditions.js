@@ -693,6 +693,10 @@ try{clWire(bkey,bm&&bm.clarity);}catch(e){}
 try{ruleWire(bkey,BM.near?BM.near.state:(w&&w.state));}catch(e){}
 try{fcStrip(lat,lon,w,wv,wt,t,label);}catch(e){}
 try{pastPanel(bkey,BM.near&&BM.near.id);}catch(e){}
+/* Dec 18 2026 (David: "for each of the tiles... at the very bottom, maybe in the corner, provide the source") */
+try{var wtS=wt?(/buoy/i.test(wt.name)?'NOAA buoys (NDBC)':/satellite/i.test(wt.name)?'NASA MUR satellite via NOAA CoastWatch':'NOAA Tides & Currents'):'';
+var SRCS=[['Weather','National Weather Service'],['Wind','National Weather Service'],['Waves',wv?'National Weather Service':bwv!=null?(bm.wsrc==='model'?'NOAA WaveWatch III wave model':'NOAA buoys (NDBC)'):''],['Water clarity','SharkLeash estimate from NOAA wave and wind data'],['Water temp',wtS],['Tides','NOAA Tides & Currents'],['Tide turn','NOAA Tides & Currents'],['Sandbars end','Army Corps wave records 1980–2025 + NOAA seafloor maps'],['Rip current risk',rk?'National Weather Service surf zone forecast':''],['Moon','calculated from the lunar cycle']];
+Array.prototype.forEach.call(out.querySelectorAll('.grid .tile'),function(el){var l=el.querySelector('.lab');if(!l||el.querySelector('.slsrc'))return;var tx=l.textContent.trim(),m=SRCS.filter(function(x){return tx.indexOf(x[0])===0;})[0];if(!m||!m[1])return;var d=document.createElement('div');d.className='slsrc';d.style.cssText='margin-top:auto;padding-top:6px;text-align:right;font-size:10px;line-height:1.3;opacity:.5';d.textContent='Source: '+m[1];el.appendChild(d);});}catch(e){}
 var nl=$('slmc-noaa');if(nl)nl.href='https://forecast.weather.gov/MapClick.php?lat='+(+lat).toFixed(4)+'&lon='+(+lon).toFixed(4);
 try{if(window.gtag)gtag('event','beach_view',{beach:bkey||'unlisted',beach_state:BM.near?BM.near.state:(w&&w.state)||'',pick_source:SRC});}catch(e){}
 var NB=null;if(!bkey&&FC_BEACH.length){var nd=1e9;FC_BEACH.forEach(function(x){var d=km(lat,lon,x.lat,x.lon);if(d<nd){nd=d;NB={beach:x.name+', '+x.state,id:x.id||pastSlug(x.name+', '+x.state),mi:Math.round(d*0.621)};}});}
@@ -956,7 +960,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       if(am)alH=alH.replace(am[0],(gm&&gm[1]===am[1]?'gusts to '+am[1]+' mph right now'+(am[2]?' are':''):am[1]+' mph wind right now'+(am[2]||'')));}
     /* Dec 18 2026: where sandbars usually end at this beach (shark-data depth.barsYd) */
     var bb=null;(FC_BEACH||[]).forEach(function(x){if(x.name+', '+x.state===L.beach)bb=x;});var by=bb&&bb.depth&&bb.depth.barsYd;
-    var barH=by?'<div class="row">🏖️ Sandbars usually end about <b style="color:#6ee7ff">'+Number(by).toLocaleString()+' yd</b> out here</div>':'';
+    var barH=by?'<div class="row">🏖️ Sandbars usually end about <b style="color:#6ee7ff">'+Number(by).toLocaleString()+' yd</b> out here<span style="display:block;font-size:10px;opacity:.5;margin-top:2px">Source: Army Corps wave records 1980–2025 + NOAA seafloor maps</span></div>':'';
     var h='<div class="h"><b>🎯 Drop plan</b><a href="#sldrop">Full Drop Assist ↓</a></div>'+aim.outerHTML+barH+rows.map(function(r){return r.outerHTML;}).join('')+alH;
     if(old){if(old.__h===h)return;old.innerHTML=h;old.__h=h;return;}
     var g=out.querySelector('.grid');if(!g)return;var d=document.createElement('div');d.className='sldp';d.innerHTML=h;d.__h=h;g.parentNode.insertBefore(d,g);

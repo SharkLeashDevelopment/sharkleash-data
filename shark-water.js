@@ -309,7 +309,7 @@ return '<div style="margin-top:4px;opacity:.85">🌊 No depth data for this exac
 function deepLine(c){var d=deepAt(c.lat,c.lon);if(!d)return gapLine(c);
 if(d[4]==='i')return '<div style="margin-top:4px">🌊 Inlet: the deep channel runs right along the jetty.</div>';
 var far=d[2].charAt(0)==='+'||+d[2]>800,no15=d[3].charAt(0)==='+',h='🌊 '+(far?'Stays under 10 ft for '+yd(d[2])+' yd'+(d[3]&&!no15?', 15 ft about '+yd(d[3])+' yd':''):'Deep water (10 ft at low tide) about <b>'+yd(d[2])+' yd</b> out, '+(no15?'stays under 15 ft past '+yd(d[3].slice(1))+' yd':'15 ft about '+yd(d[3])+' yd'))+(d[4]==='l'?' (rough estimate)':'');
-if(d[7])h+='<br>🏖️ Sandbars usually end about <b>'+yd(String(d[7]))+' yd</b> out here; past that the bottom stays put. Big storm years can push them farther.'; /* depth.barsYd, Dec 18, 2026 */
+if(d[7])h+='<br>🏖️ Sandbars usually end about <b>'+yd(String(d[7]))+' yd</b> out here; past that the bottom stays put. Big storm years can push them farther. <span style="opacity:.6;font-size:.85em">(Source: Army Corps wave records 1980–2025 + NOAA seafloor maps)</span>'; /* depth.barsYd, Dec 18, 2026 */
 var w=c.w||{},sp=String(w.spd||'').match(/\d+/g),mx=sp?Math.max.apply(null,sp.map(Number)):0,dp=document.querySelector('#slm-panel .drone.ban');
 if(!dp){if(mx>=29)h+='<br>💨 '+mx+' mph: too windy to fly a drop safely.';
 else if(mx>=17)h+='<br>💨 Windy ('+mx+' mph): try a shorter drop'+(far?' to the nearest trough you can reach':', just past ~'+yd(d[2])+' yd')+'.';
