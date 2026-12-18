@@ -951,7 +951,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     /* Dec 15 2026: the caution names a wind speed with no label, next to a Wind card showing the average. Say what it is (gusts or wind, right now). */
     var alH='';if(al){var gm=src.textContent.match(/gusts\s+(\d+)\)?\s*mph/i),am=al.textContent.match(/(\d+)\s*mph( is)?/);alH=al.outerHTML;
       if(am)alH=alH.replace(am[0],(gm&&gm[1]===am[1]?'gusts to '+am[1]+' mph right now'+(am[2]?' are':''):am[1]+' mph wind right now'+(am[2]||'')));}
-    var h='<div class="h"><b>🎯 Drop plan</b><a href="#sldrop">Full Drop Assist ↓</a></div>'+aim.outerHTML+rows.map(function(r){return r.outerHTML;}).join('')+alH;
+    /* Dec 18 2026: where sandbars usually end at this beach (shark-data depth.barsYd) */
+    var bb=null;(FC_BEACH||[]).forEach(function(x){if(x.name+', '+x.state===L.beach)bb=x;});var by=bb&&bb.depth&&bb.depth.barsYd;
+    var barH=by?'<div class="row">🏖️ Sandbars usually end about <b style="color:#6ee7ff">'+Number(by).toLocaleString()+' yd</b> out here</div>':'';
+    var h='<div class="h"><b>🎯 Drop plan</b><a href="#sldrop">Full Drop Assist ↓</a></div>'+aim.outerHTML+barH+rows.map(function(r){return r.outerHTML;}).join('')+alH;
     if(old){if(old.__h===h)return;old.innerHTML=h;old.__h=h;return;}
     var g=out.querySelector('.grid');if(!g)return;var d=document.createElement('div');d.className='sldp';d.innerHTML=h;d.__h=h;g.parentNode.insertBefore(d,g);
     try{if(window.gtag)gtag('event','drop_plan_view',{beach:L.beach});}catch(e){}}
