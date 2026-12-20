@@ -568,21 +568,24 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
   function show(){var L=window.SLMC_LAST,old=document.getElementById('slaln');if(old)old.remove();if(!L||!L.beach||L.fromMapSync)return;
     var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+', '+x.state===L.beach)b=x;});if(!b||!b.id)return;var beach=L.beach;
     var mine=null;try{mine=localStorage.getItem('sl_alerts_t');}catch(e){}
-    var ban=!!(BAN_NOW&&BAN_NOW.exact);
+    var ban=!!(BAN_NOW&&BAN_NOW.exact),DS=typeof L.ds==='number'?Math.round(L.ds):null,MOOD=DS==null?'':DS>=90?'hot':DS<=50?'slow':'';
     load().then(function(J){if(!window.SLMC_LAST||window.SLMC_LAST.beach!==beach||document.getElementById('slaln'))return;
       var a=document.createElement('a');a.id='slaln';a.href=AL+'?b='+encodeURIComponent(b.id)+'&src=nudge';
       if(mine){a.className='mine';a.href=AL+'?src=nudge';a.innerHTML='🔔 Your SharkLeash alerts <span class="ar">›</span>';}
       else if(ban)a.innerHTML='<b>🔔 Get an email if shark fishing rules change at '+E(b.name)+'</b> <span class="ar">›</span><small>Rules watch: proposed, up for a vote, or passed, with who to contact · $5.99/mo</small>';
       else{var t=suggest(J,b.id);
+        /* Dec 20 2026: sell the feeling. Tonight's live score sets the pitch: 90+ = don't miss the next one, 50 or under = save the drive. Web only; the store app keeps its line. */
         var nat=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
         a.innerHTML=nat
           ?'<b>📧 Email alerts for every beach near you</b> <span class="ar">›</span><small>When any of them hits your score: what changed and why, plus shark fishing rule changes for your area · $5.99/mo. '+(function(){var on=false;try{on=localStorage.getItem('sl_push_on')==='1';}catch(e){}return on?'Your free phone alert covers one beach.':'Phone notifications for one beach are free: tap 🔔 Free Drop Score alerts.';})()+'</small>'
-          :'<b>🔔 Get an email when '+E(b.name)+' hits '+(t||'your score')+'</b> <span class="ar">›</span><small>What changed and why, plus shark fishing rule changes for your area · $5.99/mo</small>';}
+          :(MOOD==='hot'?'<b>🔥 '+E(b.name)+' is a '+DS+' tonight. Never miss the next one.</b> <span class="ar">›</span><small>We’ll email you the moment it lines up again, so you’re on the sand, not hearing about it tomorrow · $5.99/mo</small>'
+          :MOOD==='slow'?'<b>😴 '+E(b.name)+' is a '+DS+' tonight. Save the drive.</b> <span class="ar">›</span><small>We’ll email you when it turns'+(t?' and hits '+t:'')+', so you only go on the good nights · $5.99/mo</small>'
+          :'<b>🔔 Get an email when '+E(b.name)+' hits '+(t||'your score')+'</b> <span class="ar">›</span><small>What changed and why, plus shark fishing rule changes for your area · $5.99/mo</small>');}
       var out=document.getElementById('slmc-out');if(!out)return;
       var at=out.querySelector('.rank')||document.getElementById('slrw')||out.querySelector('.where');
       if(at&&at.parentNode)at.parentNode.insertBefore(a,at.nextSibling);else out.insertBefore(a,out.firstChild);
-      a.addEventListener('click',function(){try{if(window.gtag)gtag('event',mine?'alerts_nudge_manage':'alerts_nudge_click',{beach:beach,ban:ban});}catch(x){}});
-      try{if(window.gtag&&!mine)gtag('event','alerts_nudge_shown',{beach:beach,ban:ban});}catch(x){}});}
+      a.addEventListener('click',function(){try{if(window.gtag)gtag('event',mine?'alerts_nudge_manage':'alerts_nudge_click',{beach:beach,ban:ban,mood:MOOD||'plain'});}catch(x){}});
+      try{if(window.gtag&&!mine)gtag('event','alerts_nudge_shown',{beach:beach,ban:ban,mood:MOOD||'plain'});}catch(x){}});}
   window.addEventListener('slmc:conditions',function(){setTimeout(show,400);});})();
 function clTile(beachKey,o){if(!o&&!REPORT_URL)return '';
   var h='<div class="tile" id="slmc-cl"><div class="lab">Water clarity <span style="opacity:.6">· outlook</span></div>';
