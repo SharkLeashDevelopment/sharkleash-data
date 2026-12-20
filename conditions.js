@@ -27,7 +27,7 @@ var STN={ME:'Maine',NH:'New Hampshire',MA:'Massachusetts',RI:'Rhode Island',CT:'
 /* Remembers the last beach on this phone so the picker opens there next time */
 var SRC='list',NOMEM=false;
 function memBeach(n){if(NOMEM)return;try{localStorage.setItem('slmc_beach',n);}catch(e){}}
-function lastBeach(){try{var n=localStorage.getItem('slmc_beach');if(!n)return -1;for(var i=0;i<SPOTS.length;i++)if(SPOTS[i][0]===n)return i;}catch(e){}return -1;}
+/* ?b=<beach> (alert taps, shared links): open that beach. Matches "Name, ST" or just "Name", any case. Dec 19 2026 */ function urlBeach(){try{var q=new URLSearchParams(location.search).get('b');if(!q)return -1;q=q.trim().toLowerCase();for(var i=0;i<SPOTS.length;i++){var n=String(SPOTS[i][0]).toLowerCase();if(n===q||n.replace(/,\s*[a-z]{2}$/,'')===q)return i;}}catch(e){}return -1;} function lastBeach(){try{var q=urlBeach();if(q>=0){memBeach(SPOTS[q][0]);return q;}var n=localStorage.getItem('slmc_beach');if(!n)return -1;for(var i=0;i<SPOTS.length;i++)if(SPOTS[i][0]===n)return i;}catch(e){}return -1;}
 function spotSt(s){var m=/,\s*([A-Z]{2})$/.exec(s[0]);return m?m[1]:'';}
 var STATES=[];
 var stSel;
