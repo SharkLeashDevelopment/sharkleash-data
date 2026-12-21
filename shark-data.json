@@ -5018,6 +5018,27 @@
    "rulesChecked": "2026-12-04"
   },
   {
+   "id": "turtle-beach-fl",
+   "name": "Turtle Beach",
+   "state": "FL",
+   "lat": 27.2195,
+   "lon": -82.5165,
+   "speciesRegion": "FL-SW",
+   "depth": {
+    "to10ftYd": 230,
+    "to15ftYd": 465,
+    "confidence": "low"
+   },
+   "faces": 250,
+   "nws": [
+    "FLZ160",
+    "FLC115"
+   ],
+   "localRules": "Sarasota County: no fishing inside buoyed swim areas (§90-33).",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-20"
+  },
+  {
    "id": "casey-key-fl",
    "name": "Casey Key",
    "state": "FL",
