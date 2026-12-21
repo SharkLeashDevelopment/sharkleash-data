@@ -17,7 +17,7 @@ function proj(lon,lat){var q=raw((lon+ROT)*R,lat*R);return [DX+K*q[0],DY-K*q[1]]
 function km(a,b,c,d){var x=Math.sin((c-a)*R/2),y=Math.sin((d-b)*R/2);var h=x*x+Math.cos(a*R)*Math.cos(c*R)*y*y;return 12742*Math.asin(Math.sqrt(h));}
 function col(b){if(/shark fishing banned/i.test(b.flag||''))return BANCOL;for(var i=0;i<BUCKETS.length;i++)if(b.score>=BUCKETS[i].min)return BUCKETS[i].col;return BANCOL;}
 var LINES=[],DATA={pm:null,am:null},mode='temps',win='pm';
-try{mode=localStorage.getItem('slh_mode')==='score'?'score':'temps';win=localStorage.getItem('slh_win')==='am'?'am':'pm';}catch(e){}
+try{mode=localStorage.getItem('slh_mode')==='temps'?'temps':'score';/* Dec 21 2026: opens on the Drop Score map unless this phone picked water temps */win=localStorage.getItem('slh_win')==='am'?'am':'pm';}catch(e){}
 function get(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
 var tick=Math.floor(Date.now()/3e5);
 var pCoast=get(COAST_URL).then(function(J){J.coast.split('|').forEach(function(l){var t=l.split('~'),a=0,o=0,line=[];t[1].split(' ').forEach(function(s){var q=s.split(',');a+=+q[0];o+=+q[1];var p=proj(o/100,a/100);line.push([p[0],p[1],a/100,o/100]);});LINES.push(line);});});
