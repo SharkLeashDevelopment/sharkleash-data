@@ -1,8 +1,17 @@
 {
   "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
-  "version": 71,
+  "version": 72,
   "date": "2026-12-21",
   "updates": [
+    {
+      "date": "2026-12-21",
+      "notes": [
+        "iPhone app 1.1 (update the app): add the SharkLeash widget to your home screen to see your beach's Drop Score at a glance.",
+        "iPhone: say \"Check the score in SharkLeash\" to Siri and hear tonight's score for your beach.",
+        "iPhone: when your beach hits a perfect 100, the alert plays a reel drag. You can turn it off in the alerts card.",
+        "Android gets these next."
+      ]
+    },
     {
       "date": "2026-12-21",
       "notes": [
