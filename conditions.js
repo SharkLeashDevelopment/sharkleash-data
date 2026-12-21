@@ -979,3 +979,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     window.scrollTo({top:t.getBoundingClientRect().top+window.pageYOffset-140,behavior:'smooth'});try{if(window.gtag)gtag('event','drop_plan_click',{beach:(window.SLMC_LAST||{}).beach||''});}catch(x){}});
 })();
 })();
+/* ===== Bait question: "Diving birds count too." (Dec 20, 2026) =====
+   The "Bait showing tonight at <beach>?" buttons come from the page's pick-tabs embed (#slbr). Diving birds are the
+   easiest bait sign anyone can see, so a short hint goes right after the question. Adds nothing if the box isn't there. */
+(function(){
+  function hint(){var d=document.getElementById('slbr');if(!d||d.querySelector('.slbird'))return;var q=d.querySelector('span');if(!q)return;
+    var s=document.createElement('span');s.className='slbird';s.textContent=' \uD83D\uDC26 Diving birds count too.';
+    s.style.cssText='display:inline;font-weight:600;opacity:.75;white-space:nowrap';q.appendChild(s);}
+  function watch(){var o=document.getElementById('slmc-out');if(!o||!o.parentNode){setTimeout(watch,1000);return;}
+    if(window.MutationObserver)new MutationObserver(hint).observe(o.parentNode,{childList:true});hint();}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
+})();
