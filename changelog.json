@@ -1,8 +1,17 @@
 {
   "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
-  "version": 70,
-  "date": "2026-12-17",
+  "version": 71,
+  "date": "2026-12-21",
   "updates": [
+    {
+      "date": "2026-12-21",
+      "notes": [
+        "SharkLeash is now a free app on the App Store and Google Play.",
+        "Tap a Drop Score alert and the app opens right on that beach.",
+        "New in the alerts card: Recent alerts. Your last 2 weeks of alerts, and tap any beach to open it.",
+        "New local guide: Ripping Lips Fishing, Melbourne to Boca."
+      ]
+    },
     {
       "date": "2026-12-17",
       "notes": [
