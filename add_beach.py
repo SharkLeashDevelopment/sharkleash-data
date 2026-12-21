@@ -6,7 +6,8 @@
 
 Copies species region, NWS zones, local rules and drone rule from the nearest beach,
 estimates depth and facing from the two nearest (marked confidence "low"),
-inserts it next to the nearest beach, then with --go commits, pushes and starts a score run.
+inserts it next to the nearest beach, then with --go commits, pushes, starts a score run
+and starts the 5-year history backfill for just this beach (sharkleash-private, about 15-30 min).
 """
 import json, math, subprocess, sys, re, datetime
 
@@ -58,7 +59,13 @@ def main():
     subprocess.run(['gh', 'api', '-X', 'POST',
                     'repos/SharkLeashDevelopment/sharkleash-best-beaches/actions/workflows/score.yml/dispatches',
                     '-f', 'ref=main'], check=True)
+    wf = 'repos/SharkLeashDevelopment/sharkleash-private/actions/workflows/424339773'
+    subprocess.run(['gh', 'api', '-X', 'PUT', wf + '/enable'], check=True)
+    subprocess.run(['gh', 'api', '-X', 'POST', wf + '/dispatches', '-f', 'ref=main',
+                    '-f', 'inputs[only]=' + name, '-f', 'inputs[force]=no', '-f', 'inputs[test]=no'], check=True)
     print(f'\nAdded {name}. Score run started; it shows in the app in about 3 minutes.')
+    print('5-year history backfill started for this beach (Actions > Backfill history in sharkleash-private).')
+    print('Note: the backfill covers Nov 2021 to Dec 13, 2026; live nights start the day the beach is added.')
 
 if __name__ == '__main__':
     main()
