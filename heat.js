@@ -6,7 +6,7 @@ var BB='https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-
 var COAST_URL='https://sharkleashdevelopment.github.io/sharkleash-data/coastline.json';
 var SNAMES=['Maine','New Hampshire','Massachusetts','Rhode Island','Connecticut','New York','New Jersey','Delaware','Maryland','Virginia','North Carolina','South Carolina','Georgia','Florida','Alabama','Mississippi','Louisiana','Texas'];
 var BUCKETS=[{min:90,col:'#22c55e',label:'90+'},{min:75,col:'#a3e635',label:'75–89'},{min:60,col:'#facc15',label:'60–74'},{min:40,col:'#fb923c',label:'40–59'},{min:-1,col:'#ef4444',label:'Under 40'}];
-var BANCOL='#5b6470',REACH_KM=25,BAND=9;
+var BANCOL='#5b6470',REACH_KM=25,BAND=14;
 /* same map projection as shark-water.js */
 var R=Math.PI/180,P0=27*R,P1=45*R,ROT=84,K=840.0706120349276,TX=283.98253597249266,TY=742.680833262471;
 function ty(y){return Math.tan((Math.PI/2+y)/2);}
@@ -65,7 +65,9 @@ LINES.forEach(function(l){var prev=null;l.forEach(function(q,i){var b=nearest(bs
 if(b&&prev){var c=col(b),d='M'+prev[0].toFixed(1)+','+prev[1].toFixed(1)+'L'+q[0].toFixed(1)+','+q[1].toFixed(1);(paths[c]=paths[c]||[]).push(d);casing.push(d);}
 prev=b?q:null;});});
 layer.innerHTML='';
-function P(d,stroke,w){var p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('fill','none');p.setAttribute('stroke',stroke);p.setAttribute('stroke-width',w);p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');layer.appendChild(p);}
+function P(d,stroke,w,op){var p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('fill','none');p.setAttribute('stroke',stroke);p.setAttribute('stroke-width',w);if(op)p.setAttribute('stroke-opacity',op);p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');layer.appendChild(p);}
+/* Dec 21 2026: wider band plus a soft glow so the colors stand out at a glance */
+BUCKETS.slice().reverse().forEach(function(b){if(paths[b.col])P(paths[b.col].join(''),b.col,BAND*2.6,.28);});
 P(casing.join(''),'#02080d',BAND+4);
 [BANCOL].concat(BUCKETS.slice().reverse().map(function(b){return b.col;})).forEach(function(c){if(paths[c])P(paths[c].join(''),c,BAND);});
 var up=j.updated?new Date(j.updated).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'',ok=bs.filter(function(b){return !/shark fishing banned/i.test(b.flag||'')&&b.score!=null;}).sort(function(a,b){return b.score-a.score;});
