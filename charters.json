@@ -94,6 +94,27 @@
    ],
    "live": true,
    "photo": "https://sharkleashdevelopment.github.io/sharkleash-data/outthemud.jpg"
+  },
+  {
+   "id": "rippinglips",
+   "name": "Ripping Lips Fishing",
+   "url": "https://rippinglips.fishing/",
+   "blurb": "Land-based shark fishing from Melbourne to Boca. Rods, bait, gear and chairs included. Trips from $750.",
+   "beaches": [
+    "indialantic-fl",
+    "melbourne-beach-fl",
+    "sebastian-inlet-fl",
+    "vero-beach-fl",
+    "fort-pierce-fl",
+    "hutchinson-island-fl",
+    "jupiter-inlet-fl",
+    "juno-beach-fl",
+    "singer-island-fl",
+    "palm-beach-fl",
+    "lake-worth-beach-fl",
+    "boca-raton-fl"
+   ],
+   "live": false
   }
  ]
 }
