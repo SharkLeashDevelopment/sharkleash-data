@@ -46,7 +46,8 @@ function km(a,b,c,d){var r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/
    the nearest listed station (tide-stations.json) within 30 km, else the nearest other NOAA prediction station within 30 km, else the nearest station of either kind. */
 var ST_LIST=[],ST_NOAA=[];
 function nearIn(L,lat,lon){var best=null,bd=1e9;for(var i=0;i<L.length;i++){var d=km(lat,lon,L[i][2],L[i][3]);if(d<bd){bd=d;best=L[i];}}return [best,bd];}
-function nearest(lat,lon){if(!ST_LIST.length)return nearIn(ST,lat,lon);var a=nearIn(ST_LIST,lat,lon);if(a[0]&&a[1]<=30)return a;var b=nearIn(ST_NOAA,lat,lon);if(b[0]&&b[1]<=30)return b;return b[0]&&b[1]<a[1]?b:a;}
+/* Dec 22 2026: ocean-side stations. The nearest station is sometimes inside a lagoon, sound or creek (Melbourne Beach was reading the Indian River: 0.2 ft, hours off). tide-stations.json "beaches" names the open-coast station for those beaches; the app, the scoring job and the beach pages all read it. A GPS fix within 2 km of one of those beaches uses it too. */
+var ST_BEACH={};function nearest(lat,lon,label){var o=label&&ST_BEACH[label];if(!o&&!label&&SPOTS.length){var bk=null,bd2=2;SPOTS.forEach(function(s){if(!ST_BEACH[s[0]])return;var d=km(lat,lon,s[1],s[2]);if(d<bd2){bd2=d;bk=s[0];}});if(bk)o=ST_BEACH[bk];}if(o)return [o,km(lat,lon,o[2],o[3])];if(!ST_LIST.length)return nearIn(ST,lat,lon);var a=nearIn(ST_LIST,lat,lon);if(a[0]&&a[1]<=30)return a;var b=nearIn(ST_NOAA,lat,lon);if(b[0]&&b[1]<=30)return b;return b[0]&&b[1]<a[1]?b:a;}
 function ymd(d){return d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2);}
 function fmtT(s){var p=s.split(/[- :]/),h=+p[3],m=p[4],ap=h>=12?'PM':'AM',h12=h%12||12;var d=new Date(+p[0],p[1]-1,+p[2]),t=new Date();var day=(d.toDateString()===t.toDateString())?'Today':(d.getDate()===new Date(t.getTime()+864e5).getDate()?'Tomorrow':d.toLocaleDateString(undefined,{weekday:'short'}));return {t:h12+':'+m+' '+ap,day:day,date:new Date(+p[0],p[1]-1,+p[2],h,+m)};}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
@@ -650,7 +651,7 @@ var LD=[['w','Weather & wind'],['t','Tides'],['v','Waves'],['tp','Water temp'],[
 out.innerHTML='<div class="ld"><b><i class="sp"></i>Pulling live data'+(label?' for '+esc(label.replace(/,\s*[A-Z]{2}$/,'')):'')+'…</b><ul>'+LD.map(function(x){return '<li data-k="'+x[0]+'">○ '+x[1]+'</li>';}).join('')+'</ul><div class="small sl" style="margin-top:6px;color:#ffb020"></div></div>';
 function tk(k,ok){var li=out.querySelector('.ld li[data-k="'+k+'"]');if(li){li.className=ok?'ok':'';li.textContent=(ok?'✓ ':'– ')+li.textContent.slice(2);}}
 var slowT=setTimeout(function(){var e=out.querySelector('.ld .sl');if(e)e.textContent='NOAA is slow right now. Hang tight…';},8000);
-var n=nearest(lat,lon),st=n[0],mi=(n[1]*0.621).toFixed(0);
+var n=nearest(lat,lon,label),st=n[0],mi=(n[1]*0.621).toFixed(0);
 var wp=wind(lat,lon);
 var P=[wp,tides(st),wp.then(function(w){return waves(lat,lon,w.grid);}),Promise.all([waterTemp(lat,lon),buoyTemp(lat,lon).catch(function(){return null;}),satTemp(lat,lon)]).then(function(a){var x=a[0],y=a[1],z=a[2],s=x&&y?((y.mi<x.mi&&!y.old)?y:x):x||y;if(z&&(!s||s.mi>20||Math.abs(s.f-z.f)>6)){if(s&&Math.abs(s.f-z.f)>6)s.odd=1;z.ref=s;return z;}return s;}),wp.then(function(w){return rip(lat,lon,w);}),fcBB()],KK=['w','t','v','tp','r','bb'];P.forEach(function(p,i){if(KK[i])p.then(function(v){tk(KK[i],v!=null);},function(){tk(KK[i],false);});});
 Promise.allSettled(P).then(function(r){clearTimeout(slowT);
@@ -784,7 +785,7 @@ Promise.all([getJSON(DATA_URL,{cache:'no-cache'}),getJSON(STATIONS_URL),getJSON(
   ST_LIST=r[1].stations.slice();if(r[2]&&r[2].stations){var hv={};ST_LIST.forEach(function(s){hv[String(s[0])]=1;});r[2].stations.forEach(function(x){var la=+x.lat,lo=+x.lng;if(!hv[String(x.id)]&&la>=24&&la<=45.5&&lo>=-98&&lo<=-66)ST_NOAA.push([String(x.id),x.name,la,lo]);});}
   if(r[2]&&r[2].stations){r[2].stations.forEach(function(x){var la=+x.lat,lo=+x.lng;if(la<31.5&&la>25.3&&lo>-98&&(lo<-82.5||(lo<-81.65&&la<28.5)))r[1].stations.push([x.id,x.name,la,lo]);});}
   r[0].beaches.forEach(function(b){SPOTS.push([b.name+', '+b.state,b.lat,b.lon]);});FC_SPM=r[0].speciesByMonth||{};FC_BEACH=r[0].beaches;
-  r[1].stations.forEach(function(s){ST.push(s);});
+  r[1].stations.forEach(function(s){ST.push(s);});if(r[1].beaches)Object.keys(r[1].beaches).forEach(function(k){var b=r[1].beaches[k];if(b&&b.id)ST_BEACH[k]=[String(b.id),b.name,+b.lat,+b.lon];});
   SPOTS.forEach(function(s){var k=spotSt(s);if(k&&STATES.indexOf(k)<0)STATES.push(k);});
   READY=true;setup();
   if(document.readyState==='complete')afterLoad();else window.addEventListener('load',afterLoad);
