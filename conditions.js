@@ -521,6 +521,9 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
   if(!GL_LIVE&&!PVW)return;
   var OPEN=/[?&]getlisted=(1|preview)(&|$)/.test(q);
   function E(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  /* widest distance in miles between any two picked beaches (rule: a guide's beaches must sit within 200 miles of each other) */
+  function glSpan(ids){var pts=(FC_BEACH||[]).filter(function(x){return ids.indexOf(bidOf(x))>=0;}),m=0;
+    pts.forEach(function(p){pts.forEach(function(r){var d=km(p.lat,p.lon,r.lat,r.lon)*0.621;if(d>m)m=d;});});return m;}
   function bidOf(b){return b.id||(b.name+'-'+b.state).toLowerCase().replace(/[^a-z0-9]+/g,'-');}
   function cur(){var L=window.SLMC_LAST,b=null;if(!L||!L.beach)return null;(FC_BEACH||[]).forEach(function(x){if(x.name+', '+x.state===L.beach)b=x;});return b&&!b.localBan?b:null;}
   var LN='color:#6ee7ff;font-weight:800;font-size:12.5px;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;font-family:inherit';
@@ -567,6 +570,7 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
       var tel=g.phone.replace(/[^0-9]/g,'').replace(/^1(\d{10})$/,'$1'),err=!g.name?'Add your name.':!g.business?'Add your business name.':!g.beaches.length?'Check at least one beach.':
         !(tel.length===10||/^@?[A-Za-z0-9._]{2,30}$/.test(g.ig)||/^https:\/\//.test(g.url))?'Add a 10-digit phone, an Instagram handle, or a website starting with https://':
         (g.url&&!/^https:\/\//.test(g.url))?'The website needs to start with https://':(g.photo&&!/^https:\/\//.test(g.photo))?'The photo link needs to start with https://':
+        glSpan(g.beaches)>200?'Those beaches are more than 200 miles apart. Pick the stretch of coast you actually fish (you can ask about more later).':g.beaches.length>25?'Pick up to 25 beaches.':
         !box.querySelector('.gl-ok').checked?'Tick the box to confirm you guide on these beaches.':'';
       if(err){m.style.color='#ffb020';m.textContent=err;return;}
       s.disabled=true;s.textContent='Sending\u2026';m.textContent='';
