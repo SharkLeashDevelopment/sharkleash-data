@@ -515,8 +515,8 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
    (or by itself on beaches with no guide yet). Tapping it opens a short form; it posts to the Reports script (type guide_signup),
    David gets an email with a one-tap Approve, and an hourly GitHub Action (guides-sync.yml) adds approved guides to charters.json.
    Nothing is public until David approves. ?getlisted=1 opens the form (links from DMs and the beach pages).
-   GL_LIVE=false: only phones that opened the page once with ?getlisted=preview see it (?getlisted=off stops that). ===== */
-(function(){var GL_LIVE=false,PVW=false,q=location.search;
+   GL_LIVE=true (Dec 22 2026, David's yes after his end-to-end test): everyone sees it. ===== */
+(function(){var GL_LIVE=true,PVW=false,q=location.search;
   try{if(/[?&]getlisted=preview(&|$)/.test(q))localStorage.setItem('sl_glpv','1');if(/[?&]getlisted=off(&|$)/.test(q))localStorage.removeItem('sl_glpv');PVW=localStorage.getItem('sl_glpv')==='1';}catch(e){}
   if(!GL_LIVE&&!PVW)return;
   var OPEN=/[?&]getlisted=(1|preview)(&|$)/.test(q);
