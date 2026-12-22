@@ -501,8 +501,8 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
           var img=/^https:\/\//.test(c.photo||'')?'<img src="'+E(c.photo)+'" alt="'+E(c.name)+' catch" loading="lazy" style="display:block;width:100%;max-width:280px;aspect-ratio:5/4;object-fit:cover;border-radius:10px;margin:2px 0 6px">':'',
             ph=img&&hasU?'<a href="'+E(u)+'" target="_blank" rel="noopener" data-c="'+E(c.id)+'">'+img+'</a>':img;
           var tel=String(c.phone||'').replace(/[^0-9]/g,''),pn=tel.length===10?' <a href="tel:+1'+tel+'" data-call="'+E(c.id)+'" style="color:#6ee7ff;font-weight:800;white-space:nowrap">&#128222; '+tel.slice(0,3)+'-'+tel.slice(3,6)+'-'+tel.slice(6)+'</a>':'';
-          return '<div style="margin:4px 0">'+ph+(hasU?'<a href="'+E(u)+'" target="_blank" rel="noopener" data-c="'+E(c.id)+'" style="color:#fff;font-weight:900;text-decoration:underline">'+E(c.name)+'</a>':'<span style="color:#fff;font-weight:900">'+E(c.name)+'</span>')+pn+(c.blurb?'<div style="color:rgba(255,255,255,.72);font-size:12.5px">'+E(c.blurb)+'</div>':'')+'</div>';}).join('');
-      d.addEventListener('click',function(e){var k=e.target.closest&&e.target.closest('a[data-call]');if(k&&window.gtag)try{gtag('event','charter_call',{charter:k.getAttribute('data-call'),beach:beach});}catch(x){}
+          return '<div data-g="'+E(c.id)+'" style="margin:4px 0">'+ph+(hasU?'<a href="'+E(u)+'" target="_blank" rel="noopener" data-c="'+E(c.id)+'" style="color:#fff;font-weight:900;text-decoration:underline">'+E(c.name)+'</a>':'<span style="color:#fff;font-weight:900">'+E(c.name)+'</span>')+pn+(c.blurb?'<div style="color:rgba(255,255,255,.72);font-size:12.5px">'+E(c.blurb)+'</div>':'')+'</div>';}).join('');
+      d.__guides=list;d.addEventListener('click',function(e){var k=e.target.closest&&e.target.closest('a[data-call]');if(k&&window.gtag)try{gtag('event','charter_call',{charter:k.getAttribute('data-call'),beach:beach});}catch(x){}
         var a=e.target.closest&&e.target.closest('a[data-c]');if(a&&window.gtag)try{gtag('event','charter_click',{charter:a.getAttribute('data-c'),beach:beach});}catch(x){}});
       var at=document.getElementById('slmc-rule'),out=document.getElementById('slmc-out');
       if(at&&at.parentNode)at.parentNode.insertBefore(d,at.nextSibling);else if(out)out.appendChild(d);else return;
@@ -989,4 +989,40 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function watch(){var o=document.getElementById('slmc-out');if(!o||!o.parentNode){setTimeout(watch,1000);return;}
     if(window.MutationObserver)new MutationObserver(hint).observe(o.parentNode,{childList:true});hint();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
+})();
+/* ===== SharkBooker: pick your night on the guide card (Dec 22, 2026, David). Reads the "next 7 evenings" Drop Score tiles already on the page,
+   shows them as tappable nights inside the guide card (best night picked first), and each guide gets a request button for that night:
+   text message with the night filled in when the guide has a phone, otherwise their site (the night is copied so it can be pasted). ===== */
+(function(){
+  var SEL=null;
+  function E(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function col(s){return s>=80?'#7ee787':s>=60?'#ffd60a':s>=40?'#ffb020':'#ff8a8a';}
+  function nights(){return [].map.call(document.querySelectorAll('.fcd'),function(t){var n=t.querySelector('.fdn'),d=t.querySelector('.fdd'),s=t.querySelector('.fsc');
+    if(!n||!d||!s)return null;var sc=parseInt(s.textContent,10);return isNaN(sc)?null:{lbl:n.textContent.trim(),day:d.textContent.trim(),sc:sc};}).filter(Boolean).slice(0,7);}
+  function nightText(x){return (/^(Tonight|Tomorrow)$/.test(x.lbl)?x.lbl.toLowerCase()+' ('+x.day+')':x.lbl+', '+x.day);}
+  function draw(){var card=document.getElementById('slch');if(!card)return;var N=nights();if(N.length<2)return;
+    var key=N.map(function(x){return x.day+x.sc;}).join('|')+'#'+(window.SLMC_LAST&&window.SLMC_LAST.beach||'');
+    if(card.__nk===key&&card.querySelector('.sbn'))return;card.__nk=key;
+    if(SEL==null||SEL>=N.length){SEL=0;N.forEach(function(x,i){if(x.sc>N[SEL].sc)SEL=i;});}
+    var beach=String(window.SLMC_LAST&&window.SLMC_LAST.beach||'').replace(/,\s*[A-Z]{2}$/,''),x=N[SEL];
+    var row=card.querySelector('.sbn');if(!row){row=document.createElement('div');row.className='sbn';var hd=card.children[1];card.insertBefore(row,hd?hd.nextSibling:null);}
+    row.innerHTML='<div style="font-size:12.5px;font-weight:800;color:rgba(255,255,255,.75);margin:2px 0 4px">Pick your night (Drop Score):</div><div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:4px">'
+      +N.map(function(n,i){var on=i===SEL;return '<button type="button" data-n="'+i+'" style="flex:0 0 auto;min-width:54px;font:inherit;font-size:12px;line-height:1.2;padding:5px 6px;border-radius:10px;cursor:pointer;border:'+(on?'2px solid #6ee7ff':'1px solid rgba(255,255,255,.2)')+';background:'+(on?'rgba(110,231,255,.18)':'rgba(0,0,0,.25)')+';color:#fff"><b>'+E(n.lbl)+'</b><br>'+E(n.day)+'<br><b style="font-size:15px;color:'+col(n.sc)+'">'+n.sc+'</b></button>';}).join('')+'</div>';
+    /* one request button per guide, under that guide's line */
+    [].forEach.call(card.querySelectorAll('.sbr'),function(b){b.remove();});
+    var J=card.__guides||[];
+    [].forEach.call(card.querySelectorAll('[data-g]'),function(g){var id=g.getAttribute('data-g'),c=null;J.forEach(function(z){if(z.id===id)c=z;});if(!c)return;
+      var tel=String(c.phone||'').replace(/[^0-9]/g,''),msg='Hi, I found you on SharkLeash (SharkBooker). Is '+nightText(x)+' open for a land-based shark trip'+(beach?' at '+beach:'')+'? The Drop Score shows '+x.sc+' that night.';
+      var a=document.createElement('a');a.className='sbr';a.setAttribute('data-req',c.id);
+      a.style.cssText='display:inline-block;margin:4px 0 6px;padding:7px 12px;border-radius:10px;font-weight:900;font-size:13.5px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#ff2b2b,#ff6a00)';
+      if(tel.length===10){a.href='sms:+1'+tel+'?&body='+encodeURIComponent(msg);a.textContent='\ud83d\udcf1 Text them about '+nightText(x);}
+      else if(/^https:\/\//.test(c.url||'')){a.href=c.url+(c.url.indexOf('?')<0?'?':'&')+'utm_source=sharkleash&utm_medium=app&utm_campaign=guide_night';a.target='_blank';a.rel='noopener';a.textContent='Ask about '+nightText(x)+' on their site (message copied)';a.__msg=msg;}
+      else return;
+      g.appendChild(a);});}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#slch .sbn button[data-n]');
+    if(b){SEL=+b.getAttribute('data-n');var c=document.getElementById('slch');if(c)c.__nk='';draw();try{if(window.gtag)gtag('event','guide_night_pick',{night:SEL});}catch(x){}return;}
+    var r=e.target.closest&&e.target.closest('#slch a.sbr');if(r){if(r.__msg)try{navigator.clipboard.writeText(r.__msg);}catch(x){}
+      try{if(window.gtag)gtag('event','guide_night_request',{charter:r.getAttribute('data-req'),beach:(window.SLMC_LAST||{}).beach||'',night:SEL});}catch(x){}}});
+  window.addEventListener('slmc:conditions',function(){SEL=null;});
+  setInterval(draw,1000);
 })();
