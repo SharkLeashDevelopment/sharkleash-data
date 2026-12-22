@@ -1010,29 +1010,39 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     for(var y=2021;y<=new Date().getFullYear();y++)for(var k=-3;k<=3;k++){var d=new Date(Date.UTC(y,dt.getMonth(),dt.getDate()+k)),key=d.toISOString().slice(0,10),r=j.days[key];
       if(Array.isArray(r)&&r[iS]!=null){var v=Math.min(100,+r[iS]);s+=v;n++;if(v>=90)h++;yrs[y]=1;}}
     return n>=7?{avg:Math.round(s/n),pct:Math.round(100*h/n),yrs:Object.keys(yrs).length}:null;}
+  /* Dec 22 2026 (David): picking a later date moves the whole row to the week around it (3 nights before, 3 after), each night with its own typical score (+/-1 day, every past year) */
+  function typN(j,dt){if(!j||!j.days)return null;var fi=j.fields||['score'],iS=fi.indexOf('score'),s=0,n=0,h=0,yrs={};
+    for(var y=2021;y<=new Date().getFullYear();y++)for(var k=-1;k<=1;k++){var d=new Date(Date.UTC(y,dt.getMonth(),dt.getDate()+k)),r=j.days[d.toISOString().slice(0,10)];
+      if(Array.isArray(r)&&r[iS]!=null){var v=Math.min(100,+r[iS]);s+=v;n++;if(v>=90)h++;yrs[y]=1;}}
+    return n>=4?{avg:Math.round(s/n),pct:Math.round(100*h/n),yrs:Object.keys(yrs).length}:null;}
+  function week(j,dt){var W=[];for(var k=-3;k<=3;k++){var d=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+k),t=typN(j,d);
+      W.push({lbl:d.toLocaleDateString(undefined,{weekday:'short'}),day:d.toLocaleDateString(undefined,{month:'short',day:'numeric'}),sc:t?t.avg:null,t:t,typ:true});}return W;}
   function draw(){var card=document.getElementById('slch');if(!card)return;var N=nights();if(N.length<2)return;
     var beachFull=String(window.SLMC_LAST&&window.SLMC_LAST.beach||''),beach=beachFull.replace(/,\s*[A-Z]{2}$/,'');
     /* Dec 22 2026 fix 2 (iPhone): Later date is a plain box, not a label, and the input is 16px so iOS doesn't zoom on the first tap and drop the calendar. */ /* Dec 22 2026 fix: the Later date calendar closed on the first tap because the row was redrawn under it. Pick the default night before the redraw key
        (it used to change once on its own), and never redraw while the calendar is open. */
     if(SEL==null||(SEL!=='L'&&SEL>=N.length)){SEL=0;N.forEach(function(x,i){if(x.sc>N[SEL].sc)SEL=i;});}
     if(PICK&&Date.now()-PICK<120000&&card.querySelector('.sbn input.sbl'))return;PICK=0;
-    var key=N.map(function(x){return x.day+x.sc;}).join('|')+'#'+beachFull+'#'+SEL+'#'+(LATER?LATER.iso+LATER.st:'');
+    var key=N.map(function(x){return x.day+x.sc;}).join('|')+'#'+beachFull+'#'+SEL+'#'+(LATER?LATER.iso+LATER.st+(LATER.wi==null?'':LATER.wi):'');
     if(card.__nk===key&&card.querySelector('.sbn'))return;card.__nk=key;
-    var x=SEL==='L'&&LATER&&LATER.t?{lbl:LATER.wd,day:LATER.day,sc:LATER.t.avg,typ:true}:N[SEL==='L'?0:SEL];
+    var WK=SEL==='L'&&LATER&&LATER.W?LATER.W:null;if(WK&&(LATER.wi==null||!WK[LATER.wi]))LATER.wi=3;
+    var x=WK?WK[LATER.wi]:N[SEL==='L'?0:SEL];
     var row=card.querySelector('.sbn');if(!row){row=document.createElement('div');row.className='sbn';var hd=card.children[1];card.insertBefore(row,hd?hd.nextSibling:null);}
     var tmin=new Date(Date.now()+7*864e5),tmax=new Date(Date.now()+365*864e5),iso=function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);};
     var onL=SEL==='L';
     row.innerHTML='<div style="font-size:12.5px;font-weight:800;color:rgba(255,255,255,.75);margin:2px 0 4px">Pick your night (Drop Score):</div><div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:4px">'
-      +N.map(function(n,i){var on=i===SEL;return '<button type="button" data-n="'+i+'" style="flex:0 0 auto;min-width:54px;font:inherit;font-size:12px;line-height:1.2;padding:5px 6px;border-radius:10px;cursor:pointer;border:'+(on?'2px solid #6ee7ff':'1px solid rgba(255,255,255,.2)')+';background:'+(on?'rgba(110,231,255,.18)':'rgba(0,0,0,.25)')+';color:#fff"><b>'+E(n.lbl)+'</b><br>'+E(n.day)+'<br><b style="font-size:15px;color:'+col(n.sc)+'">'+n.sc+'</b></button>';}).join('')
-      +'<div class="sblw" style="flex:0 0 auto;position:relative;min-width:62px;font-size:12px;line-height:1.2;padding:5px 6px;border-radius:10px;cursor:pointer;text-align:center;border:'+(onL?'2px solid #6ee7ff':'1px dashed rgba(255,255,255,.35)')+';background:'+(onL?'rgba(110,231,255,.18)':'rgba(0,0,0,.25)')+';color:#fff"><b>'+(LATER?E(LATER.wd):'Later')+'</b><br>'+(LATER?E(LATER.day):'date')+'<br><b style="font-size:15px;color:'+(LATER&&LATER.t?col(LATER.t.avg):'#6ee7ff')+'">'+(LATER&&LATER.t?LATER.t.avg:'&#128197;')+'</b>'
+      +(WK?'<button type="button" data-back="1" style="flex:0 0 auto;min-width:54px;font:inherit;font-size:12px;line-height:1.2;padding:5px 6px;border-radius:10px;cursor:pointer;border:1px dashed rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#6ee7ff"><b>&#8592; This</b><br>week<br><b style="font-size:15px">live</b></button>'
+        +WK.map(function(n,i){var on=i===LATER.wi;return '<button type="button" data-w="'+i+'" style="flex:0 0 auto;min-width:54px;font:inherit;font-size:12px;line-height:1.2;padding:5px 6px;border-radius:10px;cursor:pointer;border:'+(on?'2px solid #6ee7ff':'1px dashed rgba(255,255,255,.3)')+';background:'+(on?'rgba(110,231,255,.18)':'rgba(0,0,0,.25)')+';color:#fff"><b>'+E(n.lbl)+'</b><br>'+E(n.day)+'<br><b style="font-size:15px;color:'+(n.sc==null?'rgba(255,255,255,.5)':col(n.sc))+'">'+(n.sc==null?'&ndash;':n.sc)+'</b></button>';}).join('')
+      :N.map(function(n,i){var on=i===SEL;return '<button type="button" data-n="'+i+'" style="flex:0 0 auto;min-width:54px;font:inherit;font-size:12px;line-height:1.2;padding:5px 6px;border-radius:10px;cursor:pointer;border:'+(on?'2px solid #6ee7ff':'1px solid rgba(255,255,255,.2)')+';background:'+(on?'rgba(110,231,255,.18)':'rgba(0,0,0,.25)')+';color:#fff"><b>'+E(n.lbl)+'</b><br>'+E(n.day)+'<br><b style="font-size:15px;color:'+col(n.sc)+'">'+n.sc+'</b></button>';}).join(''))
+      +'<div class="sblw" style="flex:0 0 auto;position:relative;min-width:62px;font-size:12px;line-height:1.2;padding:5px 6px;border-radius:10px;cursor:pointer;text-align:center;border:'+(onL&&!WK?'2px solid #6ee7ff':'1px dashed rgba(255,255,255,.35)')+';background:'+(onL&&!WK?'rgba(110,231,255,.18)':'rgba(0,0,0,.25)')+';color:#fff"><b>'+(WK?'Other':'Later')+'</b><br>date<br><b style="font-size:15px;color:#6ee7ff">&#128197;</b>'
       +'<input type="date" class="sbl" min="'+iso(tmin)+'" max="'+iso(tmax)+'"'+(LATER?' value="'+LATER.iso+'"':'')+' style="position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0.011;font-size:16px;-webkit-appearance:none;appearance:none;background:transparent;color:transparent;z-index:2;cursor:pointer"></div></div>'
-      +(onL&&LATER?'<div style="font-size:12px;color:rgba(255,255,255,.78);margin:0 0 4px">'+(LATER.st==='load'?'Looking up past seasons…':LATER.t?'<b>Typical, not a forecast:</b> the week of '+E(LATER.day)+' averaged <b style="color:'+col(LATER.t.avg)+'">'+LATER.t.avg+'</b> here, with '+LATER.t.pct+'% of nights 90+ over the last '+LATER.t.yrs+' seasons. The real forecast shows up 7 days out.':'No past scores for that week here yet.')+'</div>':'');
-    if(onL){var sc=row.children[1];if(sc)sc.scrollLeft=sc.scrollWidth;}
+      +(onL&&LATER?'<div style="font-size:12px;color:rgba(255,255,255,.78);margin:0 0 4px">'+(LATER.st==='load'?'Looking up past seasons…':WK&&x&&x.t?'<b>Typical, not a forecast:</b> '+E(x.lbl)+', '+E(x.day)+' averaged <b style="color:'+col(x.sc)+'">'+x.sc+'</b> here, with '+x.t.pct+'% of nights 90+ over the last '+x.t.yrs+' seasons. Tap another night to compare. The real forecast shows up 7 days out.':WK?'No past scores for that night here yet. Tap another night.':LATER.t?'<b>Typical, not a forecast:</b> the week of '+E(LATER.day)+' averaged <b style="color:'+col(LATER.t.avg)+'">'+LATER.t.avg+'</b> here, with '+LATER.t.pct+'% of nights 90+ over the last '+LATER.t.yrs+' seasons. The real forecast shows up 7 days out.':'No past scores for that week here yet.')+'</div>':'');
+    if(onL){var sc=row.children[1];if(sc){var sb=WK&&sc.querySelector('[data-w="'+LATER.wi+'"]');sc.scrollLeft=sb?Math.max(0,sb.offsetLeft-sc.offsetLeft-60):sc.scrollWidth;}}
     [].forEach.call(card.querySelectorAll('.sbr,.sbnt'),function(b){b.remove();});
-    if(onL&&(!LATER||!LATER.t))return;
+    if(onL&&(!LATER||(WK?!(x&&x.t):!LATER.t)))return;
     var J=card.__guides||[];
     [].forEach.call(card.querySelectorAll('[data-g]'),function(g){var id=g.getAttribute('data-g'),c=null;J.forEach(function(z){if(z.id===id)c=z;});if(!c)return;
-      var tel=String(c.phone||'').replace(/[^0-9]/g,''),msg='Hi, I found you on SharkLeash (Book the Bite). Is '+nightText(x)+' open for a land-based shark trip'+(beach?' at '+beach:'')+'? '+(x.typ?'That week usually scores '+x.sc+' on the Drop Score.':'The Drop Score shows '+x.sc+' that night.');
+      var tel=String(c.phone||'').replace(/[^0-9]/g,''),msg='Hi, I found you on SharkLeash (Book the Bite). Is '+nightText(x)+' open for a land-based shark trip'+(beach?' at '+beach:'')+'? '+(x.typ?'That night usually scores '+x.sc+' on the Drop Score.':'The Drop Score shows '+x.sc+' that night.');
       var a=document.createElement('a');a.className='sbr';a.setAttribute('data-req',c.id);
       a.style.cssText='display:inline-block;margin:4px 0 6px;padding:7px 12px;border-radius:10px;font-weight:900;font-size:13.5px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#ff2b2b,#ff6a00)';
       if(tel.length===10){a.href='sms:+1'+tel+'?&body='+encodeURIComponent(msg);a.textContent='\ud83d\udcf1 Text them about '+nightText(x);}
@@ -1048,15 +1058,23 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
      A date inside the next 7 nights just selects that night. */
   var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   document.addEventListener('focusout',function(e){var inp=e.target.closest&&e.target.closest('#slch input.sbl');if(!inp)return;setTimeout(function(){if(document.activeElement===inp)return;PICK=0;if(inp.__pend){inp.__pend=0;useDate(inp);}},400);},true);
-  document.addEventListener('change',function(e){var inp=e.target.closest&&e.target.closest('#slch input.sbl');if(!inp)return;if(IOS&&document.activeElement===inp){inp.__pend=1;return;}PICK=0;useDate(inp);});
+  /* Dec 22 2026 fix 4: the iPhone can keep the box focused after the calendar closes, so waiting for focusout meant a picked date never showed.
+     Now only iOS's own auto-fill (today's date in an empty box) is skipped; a real pick is used right away. */
+  ['pointerdown','focusin'].forEach(function(t){document.addEventListener(t,function(e){var inp=e.target.closest&&e.target.closest('#slch input.sbl');if(inp&&!inp.__armed){inp.__armed=1;inp.__v0=inp.value;}},true);});
+  document.addEventListener('change',function(e){var inp=e.target.closest&&e.target.closest('#slch input.sbl');if(!inp)return;
+    var td=new Date(),tdi=td.getFullYear()+'-'+('0'+(td.getMonth()+1)).slice(-2)+'-'+('0'+td.getDate()).slice(-2);
+    if(IOS&&!inp.__v0&&inp.value===tdi&&document.activeElement===inp){inp.__pend=1;return;}
+    inp.__pend=0;PICK=0;try{inp.blur();}catch(x){}useDate(inp);});
   function useDate(inp){if(!inp.value)return;
     var p=inp.value.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]),beach=String(window.SLMC_LAST&&window.SLMC_LAST.beach||'');
     var t0=new Date();t0.setHours(0,0,0,0);var off=Math.round((dt-t0)/864e5),NN=nights();
     if(off<0)return;if(off<NN.length){SEL=off;LATER=null;draw();return;}
     LATER={iso:inp.value,wd:dt.toLocaleDateString(undefined,{weekday:'short'}),day:dt.toLocaleDateString(undefined,{month:'short',day:'numeric'}),st:'load'};SEL='L';draw();
-    var mine=LATER;past(beach).then(function(j){if(LATER!==mine)return;LATER.t=typical(j,dt);LATER.st='done';draw();});
+    var mine=LATER;past(beach).then(function(j){if(LATER!==mine)return;LATER.t=typical(j,dt);LATER.W=j&&j.days?week(j,dt):null;LATER.wi=3;LATER.st='done';draw();});
     try{if(window.gtag)gtag('event','guide_night_later',{beach:beach,month:dt.getMonth()+1});}catch(x){}}
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#slch .sbn button[data-n]');
+    var w=e.target.closest&&e.target.closest('#slch .sbn button[data-w]');if(w&&LATER){LATER.wi=+w.getAttribute('data-w');draw();try{if(window.gtag)gtag('event','guide_night_later_pick',{night:LATER.wi-3});}catch(x){}return;}
+    var bk=e.target.closest&&e.target.closest('#slch .sbn button[data-back]');if(bk){LATER=null;SEL=null;draw();return;}
     if(b){SEL=+b.getAttribute('data-n');draw();try{if(window.gtag)gtag('event','guide_night_pick',{night:SEL});}catch(x){}return;}
     var r=e.target.closest&&e.target.closest('#slch a.sbr');if(r){if(r.__msg){e.preventDefault();if(r.__go)return;r.__go=1;
         /* Dec 22 2026: copy, show it on the button for a beat, then open the DM or site (David: it jumped to Instagram before you knew the text was copied) */
