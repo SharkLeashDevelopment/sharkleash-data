@@ -1036,10 +1036,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       var a=document.createElement('a');a.className='sbr';a.setAttribute('data-req',c.id);
       a.style.cssText='display:inline-block;margin:4px 0 6px;padding:7px 12px;border-radius:10px;font-weight:900;font-size:13.5px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#ff2b2b,#ff6a00)';
       if(tel.length===10){a.href='sms:+1'+tel+'?&body='+encodeURIComponent(msg);a.textContent='\ud83d\udcf1 Text them about '+nightText(x);}
-      else if(/^https:\/\/(ig\.me|m\.me|www\.instagram\.com|instagram\.com|www\.facebook\.com|facebook\.com)\//.test(c.dm||'')){var fbk=/m\.me|facebook/.test(c.dm);a.href=c.dm;a.target='_blank';a.rel='noopener';a.textContent='\ud83d\udcac DM them about '+nightText(x)+' on '+(fbk?'Facebook':'Instagram');a.__msg=msg;a.__dm=1;}
-      else if(/^https:\/\//.test(c.url||'')){a.href=c.url+(c.url.indexOf('?')<0?'?':'&')+'utm_source=sharkleash&utm_medium=app&utm_campaign=guide_night';a.target='_blank';a.rel='noopener';a.textContent='Ask about '+nightText(x)+' on their site';a.__msg=msg;}
+      else if(/^https:\/\/(ig\.me|m\.me|www\.instagram\.com|instagram\.com|www\.facebook\.com|facebook\.com)\//.test(c.dm||'')){var fbk=/m\.me|facebook/.test(c.dm);a.href=c.dm;a.target='_blank';a.rel='noopener';a.textContent='\ud83d\udcac Copy message + DM them on '+(fbk?'Facebook':'Instagram');a.__msg=msg;a.__dm=1;}
+      else if(/^https:\/\//.test(c.url||'')){a.href=c.url+(c.url.indexOf('?')<0?'?':'&')+'utm_source=sharkleash&utm_medium=app&utm_campaign=guide_night';a.target='_blank';a.rel='noopener';a.textContent='\ud83d\udccb Copy message + open their site';a.__msg=msg;}
       else return;
-      g.appendChild(a);});}
+      g.appendChild(a);
+      /* Dec 22 2026: say up front that the message gets copied (DM and site routes can't pre-fill) */
+      if(a.__msg){var hn=document.createElement('div');hn.className='sbr sbh';hn.style.cssText='font-size:12px;color:rgba(255,255,255,.75);margin:-2px 0 6px';hn.textContent='Your message is copied when you tap. Just paste it and send.';g.appendChild(hn);}});}
   ['pointerdown','touchstart','focusin'].forEach(function(t){document.addEventListener(t,function(e){if(e.target.closest&&e.target.closest('#slch input.sbl'))PICK=Date.now();},true);});
   /* Dec 22 2026 fix 3 (iPhone, from David's screen recording): iOS fills in today's date and fires 'change' the moment the calendar opens.
      We redrew on that change, which closed the calendar. Now on iPhone/iPad we wait until the calendar closes, then use the date picked.
