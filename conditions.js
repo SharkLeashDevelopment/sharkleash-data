@@ -992,37 +992,58 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 /* ===== SharkBooker: pick your night on the guide card (Dec 22, 2026, David). Reads the "next 7 evenings" Drop Score tiles already on the page,
    shows them as tappable nights inside the guide card (best night picked first), and each guide gets a request button for that night:
-   text message with the night filled in when the guide has a phone, otherwise their site (the night is copied so it can be pasted). ===== */
+   text message with the night filled in when the guide has a phone, otherwise their site (the night is copied so it can be pasted).
+   "Later date" chip: a calendar for any date past the 7 days; shows that week's typical Drop Score from the past seasons
+   (data/past/<beach>.json, +/-3 days around the date, every past year), clearly labeled typical, not a forecast. ===== */
 (function(){
-  var SEL=null;
+  var SEL=null,LATER=null,PAST={},PB='https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/past/';
   function E(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function col(s){return s>=80?'#7ee787':s>=60?'#ffd60a':s>=40?'#ffb020':'#ff8a8a';}
+  function slug(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+  function past(beach){var id=slug(beach);if(!PAST[id])PAST[id]=fetch(PB+id+'.json?t='+Math.floor(Date.now()/36e5)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return PAST[id];}
   function nights(){return [].map.call(document.querySelectorAll('.fcd'),function(t){var n=t.querySelector('.fdn'),d=t.querySelector('.fdd'),s=t.querySelector('.fsc');
     if(!n||!d||!s)return null;var sc=parseInt(s.textContent,10);return isNaN(sc)?null:{lbl:n.textContent.trim(),day:d.textContent.trim(),sc:sc};}).filter(Boolean).slice(0,7);}
-  function nightText(x){return (/^(Tonight|Tomorrow)$/.test(x.lbl)?x.lbl.toLowerCase()+' ('+x.day+')':x.lbl+', '+x.day);}
+  function nightText(x){return x.typ?x.lbl+', '+x.day:(/^(Tonight|Tomorrow)$/.test(x.lbl)?x.lbl.toLowerCase()+' ('+x.day+')':x.lbl+', '+x.day);}
+  /* typical score for a date: every past night within 3 days of it (any year), capped at 100 */
+  function typical(j,dt){if(!j||!j.days)return null;var fi=j.fields||['score'],iS=fi.indexOf('score'),s=0,n=0,h=0,yrs={};
+    for(var y=2021;y<=new Date().getFullYear();y++)for(var k=-3;k<=3;k++){var d=new Date(Date.UTC(y,dt.getMonth(),dt.getDate()+k)),key=d.toISOString().slice(0,10),r=j.days[key];
+      if(Array.isArray(r)&&r[iS]!=null){var v=Math.min(100,+r[iS]);s+=v;n++;if(v>=90)h++;yrs[y]=1;}}
+    return n>=7?{avg:Math.round(s/n),pct:Math.round(100*h/n),yrs:Object.keys(yrs).length}:null;}
   function draw(){var card=document.getElementById('slch');if(!card)return;var N=nights();if(N.length<2)return;
-    var key=N.map(function(x){return x.day+x.sc;}).join('|')+'#'+(window.SLMC_LAST&&window.SLMC_LAST.beach||'');
+    var beachFull=String(window.SLMC_LAST&&window.SLMC_LAST.beach||''),beach=beachFull.replace(/,\s*[A-Z]{2}$/,'');
+    var key=N.map(function(x){return x.day+x.sc;}).join('|')+'#'+beachFull+'#'+SEL+'#'+(LATER?LATER.iso+LATER.st:'');
     if(card.__nk===key&&card.querySelector('.sbn'))return;card.__nk=key;
-    if(SEL==null||SEL>=N.length){SEL=0;N.forEach(function(x,i){if(x.sc>N[SEL].sc)SEL=i;});}
-    var beach=String(window.SLMC_LAST&&window.SLMC_LAST.beach||'').replace(/,\s*[A-Z]{2}$/,''),x=N[SEL];
+    if(SEL==null||(SEL!=='L'&&SEL>=N.length)){SEL=0;N.forEach(function(x,i){if(x.sc>N[SEL].sc)SEL=i;});}
+    var x=SEL==='L'&&LATER&&LATER.t?{lbl:LATER.wd,day:LATER.day,sc:LATER.t.avg,typ:true}:N[SEL==='L'?0:SEL];
     var row=card.querySelector('.sbn');if(!row){row=document.createElement('div');row.className='sbn';var hd=card.children[1];card.insertBefore(row,hd?hd.nextSibling:null);}
+    var tmin=new Date(Date.now()+7*864e5),tmax=new Date(Date.now()+365*864e5),iso=function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);};
+    var onL=SEL==='L';
     row.innerHTML='<div style="font-size:12.5px;font-weight:800;color:rgba(255,255,255,.75);margin:2px 0 4px">Pick your night (Drop Score):</div><div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:4px">'
-      +N.map(function(n,i){var on=i===SEL;return '<button type="button" data-n="'+i+'" style="flex:0 0 auto;min-width:54px;font:inherit;font-size:12px;line-height:1.2;padding:5px 6px;border-radius:10px;cursor:pointer;border:'+(on?'2px solid #6ee7ff':'1px solid rgba(255,255,255,.2)')+';background:'+(on?'rgba(110,231,255,.18)':'rgba(0,0,0,.25)')+';color:#fff"><b>'+E(n.lbl)+'</b><br>'+E(n.day)+'<br><b style="font-size:15px;color:'+col(n.sc)+'">'+n.sc+'</b></button>';}).join('')+'</div>';
-    /* one request button per guide, under that guide's line */
-    [].forEach.call(card.querySelectorAll('.sbr'),function(b){b.remove();});
+      +N.map(function(n,i){var on=i===SEL;return '<button type="button" data-n="'+i+'" style="flex:0 0 auto;min-width:54px;font:inherit;font-size:12px;line-height:1.2;padding:5px 6px;border-radius:10px;cursor:pointer;border:'+(on?'2px solid #6ee7ff':'1px solid rgba(255,255,255,.2)')+';background:'+(on?'rgba(110,231,255,.18)':'rgba(0,0,0,.25)')+';color:#fff"><b>'+E(n.lbl)+'</b><br>'+E(n.day)+'<br><b style="font-size:15px;color:'+col(n.sc)+'">'+n.sc+'</b></button>';}).join('')
+      +'<label style="flex:0 0 auto;position:relative;min-width:62px;font-size:12px;line-height:1.2;padding:5px 6px;border-radius:10px;cursor:pointer;text-align:center;border:'+(onL?'2px solid #6ee7ff':'1px dashed rgba(255,255,255,.35)')+';background:'+(onL?'rgba(110,231,255,.18)':'rgba(0,0,0,.25)')+';color:#fff"><b>'+(LATER?E(LATER.wd):'Later')+'</b><br>'+(LATER?E(LATER.day):'date')+'<br><b style="font-size:15px;color:'+(LATER&&LATER.t?col(LATER.t.avg):'#6ee7ff')+'">'+(LATER&&LATER.t?LATER.t.avg:'&#128197;')+'</b>'
+      +'<input type="date" class="sbl" min="'+iso(tmin)+'" max="'+iso(tmax)+'"'+(LATER?' value="'+LATER.iso+'"':'')+' style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer"></label></div>'
+      +(onL&&LATER?'<div style="font-size:12px;color:rgba(255,255,255,.78);margin:0 0 4px">'+(LATER.st==='load'?'Looking up past seasons…':LATER.t?'<b>Typical, not a forecast:</b> the week of '+E(LATER.day)+' averaged <b style="color:'+col(LATER.t.avg)+'">'+LATER.t.avg+'</b> here, with '+LATER.t.pct+'% of nights 90+ over the last '+LATER.t.yrs+' seasons. The real forecast shows up 7 days out.':'No past scores for that week here yet.')+'</div>':'');
+    if(onL){var sc=row.children[1];if(sc)sc.scrollLeft=sc.scrollWidth;}
+    [].forEach.call(card.querySelectorAll('.sbr,.sbnt'),function(b){b.remove();});
+    if(onL&&(!LATER||!LATER.t))return;
     var J=card.__guides||[];
     [].forEach.call(card.querySelectorAll('[data-g]'),function(g){var id=g.getAttribute('data-g'),c=null;J.forEach(function(z){if(z.id===id)c=z;});if(!c)return;
-      var tel=String(c.phone||'').replace(/[^0-9]/g,''),msg='Hi, I found you on SharkLeash (SharkBooker). Is '+nightText(x)+' open for a land-based shark trip'+(beach?' at '+beach:'')+'? The Drop Score shows '+x.sc+' that night.';
+      var tel=String(c.phone||'').replace(/[^0-9]/g,''),msg='Hi, I found you on SharkLeash (SharkBooker). Is '+nightText(x)+' open for a land-based shark trip'+(beach?' at '+beach:'')+'? '+(x.typ?'That week usually scores '+x.sc+' on the Drop Score.':'The Drop Score shows '+x.sc+' that night.');
       var a=document.createElement('a');a.className='sbr';a.setAttribute('data-req',c.id);
       a.style.cssText='display:inline-block;margin:4px 0 6px;padding:7px 12px;border-radius:10px;font-weight:900;font-size:13.5px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#ff2b2b,#ff6a00)';
       if(tel.length===10){a.href='sms:+1'+tel+'?&body='+encodeURIComponent(msg);a.textContent='\ud83d\udcf1 Text them about '+nightText(x);}
       else if(/^https:\/\//.test(c.url||'')){a.href=c.url+(c.url.indexOf('?')<0?'?':'&')+'utm_source=sharkleash&utm_medium=app&utm_campaign=guide_night';a.target='_blank';a.rel='noopener';a.textContent='Ask about '+nightText(x)+' on their site';a.__msg=msg;}
       else return;
       g.appendChild(a);});}
+  document.addEventListener('change',function(e){var inp=e.target.closest&&e.target.closest('#slch input.sbl');if(!inp||!inp.value)return;
+    var p=inp.value.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]),beach=String(window.SLMC_LAST&&window.SLMC_LAST.beach||'');
+    LATER={iso:inp.value,wd:dt.toLocaleDateString(undefined,{weekday:'short'}),day:dt.toLocaleDateString(undefined,{month:'short',day:'numeric'}),st:'load'};SEL='L';draw();
+    var mine=LATER;past(beach).then(function(j){if(LATER!==mine)return;LATER.t=typical(j,dt);LATER.st='done';draw();});
+    try{if(window.gtag)gtag('event','guide_night_later',{beach:beach,month:dt.getMonth()+1});}catch(x){}});
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#slch .sbn button[data-n]');
-    if(b){SEL=+b.getAttribute('data-n');var c=document.getElementById('slch');if(c)c.__nk='';draw();try{if(window.gtag)gtag('event','guide_night_pick',{night:SEL});}catch(x){}return;}
-    var r=e.target.closest&&e.target.closest('#slch a.sbr');if(r){if(r.__msg){try{navigator.clipboard.writeText(r.__msg);}catch(x){}var nt=document.createElement('div');nt.style.cssText='font-size:12px;color:#7ee787;font-weight:800;margin:-2px 0 6px';nt.textContent='Message copied. Paste it in their contact form.';if(!r.nextSibling||!r.nextSibling.__nt){nt.__nt=1;r.parentNode.insertBefore(nt,r.nextSibling);}}
-      try{if(window.gtag)gtag('event','guide_night_request',{charter:r.getAttribute('data-req'),beach:(window.SLMC_LAST||{}).beach||'',night:SEL});}catch(x){}}});
-  window.addEventListener('slmc:conditions',function(){SEL=null;});
+    if(b){SEL=+b.getAttribute('data-n');draw();try{if(window.gtag)gtag('event','guide_night_pick',{night:SEL});}catch(x){}return;}
+    var r=e.target.closest&&e.target.closest('#slch a.sbr');if(r){if(r.__msg){try{navigator.clipboard.writeText(r.__msg);}catch(x){}if(!(r.nextSibling&&r.nextSibling.className==='sbnt')){var nt=document.createElement('div');nt.className='sbnt';nt.style.cssText='font-size:12px;color:#7ee787;font-weight:800;margin:-2px 0 6px';nt.textContent='Message copied. Paste it in their contact form.';r.parentNode.insertBefore(nt,r.nextSibling);}}
+      try{if(window.gtag)gtag('event','guide_night_request',{charter:r.getAttribute('data-req'),beach:(window.SLMC_LAST||{}).beach||'',night:String(SEL)});}catch(x){}}});
+  window.addEventListener('slmc:conditions',function(){SEL=null;LATER=null;});
   setInterval(draw,1000);
 })();
