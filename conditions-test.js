@@ -989,12 +989,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       var a=document.createElement('a');a.className='sbr';a.setAttribute('data-req',c.id);
       a.style.cssText='display:inline-block;margin:4px 0 6px;padding:7px 12px;border-radius:10px;font-weight:900;font-size:13.5px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#ff2b2b,#ff6a00)';
       if(tel.length===10){a.href='sms:+1'+tel+'?&body='+encodeURIComponent(msg);a.textContent='\ud83d\udcf1 Text them about '+nightText(x);}
-      else if(/^https:\/\//.test(c.url||'')){a.href=c.url+(c.url.indexOf('?')<0?'?':'&')+'utm_source=sharkleash&utm_medium=app&utm_campaign=guide_night';a.target='_blank';a.rel='noopener';a.textContent='Ask about '+nightText(x)+' on their site (message copied)';a.__msg=msg;}
+      else if(/^https:\/\//.test(c.url||'')){a.href=c.url+(c.url.indexOf('?')<0?'?':'&')+'utm_source=sharkleash&utm_medium=app&utm_campaign=guide_night';a.target='_blank';a.rel='noopener';a.textContent='Ask about '+nightText(x)+' on their site';a.__msg=msg;}
       else return;
       g.appendChild(a);});}
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#slch .sbn button[data-n]');
     if(b){SEL=+b.getAttribute('data-n');var c=document.getElementById('slch');if(c)c.__nk='';draw();try{if(window.gtag)gtag('event','guide_night_pick',{night:SEL});}catch(x){}return;}
-    var r=e.target.closest&&e.target.closest('#slch a.sbr');if(r){if(r.__msg)try{navigator.clipboard.writeText(r.__msg);}catch(x){}
+    var r=e.target.closest&&e.target.closest('#slch a.sbr');if(r){if(r.__msg){try{navigator.clipboard.writeText(r.__msg);}catch(x){}var nt=document.createElement('div');nt.style.cssText='font-size:12px;color:#7ee787;font-weight:800;margin:-2px 0 6px';nt.textContent='Message copied. Paste it in their contact form.';if(!r.nextSibling||!r.nextSibling.__nt){nt.__nt=1;r.parentNode.insertBefore(nt,r.nextSibling);}}
       try{if(window.gtag)gtag('event','guide_night_request',{charter:r.getAttribute('data-req'),beach:(window.SLMC_LAST||{}).beach||'',night:SEL});}catch(x){}}});
   window.addEventListener('slmc:conditions',function(){SEL=null;});
   setInterval(draw,1000);
