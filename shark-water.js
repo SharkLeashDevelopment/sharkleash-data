@@ -313,7 +313,7 @@ if(d[7])h+='<br>🏖️ Sandbars usually end about <b>'+yd(String(d[7]))+' yd</b
 var w=c.w||{},sp=String(w.spd||'').match(/\d+/g),mx=sp?Math.max.apply(null,sp.map(Number)):0,dp=document.querySelector('#slm-panel .drone.ban');
 if(!dp){if(mx>=29)h+='<br>💨 '+mx+' mph: too windy to fly a drop safely.';
 else if(mx>=17)h+='<br>💨 Windy ('+mx+' mph): try a shorter drop'+(far?' to the nearest trough you can reach':', just past ~'+yd(d[2])+' yd')+'.';
-else if(!far)h+='<br>🎯 Drop just past ~'+(no15?yd(d[2])+' yd (the 10 ft line)':yd(d[3])+' yd')+'.';
+else if(!far){var MAXD=600,t=!no15&&+d[3]<=MAXD?yd(d[3])+' yd':+d[2]<=MAXD?yd(d[2])+' yd (the 10 ft line)':'';h+=t?'<br>🎯 Drop just past ~'+t+'.':'<br>🎯 Drop about '+MAXD+' yd out, as far as you can safely fly. Deep water starts farther out than most drops reach here.';} /* Dec 21, 2026 (David): Bryan Beach said 1,312 yd. Realistic drops top out around 600 yd, so aim for the 15 ft line, else the 10 ft line, within 600 yd; past that, say ~600 */
 else h+='<br>🎯 Aim for the deepest trough within your drone’s range.';}
 return '<div style="margin-top:4px">'+h+' <span style="opacity:.6;font-size:11.5px">NOAA depth data; bars shift after storms.</span></div>';}
 var pickT=0;function upBtn(){drawSum();}
