@@ -495,7 +495,7 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
     var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+', '+x.state===L.beach)b=x;});if(!b||b.localBan)return;
     var bid=b.id||(b.name+'-'+b.state).toLowerCase().replace(/[^a-z0-9]+/g,'-'),beach=L.beach;
     load().then(function(J){if(!J||!J.charters||!window.SLMC_LAST||window.SLMC_LAST.beach!==beach||document.getElementById('slch'))return;
-      var list=J.charters.filter(function(c){return (c.live||PV)&&(c.beaches||[]).indexOf(bid)>=0&&(/^https:\/\//.test(c.url||'')||String(c.phone||'').replace(/[^0-9]/g,'').length===10);});list.sort(function(a,b){var pa=+a.pin>0?+a.pin:1e9,pb=+b.pin>0?+b.pin:1e9;return pa-pb||String(a.name).localeCompare(String(b.name));});if(!list.length)return;
+      var list=J.charters.filter(function(c){return (c.live||PV)&&(c.beaches||[]).indexOf(bid)>=0&&(/^https:\/\//.test(c.url||'')||/^https:\/\//.test(c.dm||'')||String(c.phone||'').replace(/[^0-9]/g,'').length===10);});list.sort(function(a,b){var pa=+a.pin>0?+a.pin:1e9,pb=+b.pin>0?+b.pin:1e9;return pa-pb||String(a.name).localeCompare(String(b.name));});if(!list.length)return;
       var d=document.createElement('div');d.id='slch';d.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(110,231,255,.07);border:1px solid rgba(110,231,255,.3);font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.9)';
       d.innerHTML='<div style="position:relative;height:120px;max-width:560px;border-radius:10px;overflow:hidden;margin:0 0 8px;background:#000 url(https://sharkleashdevelopment.github.io/sharkleash-data/tiger-banner.jpg) 60% 80%/cover"><div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.75),rgba(0,0,0,.1) 70%)"></div><div style="position:absolute;left:14px;bottom:10px;font-weight:900;font-size:28px;letter-spacing:-.01em;color:#fff;text-shadow:0 2px 6px #000">Book the Bite</div></div><div style="font-weight:900;color:#6ee7ff;margin-bottom:6px">&#127907; Book a local guide'+(PV&&!list.every(function(c){return c.live;})?' <span style="color:#ffb020;font-weight:800">(preview, hidden from everyone else)</span>':'')+'</div>'
         +list.map(function(c){var hasU=/^https:\/\//.test(c.url||''),u=hasU?c.url+(c.url.indexOf('?')<0?'?':'&')+'utm_source=sharkleash&utm_medium=app&utm_campaign=guide_card':'';
@@ -511,6 +511,65 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
         /* one charter_impression per guide on screen, so reports can show views per guide (custom dimension "charter") */
         list.forEach(function(c){gtag('event','charter_impression',{charter:c.id,beach:beach,preview:PV});});}catch(x){}});}
   window.addEventListener('slmc:conditions',function(){setTimeout(show,500);});})();
+/* ===== Book the Bite: "Get listed free" for guides (Dec 22, 2026, David). One quiet line at the bottom of the guide card
+   (or by itself on beaches with no guide yet). Tapping it opens a short form; it posts to the Reports script (type guide_signup),
+   David gets an email with a one-tap Approve, and an hourly GitHub Action (guides-sync.yml) adds approved guides to charters.json.
+   Nothing is public until David approves. ?getlisted=1 opens the form (links from DMs and the beach pages).
+   GL_LIVE=false: only phones that opened the page once with ?getlisted=preview see it (?getlisted=off stops that). ===== */
+(function(){var GL_LIVE=false,PVW=false,q=location.search;
+  try{if(/[?&]getlisted=preview(&|$)/.test(q))localStorage.setItem('sl_glpv','1');if(/[?&]getlisted=off(&|$)/.test(q))localStorage.removeItem('sl_glpv');PVW=localStorage.getItem('sl_glpv')==='1';}catch(e){}
+  if(!GL_LIVE&&!PVW)return;
+  var OPEN=/[?&]getlisted=(1|preview)(&|$)/.test(q);
+  function E(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function bidOf(b){return b.id||(b.name+'-'+b.state).toLowerCase().replace(/[^a-z0-9]+/g,'-');}
+  function cur(){var L=window.SLMC_LAST,b=null;if(!L||!L.beach)return null;(FC_BEACH||[]).forEach(function(x){if(x.name+', '+x.state===L.beach)b=x;});return b&&!b.localBan?b:null;}
+  var LN='color:#6ee7ff;font-weight:800;font-size:12.5px;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;font-family:inherit';
+  function line(){return '<div class="slgl" style="margin:8px 0 0;font-size:12.5px;color:rgba(255,255,255,.6)">&#127907; Guide on this beach? <button type="button" class="slgl-go" style="'+LN+'">Get listed free &rarr;</button><div class="slgl-f"></div></div>';}
+  function place(){var b=cur();if(!b)return;var card=document.getElementById('slch'),solo=document.getElementById('slgl');
+    if(card){if(solo)solo.remove();if(!card.querySelector('.slgl'))card.insertAdjacentHTML('beforeend',line());}
+    else if(!solo){var d=document.createElement('div');d.id='slgl';d.innerHTML=line();var at=document.getElementById('slmc-rule'),out=document.getElementById('slmc-out');
+      if(at&&at.parentNode)at.parentNode.insertBefore(d,at.nextSibling);else if(out)out.appendChild(d);else return;}
+    if(OPEN){OPEN=false;var g=document.querySelector('.slgl-go');if(g){form(g.parentNode.querySelector('.slgl-f'));setTimeout(function(){g.scrollIntoView({behavior:'smooth',block:'center'});},300);}}}
+  var IN='width:100%;box-sizing:border-box;font-size:16px;line-height:1.3;font-family:inherit;padding:8px 10px;margin:2px 0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff';
+  function form(box){if(!box)return;if(box.innerHTML){box.innerHTML='';return;}var b=cur();if(!b)return;
+    var near=(FC_BEACH||[]).filter(function(x){return !x.localBan&&x.state===b.state;}).map(function(x){return [km(b.lat,b.lon,x.lat,x.lon),x];}).sort(function(p,r){return p[0]-r[0];}).slice(0,14);
+    box.innerHTML='<div style="margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(110,231,255,.25);color:rgba(255,255,255,.9);font-size:13.5px">'
+      +'<div style="font-weight:900;color:#fff;margin-bottom:4px">Get your guide service on Book the Bite</div>'
+      +'<div style="font-size:12.5px;color:rgba(255,255,255,.7);margin-bottom:8px">Free through March 2027. Anglers on your beaches see your card and can text, DM or visit you with their night and its Drop Score already filled in. Every listing is checked before it goes live.</div>'
+      +'<label>Your name<input class="gl-n" maxlength="60" style="'+IN+'"></label>'
+      +'<label>Business name (shown on your card)<input class="gl-b" maxlength="80" style="'+IN+'"></label>'
+      +'<div style="margin:2px 0 4px">Beaches you guide on</div><div style="max-height:150px;overflow:auto;margin:0 0 8px;padding:4px 6px;border:1px solid rgba(255,255,255,.15);border-radius:8px">'
+      +near.map(function(p){var x=p[1];return '<label style="display:block;padding:3px 0"><input type="checkbox" class="gl-x" value="'+E(bidOf(x))+'"'+(x===b?' checked':'')+'> '+E(x.name)+'</label>';}).join('')+'</div>'
+      +'<div style="margin:2px 0 4px">How anglers reach you (one is enough)</div>'
+      +'<input class="gl-p" type="tel" inputmode="tel" placeholder="Phone for texts (10 digits)" maxlength="20" style="'+IN+'">'
+      +'<input class="gl-i" placeholder="Instagram @handle (for DMs)" maxlength="40" autocapitalize="off" style="'+IN+'">'
+      +'<input class="gl-u" type="url" placeholder="Website (https://...)" maxlength="200" autocapitalize="off" style="'+IN+'">'
+      +'<label>One line about your trips<input class="gl-l" maxlength="160" placeholder="e.g. Land-based shark trips from Melbourne to Sebastian. Gear included." style="'+IN+'"></label>'
+      +'<label>Catch photo link (optional, https)<input class="gl-ph" type="url" maxlength="200" autocapitalize="off" style="'+IN+'"></label>'
+      +'<label>Email for questions (optional, never shown)<input class="gl-e" type="email" maxlength="120" autocapitalize="off" style="'+IN+'"></label>'
+      +'<input class="gl-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">'
+      +'<label style="display:block;margin:2px 0 10px"><input type="checkbox" class="gl-ok"> I run land-based shark trips on these beaches.</label>'
+      +'<div style="font-size:11.5px;color:rgba(255,255,255,.55);margin:0 0 10px">Listings are completely free through March 2027. After that, listings may move to a small monthly fee. We\u2019ll tell you before anything changes, and you can leave anytime with no charge.</div>'+'<button type="button" class="gl-send" style="font:inherit;font-weight:900;padding:9px 16px;border-radius:10px;border:0;color:#fff;cursor:pointer;background:linear-gradient(135deg,#ff2b2b,#ff6a00)">Send for review</button>'
+      +'<div class="gl-m" style="margin-top:8px;font-weight:700"></div></div>';
+    try{if(window.gtag)gtag('event','guide_signup_open',{beach:b.name+', '+b.state});}catch(x){}
+    box.querySelector('.gl-send').onclick=function(){var s=this,m=box.querySelector('.gl-m'),v=function(c){return (box.querySelector(c).value||'').trim();};
+      var g={name:v('.gl-n'),business:v('.gl-b'),beaches:[].filter.call(box.querySelectorAll('.gl-x'),function(c){return c.checked;}).map(function(c){return c.value;}),
+        phone:v('.gl-p'),ig:v('.gl-i'),url:v('.gl-u'),blurb:v('.gl-l'),photo:v('.gl-ph'),email:v('.gl-e')};
+      var tel=g.phone.replace(/[^0-9]/g,'').replace(/^1(\d{10})$/,'$1'),err=!g.name?'Add your name.':!g.business?'Add your business name.':!g.beaches.length?'Check at least one beach.':
+        !(tel.length===10||/^@?[A-Za-z0-9._]{2,30}$/.test(g.ig)||/^https:\/\//.test(g.url))?'Add a 10-digit phone, an Instagram handle, or a website starting with https://':
+        (g.url&&!/^https:\/\//.test(g.url))?'The website needs to start with https://':(g.photo&&!/^https:\/\//.test(g.photo))?'The photo link needs to start with https://':
+        !box.querySelector('.gl-ok').checked?'Tick the box to confirm you guide on these beaches.':'';
+      if(err){m.style.color='#ffb020';m.textContent=err;return;}
+      s.disabled=true;s.textContent='Sending\u2026';m.textContent='';
+      fetch(REPORT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'guide_signup',device:clDevice(),app:SL_APP,hp:v('.gl-hp'),g:g})})
+        .then(function(r){return r.json();}).then(function(j){
+          if(j&&j.ok){box.innerHTML='<div style="margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(126,231,135,.1);border:1px solid rgba(126,231,135,.4);color:#7ee787;font-weight:800">&#9989; Got it, thanks! David checks every listing by hand. Once it\u2019s approved, your card shows up on your beaches within the hour.</div>';
+            try{if(window.gtag)gtag('event','guide_signup_sent',{beach:b.name+', '+b.state,beaches:g.beaches.length});}catch(x){}}
+          else{s.disabled=false;s.textContent='Send for review';m.style.color='#ffb020';m.textContent=j&&j.error==='already sent'?'We already have your sign-up. Thanks!':'Couldn\u2019t send that. Check the boxes above and try again.';}})
+        .catch(function(){s.disabled=false;s.textContent='Send for review';m.style.color='#ffb020';m.textContent='Couldn\u2019t send that. Try again later.';});};}
+  document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('.slgl-go');if(g)form(g.parentNode.querySelector('.slgl-f'));});
+  window.addEventListener('slmc:conditions',function(){var old=document.getElementById('slgl');if(old)old.remove();[900,2500,5000,9000].forEach(function(t){setTimeout(place,t);});});
+})();
 /* ===== Rules on the table: pending rules that could change fishing at a beach (rules-watch.json in sharkleash-data).
    Only items with verified:true show (posted law / official agenda only); ?rules=1 once on a phone previews unverified ones (?rules=0 to stop).
    An item matches a beach by id (beaches:[...]) or a whole state (states:[...]). One-tap email opens the angler's own mail app. ===== */
