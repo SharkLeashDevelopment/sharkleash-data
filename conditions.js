@@ -532,14 +532,14 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
     if(OPEN){OPEN=false;var g=document.querySelector('.slgl-go');if(g){form(g.parentNode.querySelector('.slgl-f'));setTimeout(function(){g.scrollIntoView({behavior:'smooth',block:'center'});},300);}}}
   var IN='width:100%;box-sizing:border-box;font-size:16px;line-height:1.3;font-family:inherit;padding:8px 10px;margin:2px 0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff';
   function form(box){if(!box)return;if(box.innerHTML){box.innerHTML='';return;}var b=cur();if(!b)return;
-    var near=(FC_BEACH||[]).filter(function(x){return !x.localBan&&x.state===b.state;}).map(function(x){return [km(b.lat,b.lon,x.lat,x.lon),x];}).sort(function(p,r){return p[0]-r[0];}).slice(0,14);
+    var near=(FC_BEACH||[]).filter(function(x){return !x.localBan;}).map(function(x){return [km(b.lat,b.lon,x.lat,x.lon),x];}).sort(function(p,r){return p[0]-r[0];}).slice(0,14);
     box.innerHTML='<div style="margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(110,231,255,.25);color:rgba(255,255,255,.9);font-size:13.5px">'
       +'<div style="font-weight:900;color:#fff;margin-bottom:4px">Get your guide service on Book the Bite</div>'
       +'<div style="font-size:12.5px;color:rgba(255,255,255,.7);margin-bottom:8px">Free through March 2027. Anglers on your beaches see your card and can text, DM or visit you with their night and its Drop Score already filled in. Every listing is checked before it goes live.</div>'
       +'<label>Your name<input class="gl-n" maxlength="60" style="'+IN+'"></label>'
       +'<label>Business name (shown on your card)<input class="gl-b" maxlength="80" style="'+IN+'"></label>'
-      +'<div style="margin:2px 0 4px">Beaches you guide on</div><div style="max-height:150px;overflow:auto;margin:0 0 8px;padding:4px 6px;border:1px solid rgba(255,255,255,.15);border-radius:8px">'
-      +near.map(function(p){var x=p[1];return '<label style="display:block;padding:3px 0"><input type="checkbox" class="gl-x" value="'+E(bidOf(x))+'"'+(x===b?' checked':'')+'> '+E(x.name)+'</label>';}).join('')+'</div>'
+      +'<div style="margin:2px 0 4px">Beaches you guide on</div><input class="gl-s" placeholder="&#128269; Add any beach, any state (type a name)" autocomplete="off" style="'+IN+'"><div class="gl-sr"></div><div class="gl-list" style="max-height:170px;overflow:auto;margin:0 0 8px;padding:4px 6px;border:1px solid rgba(255,255,255,.15);border-radius:8px">'
+      +near.map(function(p){var x=p[1];return '<label style="display:block;padding:3px 0"><input type="checkbox" class="gl-x" value="'+E(bidOf(x))+'"'+(x===b?' checked':'')+'> '+E(x.name)+', '+E(x.state)+'</label>';}).join('')+'</div>'
       +'<div style="margin:2px 0 4px">How anglers reach you (one is enough)</div>'
       +'<input class="gl-p" type="tel" inputmode="tel" placeholder="Phone for texts (10 digits)" maxlength="20" style="'+IN+'">'
       +'<input class="gl-i" placeholder="Instagram @handle (for DMs)" maxlength="40" autocapitalize="off" style="'+IN+'">'
@@ -551,6 +551,15 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
       +'<label style="display:block;margin:2px 0 10px"><input type="checkbox" class="gl-ok"> I run land-based shark trips on these beaches.</label>'
       +'<div style="font-size:11.5px;color:rgba(255,255,255,.55);margin:0 0 10px">Listings are completely free through March 2027. After that, listings may move to a small monthly fee. We\u2019ll tell you before anything changes, and you can leave anytime with no charge.</div>'+'<button type="button" class="gl-send" style="font:inherit;font-weight:900;padding:9px 16px;border-radius:10px;border:0;color:#fff;cursor:pointer;background:linear-gradient(135deg,#ff2b2b,#ff6a00)">Send for review</button>'
       +'<div class="gl-m" style="margin-top:8px;font-weight:700"></div></div>';
+    /* search any beach in any state; picking one adds it to the checked list */
+    var sIn=box.querySelector('.gl-s'),sR=box.querySelector('.gl-sr'),lst=box.querySelector('.gl-list');
+    sIn.oninput=function(){var t=sIn.value.trim().toLowerCase();if(t.length<2){sR.innerHTML='';return;}
+      var have={};[].forEach.call(lst.querySelectorAll('.gl-x'),function(c){have[c.value]=1;});
+      var hits=(FC_BEACH||[]).filter(function(x){return !x.localBan&&!have[bidOf(x)]&&(x.name+' '+x.state).toLowerCase().indexOf(t)>=0;}).slice(0,8);
+      sR.innerHTML=hits.length?hits.map(function(x){return '<button type="button" class="gl-add" data-id="'+E(bidOf(x))+'" data-n="'+E(x.name+', '+x.state)+'" style="display:block;width:100%;text-align:left;font:inherit;font-size:14px;padding:6px 8px;margin:0 0 4px;border-radius:8px;border:1px solid rgba(110,231,255,.3);background:rgba(110,231,255,.08);color:#fff;cursor:pointer">+ '+E(x.name)+', '+E(x.state)+'</button>';}).join(''):'<div style="font-size:12.5px;color:rgba(255,255,255,.6);margin:-4px 0 8px">No match. Try part of the name.</div>';};
+    sR.onclick=function(e){var a=e.target.closest&&e.target.closest('.gl-add');if(!a)return;
+      lst.insertAdjacentHTML('afterbegin','<label style="display:block;padding:3px 0"><input type="checkbox" class="gl-x" value="'+E(a.getAttribute('data-id'))+'" checked> '+E(a.getAttribute('data-n'))+'</label>');
+      lst.scrollTop=0;sIn.value='';sR.innerHTML='';};
     try{if(window.gtag)gtag('event','guide_signup_open',{beach:b.name+', '+b.state});}catch(x){}
     box.querySelector('.gl-send').onclick=function(){var s=this,m=box.querySelector('.gl-m'),v=function(c){return (box.querySelector(c).value||'').trim();};
       var g={name:v('.gl-n'),business:v('.gl-b'),beaches:[].filter.call(box.querySelectorAll('.gl-x'),function(c){return c.checked;}).map(function(c){return c.value;}),
