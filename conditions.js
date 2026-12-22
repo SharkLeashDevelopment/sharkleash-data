@@ -1040,12 +1040,19 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       else return;
       g.appendChild(a);});}
   ['pointerdown','touchstart','focusin'].forEach(function(t){document.addEventListener(t,function(e){if(e.target.closest&&e.target.closest('#slch input.sbl'))PICK=Date.now();},true);});
-  document.addEventListener('focusout',function(e){if(e.target.closest&&e.target.closest('#slch input.sbl'))setTimeout(function(){if(document.activeElement!==e.target)PICK=0;},400);},true);
-  document.addEventListener('change',function(e){var inp=e.target.closest&&e.target.closest('#slch input.sbl');if(!inp)return;PICK=0;if(!inp.value)return;
+  /* Dec 22 2026 fix 3 (iPhone, from David's screen recording): iOS fills in today's date and fires 'change' the moment the calendar opens.
+     We redrew on that change, which closed the calendar. Now on iPhone/iPad we wait until the calendar closes, then use the date picked.
+     A date inside the next 7 nights just selects that night. */
+  var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  document.addEventListener('focusout',function(e){var inp=e.target.closest&&e.target.closest('#slch input.sbl');if(!inp)return;setTimeout(function(){if(document.activeElement===inp)return;PICK=0;if(inp.__pend){inp.__pend=0;useDate(inp);}},400);},true);
+  document.addEventListener('change',function(e){var inp=e.target.closest&&e.target.closest('#slch input.sbl');if(!inp)return;if(IOS&&document.activeElement===inp){inp.__pend=1;return;}PICK=0;useDate(inp);});
+  function useDate(inp){if(!inp.value)return;
     var p=inp.value.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]),beach=String(window.SLMC_LAST&&window.SLMC_LAST.beach||'');
+    var t0=new Date();t0.setHours(0,0,0,0);var off=Math.round((dt-t0)/864e5),NN=nights();
+    if(off<0)return;if(off<NN.length){SEL=off;LATER=null;draw();return;}
     LATER={iso:inp.value,wd:dt.toLocaleDateString(undefined,{weekday:'short'}),day:dt.toLocaleDateString(undefined,{month:'short',day:'numeric'}),st:'load'};SEL='L';draw();
     var mine=LATER;past(beach).then(function(j){if(LATER!==mine)return;LATER.t=typical(j,dt);LATER.st='done';draw();});
-    try{if(window.gtag)gtag('event','guide_night_later',{beach:beach,month:dt.getMonth()+1});}catch(x){}});
+    try{if(window.gtag)gtag('event','guide_night_later',{beach:beach,month:dt.getMonth()+1});}catch(x){}}
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#slch .sbn button[data-n]');
     if(b){SEL=+b.getAttribute('data-n');draw();try{if(window.gtag)gtag('event','guide_night_pick',{night:SEL});}catch(x){}return;}
     var r=e.target.closest&&e.target.closest('#slch a.sbr');if(r){if(r.__msg){try{navigator.clipboard.writeText(r.__msg);}catch(x){}if(!(r.nextSibling&&r.nextSibling.className==='sbnt')){var nt=document.createElement('div');nt.className='sbnt';nt.style.cssText='font-size:12px;color:#7ee787;font-weight:800;margin:-2px 0 6px';nt.textContent='Message copied. Paste it in their contact form.';r.parentNode.insertBefore(nt,r.nextSibling);}}
