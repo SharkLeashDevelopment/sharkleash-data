@@ -969,7 +969,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    "Later date" chip: a calendar for any date past the 7 days; shows that week's typical Drop Score from the past seasons
    (data/past/<beach>.json, +/-3 days around the date, every past year), clearly labeled typical, not a forecast. ===== */
 (function(){
-  var SEL=null,LATER=null,PAST={},PB='https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/past/';
+  var SEL=null,LATER=null,PICK=0,PAST={},PB='https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/past/';
   function E(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function col(s){return s>=80?'#7ee787':s>=60?'#ffd60a':s>=40?'#ffb020':'#ff8a8a';}
   function slug(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
@@ -984,9 +984,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     return n>=7?{avg:Math.round(s/n),pct:Math.round(100*h/n),yrs:Object.keys(yrs).length}:null;}
   function draw(){var card=document.getElementById('slch');if(!card)return;var N=nights();if(N.length<2)return;
     var beachFull=String(window.SLMC_LAST&&window.SLMC_LAST.beach||''),beach=beachFull.replace(/,\s*[A-Z]{2}$/,'');
+    /* Dec 22 2026 fix: the Later date calendar closed on the first tap because the row was redrawn under it. Pick the default night before the redraw key
+       (it used to change once on its own), and never redraw while the calendar is open. */
+    if(SEL==null||(SEL!=='L'&&SEL>=N.length)){SEL=0;N.forEach(function(x,i){if(x.sc>N[SEL].sc)SEL=i;});}
+    if(PICK&&Date.now()-PICK<120000&&card.querySelector('.sbn input.sbl'))return;PICK=0;
     var key=N.map(function(x){return x.day+x.sc;}).join('|')+'#'+beachFull+'#'+SEL+'#'+(LATER?LATER.iso+LATER.st:'');
     if(card.__nk===key&&card.querySelector('.sbn'))return;card.__nk=key;
-    if(SEL==null||(SEL!=='L'&&SEL>=N.length)){SEL=0;N.forEach(function(x,i){if(x.sc>N[SEL].sc)SEL=i;});}
     var x=SEL==='L'&&LATER&&LATER.t?{lbl:LATER.wd,day:LATER.day,sc:LATER.t.avg,typ:true}:N[SEL==='L'?0:SEL];
     var row=card.querySelector('.sbn');if(!row){row=document.createElement('div');row.className='sbn';var hd=card.children[1];card.insertBefore(row,hd?hd.nextSibling:null);}
     var tmin=new Date(Date.now()+7*864e5),tmax=new Date(Date.now()+365*864e5),iso=function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);};
@@ -1008,7 +1011,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       else if(/^https:\/\//.test(c.url||'')){a.href=c.url+(c.url.indexOf('?')<0?'?':'&')+'utm_source=sharkleash&utm_medium=app&utm_campaign=guide_night';a.target='_blank';a.rel='noopener';a.textContent='Ask about '+nightText(x)+' on their site';a.__msg=msg;}
       else return;
       g.appendChild(a);});}
-  document.addEventListener('change',function(e){var inp=e.target.closest&&e.target.closest('#slch input.sbl');if(!inp||!inp.value)return;
+  ['pointerdown','touchstart','focusin'].forEach(function(t){document.addEventListener(t,function(e){if(e.target.closest&&e.target.closest('#slch input.sbl'))PICK=Date.now();},true);});
+  document.addEventListener('focusout',function(e){if(e.target.closest&&e.target.closest('#slch input.sbl'))setTimeout(function(){if(document.activeElement!==e.target)PICK=0;},400);},true);
+  document.addEventListener('change',function(e){var inp=e.target.closest&&e.target.closest('#slch input.sbl');if(!inp)return;PICK=0;if(!inp.value)return;
     var p=inp.value.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]),beach=String(window.SLMC_LAST&&window.SLMC_LAST.beach||'');
     LATER={iso:inp.value,wd:dt.toLocaleDateString(undefined,{weekday:'short'}),day:dt.toLocaleDateString(undefined,{month:'short',day:'numeric'}),st:'load'};SEL='L';draw();
     var mine=LATER;past(beach).then(function(j){if(LATER!==mine)return;LATER.t=typical(j,dt);LATER.st='done';draw();});
