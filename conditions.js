@@ -1058,7 +1058,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     try{if(window.gtag)gtag('event','guide_night_later',{beach:beach,month:dt.getMonth()+1});}catch(x){}}
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#slch .sbn button[data-n]');
     if(b){SEL=+b.getAttribute('data-n');draw();try{if(window.gtag)gtag('event','guide_night_pick',{night:SEL});}catch(x){}return;}
-    var r=e.target.closest&&e.target.closest('#slch a.sbr');if(r){if(r.__msg){try{navigator.clipboard.writeText(r.__msg);}catch(x){}if(!(r.nextSibling&&r.nextSibling.className==='sbnt')){var nt=document.createElement('div');nt.className='sbnt';nt.style.cssText='font-size:12px;color:#7ee787;font-weight:800;margin:-2px 0 6px';nt.textContent=r.__dm?'Message copied. Paste it in your DM to them.':'Message copied. Paste it in their contact form.';r.parentNode.insertBefore(nt,r.nextSibling);}}
+    var r=e.target.closest&&e.target.closest('#slch a.sbr');if(r){if(r.__msg){e.preventDefault();if(r.__go)return;r.__go=1;
+        /* Dec 22 2026: copy, show it on the button for a beat, then open the DM or site (David: it jumped to Instagram before you knew the text was copied) */
+        var okc=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(r.__msg);okc=true;}}catch(x){}
+        if(!okc){try{var ta=document.createElement('textarea');ta.value=r.__msg;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}catch(x){}}
+        var dest=r.__dm?(/m\.me|facebook/.test(r.href)?'Facebook':'Instagram'):'their site',href=r.href,old=r.textContent;
+        r.textContent='\u2705 Message copied! Opening '+dest+'\u2026';r.style.background='linear-gradient(135deg,#16a34a,#22c55e)';
+        var mob=/Android|iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||!!window.Capacitor;
+        setTimeout(function(){r.__go=0;r.textContent=old;r.style.background='linear-gradient(135deg,#ff2b2b,#ff6a00)';if(mob){location.href=href;}else{var w=window.open(href,'_blank','noopener');if(!w)location.href=href;}},1300);}
       try{if(window.gtag)gtag('event','guide_night_request',{charter:r.getAttribute('data-req'),beach:(window.SLMC_LAST||{}).beach||'',night:String(SEL)});}catch(x){}}});
   window.addEventListener('slmc:conditions',function(){SEL=null;LATER=null;});
   setInterval(draw,1000);
