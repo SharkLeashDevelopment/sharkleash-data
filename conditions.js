@@ -539,7 +539,7 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
     var near=(FC_BEACH||[]).filter(function(x){return !x.localBan;}).map(function(x){return [km(b.lat,b.lon,x.lat,x.lon),x];}).sort(function(p,r){return p[0]-r[0];}).slice(0,14);
     box.innerHTML='<div style="margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(110,231,255,.25);color:rgba(255,255,255,.9);font-size:13.5px">'
       +'<div style="font-weight:900;color:#fff;margin-bottom:4px">Get your guide service on Book the Bite</div>'
-      +'<div style="font-size:12.5px;color:rgba(255,255,255,.7);margin-bottom:8px">Free through March 2027. Anglers on your beaches see your card and can text, DM or visit you with their night and its Drop Score already filled in. Every listing is checked before it goes live.</div>'
+      +'<div style="font-size:12.5px;color:rgba(255,255,255,.7);margin-bottom:8px">Free through May 2027. Anglers on your beaches see your card and can text, DM or visit you with their night and its Drop Score already filled in. Every listing is checked before it goes live.</div>'
       +'<label>Your name<input class="gl-n" maxlength="60" style="'+IN+'"></label>'
       +'<label>Business name (shown on your card)<input class="gl-b" maxlength="80" style="'+IN+'"></label>'
       +'<div style="margin:2px 0 4px">Beaches you guide on</div><input class="gl-s" placeholder="&#128269; Add any beach: type a beach or state name" autocomplete="off" style="'+IN+'"><div class="gl-sr"></div><div class="gl-list" style="max-height:170px;overflow:auto;margin:0 0 8px;padding:4px 6px;border:1px solid rgba(255,255,255,.15);border-radius:8px">'
@@ -553,7 +553,7 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
       +'<label>Email (never shown; your guide code is sent here when you\'re approved)<input class="gl-e" type="email" maxlength="120" autocapitalize="off" style="'+IN+'"></label>'
       +'<input class="gl-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">'
       +'<label style="display:block;margin:2px 0 10px"><input type="checkbox" class="gl-ok"> I run land-based shark trips on these beaches.</label>'
-      +'<div style="font-size:11.5px;color:rgba(255,255,255,.55);margin:0 0 10px">Listings are completely free through March 2027. After that, listings may move to a small monthly fee. We\u2019ll tell you before anything changes, and you can leave anytime with no charge.</div>'+'<button type="button" class="gl-send" style="font:inherit;font-weight:900;padding:9px 16px;border-radius:10px;border:0;color:#fff;cursor:pointer;background:linear-gradient(135deg,#ff2b2b,#ff6a00)">Send for review</button>'
+      +'<div style="font-size:11.5px;color:rgba(255,255,255,.55);margin:0 0 10px">Listings are completely free through May 2027. After that, listings may move to a small monthly fee. We\u2019ll tell you before anything changes, and you can leave anytime with no charge.</div>'+'<button type="button" class="gl-send" style="font:inherit;font-weight:900;padding:9px 16px;border-radius:10px;border:0;color:#fff;cursor:pointer;background:linear-gradient(135deg,#ff2b2b,#ff6a00)">Send for review</button>'
       +'<div class="gl-m" style="margin-top:8px;font-weight:700"></div></div>';
     /* search any beach in any state; picking one adds it to the checked list */
     var sIn=box.querySelector('.gl-s'),sR=box.querySelector('.gl-sr'),lst=box.querySelector('.gl-list');
