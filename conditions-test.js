@@ -496,7 +496,7 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
     load().then(function(J){if(!J||!J.charters||!window.SLMC_LAST||window.SLMC_LAST.beach!==beach||document.getElementById('slch'))return;
       var list=J.charters.filter(function(c){return (c.live||PV)&&(c.beaches||[]).indexOf(bid)>=0&&(/^https:\/\//.test(c.url||'')||String(c.phone||'').replace(/[^0-9]/g,'').length===10);});if(!list.length)return;
       var d=document.createElement('div');d.id='slch';d.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(110,231,255,.07);border:1px solid rgba(110,231,255,.3);font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.9)';
-      d.innerHTML='<div style="font-weight:900;font-size:20px;letter-spacing:.02em;color:#fff;margin-bottom:2px">&#129416; SharkBooker</div><div style="font-weight:900;color:#6ee7ff;margin-bottom:6px">&#127907; Book a local guide'+(PV&&!list.every(function(c){return c.live;})?' <span style="color:#ffb020;font-weight:800">(preview, hidden from everyone else)</span>':'')+'</div>'
+      d.innerHTML='<div style="font-weight:900;font-size:20px;letter-spacing:.02em;color:#fff;margin-bottom:2px">&#129416; Book the Bite</div><div style="font-weight:900;color:#6ee7ff;margin-bottom:6px">&#127907; Book a local guide'+(PV&&!list.every(function(c){return c.live;})?' <span style="color:#ffb020;font-weight:800">(preview, hidden from everyone else)</span>':'')+'</div>'
         +list.map(function(c){var hasU=/^https:\/\//.test(c.url||''),u=hasU?c.url+(c.url.indexOf('?')<0?'?':'&')+'utm_source=sharkleash&utm_medium=app&utm_campaign=guide_card':'';
           var img=/^https:\/\//.test(c.photo||'')?'<img src="'+E(c.photo)+'" alt="'+E(c.name)+' catch" loading="lazy" style="display:block;width:100%;max-width:280px;aspect-ratio:5/4;object-fit:cover;border-radius:10px;margin:2px 0 6px">':'',
             ph=img&&hasU?'<a href="'+E(u)+'" target="_blank" rel="noopener" data-c="'+E(c.id)+'">'+img+'</a>':img;
@@ -963,7 +963,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     window.scrollTo({top:t.getBoundingClientRect().top+window.pageYOffset-140,behavior:'smooth'});try{if(window.gtag)gtag('event','drop_plan_click',{beach:(window.SLMC_LAST||{}).beach||''});}catch(x){}});
 })();
 })();
-/* ===== SharkBooker: pick your night on the guide card (Dec 22, 2026, David). Reads the "next 7 evenings" Drop Score tiles already on the page,
+/* ===== Book the Bite: pick your night on the guide card (Dec 22, 2026, David). Reads the "next 7 evenings" Drop Score tiles already on the page,
    shows them as tappable nights inside the guide card (best night picked first), and each guide gets a request button for that night:
    text message with the night filled in when the guide has a phone, otherwise their site (the night is copied so it can be pasted).
    "Later date" chip: a calendar for any date past the 7 days; shows that week's typical Drop Score from the past seasons
@@ -1001,7 +1001,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(onL&&(!LATER||!LATER.t))return;
     var J=card.__guides||[];
     [].forEach.call(card.querySelectorAll('[data-g]'),function(g){var id=g.getAttribute('data-g'),c=null;J.forEach(function(z){if(z.id===id)c=z;});if(!c)return;
-      var tel=String(c.phone||'').replace(/[^0-9]/g,''),msg='Hi, I found you on SharkLeash (SharkBooker). Is '+nightText(x)+' open for a land-based shark trip'+(beach?' at '+beach:'')+'? '+(x.typ?'That week usually scores '+x.sc+' on the Drop Score.':'The Drop Score shows '+x.sc+' that night.');
+      var tel=String(c.phone||'').replace(/[^0-9]/g,''),msg='Hi, I found you on SharkLeash (Book the Bite). Is '+nightText(x)+' open for a land-based shark trip'+(beach?' at '+beach:'')+'? '+(x.typ?'That week usually scores '+x.sc+' on the Drop Score.':'The Drop Score shows '+x.sc+' that night.');
       var a=document.createElement('a');a.className='sbr';a.setAttribute('data-req',c.id);
       a.style.cssText='display:inline-block;margin:4px 0 6px;padding:7px 12px;border-radius:10px;font-weight:900;font-size:13.5px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#ff2b2b,#ff6a00)';
       if(tel.length===10){a.href='sms:+1'+tel+'?&body='+encodeURIComponent(msg);a.textContent='\ud83d\udcf1 Text them about '+nightText(x);}

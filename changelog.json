@@ -1,11 +1,12 @@
 {
   "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
-  "version": 74,
+  "version": 75,
   "date": "2026-12-22",
   "updates": [
     {
       "date": "2026-12-22",
       "notes": [
+        "Guide listings are now called Book the Bite. Check the score, then book the bite.",
         "Tides fixed at 75 beaches: they now read the ocean-side NOAA station instead of a lagoon, sound or creek (Melbourne Beach was showing 0.2 ft; the ocean side runs about 4 ft). The Drop Score's high-tide bonus uses the same fix.",
         "Android app 1.1 is out (update the app): add the SharkLeash widget to your home screen to see your beach's Drop Score at a glance.",
         "Android: long-press the app icon and tap \"Check the score\" to jump straight to your beach.",

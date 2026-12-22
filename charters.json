@@ -1,5 +1,5 @@
 {
- "note": "Book-a-guide cards on the conditions panel. A charter shows on the beaches listed (by beach id from shark-data.json), never on a beach with a localBan. live:false = hidden from everyone except phones in preview (open the page once with ?charters=1; ?charters=0 turns preview off). Optional: photo (https URL), phone (10 digits). url is optional when a phone is given (card then shows name, photo and call button). \"pin\": 1, 2, ... puts a guide first everywhere guides are listed (lowest first); the rest are A to Z. The first pinned guide's photo is the SharkBooker share image.",
+ "note": "Book-a-guide cards on the conditions panel. A charter shows on the beaches listed (by beach id from shark-data.json), never on a beach with a localBan. live:false = hidden from everyone except phones in preview (open the page once with ?charters=1; ?charters=0 turns preview off). Optional: photo (https URL), phone (10 digits). url is optional when a phone is given (card then shows name, photo and call button). \"pin\": 1, 2, ... puts a guide first everywhere guides are listed (lowest first); the rest are A to Z. The first pinned guide's photo is the Book the Bite share image.",
  "charters": [
   {
    "id": "gillikins",
