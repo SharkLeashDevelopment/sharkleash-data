@@ -1088,3 +1088,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   window.addEventListener('slmc:conditions',function(){SEL=null;LATER=null;});
   setInterval(draw,1000);
 })();
+/* ===== Dec 22 2026: count every App Store / Google Play tap on the app page (Android Get bar, badges, links) as app_store_tap {store, spot} ===== */
+(function(){if(window.__slAst)return;window.__slAst=1;document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href||'',st=/apps\.apple\.com|itunes\.apple\.com/.test(h)?'app_store':/play\.google\.com/.test(h)?'google_play':'';if(!st)return;var s=a.id||((a.closest('[id]')||{}).id)||'link';try{if(window.gtag)gtag('event','app_store_tap',{store:st,spot:s,page_kind:(window.Capacitor?'native_app':'app_page')});}catch(x){}},true);})();
