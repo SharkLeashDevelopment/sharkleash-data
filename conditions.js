@@ -528,11 +528,11 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
   function cur(){var L=window.SLMC_LAST,b=null;if(!L||!L.beach)return null;(FC_BEACH||[]).forEach(function(x){if(x.name+', '+x.state===L.beach)b=x;});return b&&!b.localBan?b:null;}
   var LN='color:#6ee7ff;font-weight:800;font-size:12.5px;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;font-family:inherit';
   function line(){return '<div class="slgl" style="margin:8px 0 0;font-size:12.5px;color:rgba(255,255,255,.6)">&#127907; Guide on this beach? <button type="button" class="slgl-go" style="'+LN+'">Get listed free &rarr;</button><div class="slgl-f"></div></div>';}
-  function place(){var b=cur();if(!b)return;var card=document.getElementById('slch'),solo=document.getElementById('slgl');
+  function place(last){var b=cur();if(!b)return;var card=document.getElementById('slch'),solo=document.getElementById('slgl');
     if(card){if(solo)solo.remove();if(!card.querySelector('.slgl'))card.insertAdjacentHTML('beforeend',line());}
     else if(!solo){var d=document.createElement('div');d.id='slgl';d.innerHTML=line();var at=document.getElementById('slmc-rule'),out=document.getElementById('slmc-out');
       if(at&&at.parentNode)at.parentNode.insertBefore(d,at.nextSibling);else if(out)out.appendChild(d);else return;}
-    if(OPEN){OPEN=false;var g=document.querySelector('.slgl-go');if(g){form(g.parentNode.querySelector('.slgl-f'));setTimeout(function(){g.scrollIntoView({behavior:'smooth',block:'center'});},300);}}}
+    if(OPEN&&(document.getElementById('slch')||last)){OPEN=false;var g=document.querySelector('.slgl-go');if(g){form(g.parentNode.querySelector('.slgl-f'));setTimeout(function(){g.scrollIntoView({behavior:'smooth',block:'center'});},300);}}}
   var IN='width:100%;box-sizing:border-box;font-size:16px;line-height:1.3;font-family:inherit;padding:8px 10px;margin:2px 0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff';
   function form(box){if(!box)return;if(box.innerHTML){box.innerHTML='';return;}var b=cur();if(!b)return;
     var near=(FC_BEACH||[]).filter(function(x){return !x.localBan;}).map(function(x){return [km(b.lat,b.lon,x.lat,x.lon),x];}).sort(function(p,r){return p[0]-r[0];}).slice(0,14);
@@ -581,7 +581,7 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
           else{s.disabled=false;s.textContent='Send for review';m.style.color='#ffb020';m.textContent=j&&j.error==='already sent'?'We already have your sign-up. Thanks!':'Couldn\u2019t send that. Check the boxes above and try again.';}})
         .catch(function(){s.disabled=false;s.textContent='Send for review';m.style.color='#ffb020';m.textContent='Couldn\u2019t send that. Try again later.';});};}
   document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('.slgl-go');if(g)form(g.parentNode.querySelector('.slgl-f'));});
-  window.addEventListener('slmc:conditions',function(){var old=document.getElementById('slgl');if(old)old.remove();[900,2500,5000,9000].forEach(function(t){setTimeout(place,t);});});
+  window.addEventListener('slmc:conditions',function(){var old=document.getElementById('slgl');if(old)old.remove();[900,2500,5000,9000].forEach(function(t){setTimeout(function(){place(t===9000);},t);});});
 })();
 /* ===== Rules on the table: pending rules that could change fishing at a beach (rules-watch.json in sharkleash-data).
    Only items with verified:true show (posted law / official agenda only); ?rules=1 once on a phone previews unverified ones (?rules=0 to stop).
