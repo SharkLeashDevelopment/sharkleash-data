@@ -550,7 +550,7 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
       +'<input class="gl-u" type="url" placeholder="Website (https://...)" maxlength="200" autocapitalize="off" style="'+IN+'">'
       +'<label>One line about your trips<input class="gl-l" maxlength="160" placeholder="e.g. Land-based shark trips from Melbourne to Sebastian. Gear included." style="'+IN+'"></label>'
       +'<label>Catch photo link (optional, https)<input class="gl-ph" type="url" maxlength="200" autocapitalize="off" style="'+IN+'"></label>'
-      +'<label>Email for questions (optional, never shown)<input class="gl-e" type="email" maxlength="120" autocapitalize="off" style="'+IN+'"></label>'
+      +'<label>Email (never shown; your guide code is sent here when you\'re approved)<input class="gl-e" type="email" maxlength="120" autocapitalize="off" style="'+IN+'"></label>'
       +'<input class="gl-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">'
       +'<label style="display:block;margin:2px 0 10px"><input type="checkbox" class="gl-ok"> I run land-based shark trips on these beaches.</label>'
       +'<div style="font-size:11.5px;color:rgba(255,255,255,.55);margin:0 0 10px">Listings are completely free through March 2027. After that, listings may move to a small monthly fee. We\u2019ll tell you before anything changes, and you can leave anytime with no charge.</div>'+'<button type="button" class="gl-send" style="font:inherit;font-weight:900;padding:9px 16px;border-radius:10px;border:0;color:#fff;cursor:pointer;background:linear-gradient(135deg,#ff2b2b,#ff6a00)">Send for review</button>'
@@ -569,6 +569,7 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
       var g={name:v('.gl-n'),business:v('.gl-b'),beaches:[].filter.call(box.querySelectorAll('.gl-x'),function(c){return c.checked;}).map(function(c){return c.value;}),
         phone:v('.gl-p'),ig:v('.gl-i'),url:v('.gl-u'),blurb:v('.gl-l'),photo:v('.gl-ph'),email:v('.gl-e')};
       var tel=g.phone.replace(/[^0-9]/g,'').replace(/^1(\d{10})$/,'$1'),err=!g.name?'Add your name.':!g.business?'Add your business name.':!g.beaches.length?'Check at least one beach.':
+        !/^[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}$/i.test(g.email)?'Add your email. Your guide code is sent there when you\'re approved.':
         !(tel.length===10||/^@?[A-Za-z0-9._]{2,30}$/.test(g.ig)||/^https:\/\//.test(g.url))?'Add a 10-digit phone, an Instagram handle, or a website starting with https://':
         (g.url&&!/^https:\/\//.test(g.url))?'The website needs to start with https://':(g.photo&&!/^https:\/\//.test(g.photo))?'The photo link needs to start with https://':
         glSpan(g.beaches)>200?'Those beaches are more than 200 miles apart. Pick the stretch of coast you actually fish (you can ask about more later).':g.beaches.length>25?'Pick up to 25 beaches.':
