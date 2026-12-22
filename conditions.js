@@ -524,6 +524,7 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
   /* widest distance in miles between any two picked beaches (rule: a guide's beaches must sit within 200 miles of each other) */
   function glSpan(ids){var pts=(FC_BEACH||[]).filter(function(x){return ids.indexOf(bidOf(x))>=0;}),m=0;
     pts.forEach(function(p){pts.forEach(function(r){var d=km(p.lat,p.lon,r.lat,r.lon)*0.621;if(d>m)m=d;});});return m;}
+  var GL_ST={ME:'Maine',NH:'New Hampshire',MA:'Massachusetts',RI:'Rhode Island',CT:'Connecticut',NY:'New York',NJ:'New Jersey',DE:'Delaware',MD:'Maryland',VA:'Virginia',NC:'North Carolina',SC:'South Carolina',GA:'Georgia',FL:'Florida',AL:'Alabama',MS:'Mississippi',LA:'Louisiana',TX:'Texas'};
   function bidOf(b){return b.id||(b.name+'-'+b.state).toLowerCase().replace(/[^a-z0-9]+/g,'-');}
   function cur(){var L=window.SLMC_LAST,b=null;if(!L||!L.beach)return null;(FC_BEACH||[]).forEach(function(x){if(x.name+', '+x.state===L.beach)b=x;});return b&&!b.localBan?b:null;}
   var LN='color:#6ee7ff;font-weight:800;font-size:12.5px;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;font-family:inherit';
@@ -541,7 +542,7 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
       +'<div style="font-size:12.5px;color:rgba(255,255,255,.7);margin-bottom:8px">Free through March 2027. Anglers on your beaches see your card and can text, DM or visit you with their night and its Drop Score already filled in. Every listing is checked before it goes live.</div>'
       +'<label>Your name<input class="gl-n" maxlength="60" style="'+IN+'"></label>'
       +'<label>Business name (shown on your card)<input class="gl-b" maxlength="80" style="'+IN+'"></label>'
-      +'<div style="margin:2px 0 4px">Beaches you guide on</div><input class="gl-s" placeholder="&#128269; Add any beach, any state (type a name)" autocomplete="off" style="'+IN+'"><div class="gl-sr"></div><div class="gl-list" style="max-height:170px;overflow:auto;margin:0 0 8px;padding:4px 6px;border:1px solid rgba(255,255,255,.15);border-radius:8px">'
+      +'<div style="margin:2px 0 4px">Beaches you guide on</div><input class="gl-s" placeholder="&#128269; Add any beach: type a beach or state name" autocomplete="off" style="'+IN+'"><div class="gl-sr"></div><div class="gl-list" style="max-height:170px;overflow:auto;margin:0 0 8px;padding:4px 6px;border:1px solid rgba(255,255,255,.15);border-radius:8px">'
       +near.map(function(p){var x=p[1];return '<label style="display:block;padding:3px 0"><input type="checkbox" class="gl-x" value="'+E(bidOf(x))+'"'+(x===b?' checked':'')+'> '+E(x.name)+', '+E(x.state)+'</label>';}).join('')+'</div>'
       +'<div style="margin:2px 0 4px">How anglers reach you (one is enough)</div>'
       +'<input class="gl-p" type="tel" inputmode="tel" placeholder="Phone for texts (10 digits)" maxlength="20" style="'+IN+'">'
@@ -558,7 +559,7 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
     var sIn=box.querySelector('.gl-s'),sR=box.querySelector('.gl-sr'),lst=box.querySelector('.gl-list');
     sIn.oninput=function(){var t=sIn.value.trim().toLowerCase();if(t.length<2){sR.innerHTML='';return;}
       var have={};[].forEach.call(lst.querySelectorAll('.gl-x'),function(c){have[c.value]=1;});
-      var hits=(FC_BEACH||[]).filter(function(x){return !x.localBan&&!have[bidOf(x)]&&(x.name+' '+x.state).toLowerCase().indexOf(t)>=0;}).slice(0,8);
+      var hits=(FC_BEACH||[]).filter(function(x){return !x.localBan&&!have[bidOf(x)]&&(x.name+' '+x.state+' '+(GL_ST[x.state]||'')).toLowerCase().indexOf(t)>=0;}).slice(0,12);
       sR.innerHTML=hits.length?hits.map(function(x){return '<button type="button" class="gl-add" data-id="'+E(bidOf(x))+'" data-n="'+E(x.name+', '+x.state)+'" style="display:block;width:100%;text-align:left;font:inherit;font-size:14px;padding:6px 8px;margin:0 0 4px;border-radius:8px;border:1px solid rgba(110,231,255,.3);background:rgba(110,231,255,.08);color:#fff;cursor:pointer">+ '+E(x.name)+', '+E(x.state)+'</button>';}).join(''):'<div style="font-size:12.5px;color:rgba(255,255,255,.6);margin:-4px 0 8px">No match. Try part of the name.</div>';};
     sR.onclick=function(e){var a=e.target.closest&&e.target.closest('.gl-add');if(!a)return;
       lst.insertAdjacentHTML('afterbegin','<label style="display:block;padding:3px 0"><input type="checkbox" class="gl-x" value="'+E(a.getAttribute('data-id'))+'" checked> '+E(a.getAttribute('data-n'))+'</label>');
