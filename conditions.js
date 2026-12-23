@@ -488,7 +488,7 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
     return of.apply(self,args);};})();
 /* ===== Book a local guide: charter cards from charters.json on the beaches each charter fishes. Hidden unless the charter is
    live:true, or this phone is in preview (?charters=1 once; ?charters=0 to stop). Never shown on a beach with a localBan. ===== */
-(function(){var q=location.search,PV=false;try{if(/[?&]charters=1(&|$)/.test(q))localStorage.setItem('sl_charters','1');if(/[?&]charters=0(&|$)/.test(q))localStorage.removeItem('sl_charters');PV=localStorage.getItem('sl_charters')==='1';}catch(e){}
+(function(){var q=location.search,PV=false,GQ=((/[?&]guide=([a-z0-9_-]{2,40})(&|$)/i.exec(q)||[])[1]||'').toLowerCase(),GDONE=false;try{if(/[?&]charters=1(&|$)/.test(q))localStorage.setItem('sl_charters','1');if(/[?&]charters=0(&|$)/.test(q))localStorage.removeItem('sl_charters');PV=localStorage.getItem('sl_charters')==='1';}catch(e){}
   var CH=null;function load(){if(!CH)CH=fetch('https://sharkleashdevelopment.github.io/sharkleash-data/charters.json?t='+Math.floor(Date.now()/3e5)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return CH;}
   function E(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function show(){var L=window.SLMC_LAST,old=document.getElementById('slch');if(old)old.remove();if(!L||!L.beach)return;
@@ -496,6 +496,8 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
     var bid=b.id||(b.name+'-'+b.state).toLowerCase().replace(/[^a-z0-9]+/g,'-'),beach=L.beach;
     load().then(function(J){if(!J||!J.charters||!window.SLMC_LAST||window.SLMC_LAST.beach!==beach||document.getElementById('slch'))return;
       var list=J.charters.filter(function(c){return (c.live||PV)&&(c.beaches||[]).indexOf(bid)>=0&&(/^https:\/\//.test(c.url||'')||/^https:\/\//.test(c.dm||'')||String(c.phone||'').replace(/[^0-9]/g,'').length===10);});list.sort(function(a,b){var pa=+a.pin>0?+a.pin:1e9,pb=+b.pin>0?+b.pin:1e9;return pa-pb||String(a.name).localeCompare(String(b.name));});if(!list.length)return;
+      /* Dec 23 2026 (David): guide links. ?b=<beach>&guide=<id> puts that guide's card first, highlights it and scrolls to it once. Everyone else sees the page unchanged. */
+      var GH=null;if(GQ&&!GDONE){list.forEach(function(c,i){if(String(c.id).toLowerCase()===GQ)GH=i;});if(GH!==null)list.unshift(list.splice(GH,1)[0]);}
       var d=document.createElement('div');d.id='slch';d.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(110,231,255,.07);border:1px solid rgba(110,231,255,.3);font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.9)';
       d.innerHTML='<div style="position:relative;height:120px;max-width:560px;border-radius:10px;overflow:hidden;margin:0 0 8px;background:#000 url(https://sharkleashdevelopment.github.io/sharkleash-data/tiger-banner.jpg) 60% 80%/cover"><div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.75),rgba(0,0,0,.1) 70%)"></div><div style="position:absolute;left:14px;bottom:10px;font-weight:900;font-size:28px;letter-spacing:-.01em;color:#fff;text-shadow:0 2px 6px #000">Book the Bite</div></div><div style="font-weight:900;color:#6ee7ff;margin-bottom:6px">&#127907; Book a local guide'+(PV&&!list.every(function(c){return c.live;})?' <span style="color:#ffb020;font-weight:800">(preview, hidden from everyone else)</span>':'')+'</div>'
         +list.map(function(c){var hasU=/^https:\/\//.test(c.url||''),u=hasU?c.url+(c.url.indexOf('?')<0?'?':'&')+'utm_source=sharkleash&utm_medium=app&utm_campaign=guide_card':'';
@@ -507,6 +509,7 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
         var a=e.target.closest&&e.target.closest('a[data-c]');if(a&&window.gtag)try{gtag('event','charter_click',{charter:a.getAttribute('data-c'),beach:beach});}catch(x){}});
       var at=document.getElementById('slmc-rule'),out=document.getElementById('slmc-out');
       if(at&&at.parentNode)at.parentNode.insertBefore(d,at.nextSibling);else if(out)out.appendChild(d);else return;
+      if(GH!==null){GDONE=true;var gc=d.querySelector('[data-g="'+list[0].id+'"]');if(gc){gc.style.cssText+=';padding:8px;border-radius:10px;border:2px solid #ffd54a;box-shadow:0 0 14px rgba(255,213,74,.45);background:rgba(255,213,74,.06)';setTimeout(function(){try{d.scrollIntoView({behavior:'smooth',block:'start'});}catch(x){}},400);}if(window.gtag)try{gtag('event','guide_link_open',{charter:list[0].id,beach:beach});}catch(x){}}
       if(window.gtag)try{gtag('event','charter_card_shown',{beach:beach,count:list.length,preview:PV});
         /* one charter_impression per guide on screen, so reports can show views per guide (custom dimension "charter") */
         list.forEach(function(c){gtag('event','charter_impression',{charter:c.id,beach:beach,preview:PV});});}catch(x){}});}
