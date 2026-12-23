@@ -264,7 +264,7 @@ function fcScore(st,lat,w,wv,wt,dp,mo,wp,wd,faces,rk,hiTide,ex){var b={};ex=ex||
   else b.sharks=Math.round(35*Math.min(1,sum/8));
   var d=dp?dp.d10:'';b.deep=dp&&dp.c==='i'?12:!d?7:d.charAt(0)==='+'||+d>800?2:+d<=150?15:Math.round(15-10*Math.min(1,(+d-150)/450));
   b.front=w&&w.front?5:0;b.tide=hiTide?5:0;var tot=Math.max(0,b.wind+b.waves+b.temp+b.sharks+(b.bait||0)+b.deep+b.front+b.tide+b.onshore+b.tidewind);
-  if(w&&(w.avg>=25||(w.gust!=null&&w.gust>=35))){b.nofly=1;tot=Math.min(tot,40);}if(we!=null&&we>6){b.rough=1;tot=Math.min(tot,40);}if(!tgt){b.notarget=1;tot=Math.min(tot,FC_NOTGT_CAP);}return {tot:tot,b:b};}
+  if(w&&(w.avg>=25||(w.gust!=null&&w.gust>=35))){b.nofly=1;tot=Math.min(tot,40);}if(we!=null&&we>5.5){var rc=we>=6.5?40:Math.round(100-60*(we-5.5)/1);if(rc<tot){b.rough=1;tot=rc;}}if(!tgt){b.notarget=1;tot=Math.min(tot,FC_NOTGT_CAP);}return {tot:tot,b:b};}
 function fcNearBeach(lat,lon){var b=null,bd=1e9;FC_BEACH.forEach(function(x){var d=km(lat,lon,x.lat,x.lon);if(d<bd){bd=d;b=x;}});return bd<=15?b:null;}
 function fcDeep(b){if(!b||!b.depth)return null;var d=b.depth,C={high:'h',medium:'m',low:'l',inlet:'i'};return {d10:d.to10ftYd==null?'':String(d.to10ftYd).replace(/^>\s*/,'+'),c:C[d.confidence]||'m'};}
 function fcBB(){if(!FC_BBP)FC_BBP=fetch('https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/best-beaches.json?t='+Math.floor(Date.now()/3e5)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return FC_BBP;}
