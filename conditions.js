@@ -760,7 +760,7 @@ h+='<div class="tile"><div class="lab">Water temp'+(wt?' <span style="color:'+(w
 h+=tideTile(t,lat,lon);
 /* Dec 18 2026 (David: "below the tides... bars end at a distance"): where sandbars usually end, from shark-data depth.barsYd. Only for the beach itself (within 5 km). */
 var BN=BM.near,BY=BN&&BN.depth&&BN.depth.barsYd&&km(lat,lon,BN.lat,BN.lon)<5?BN.depth.barsYd:0;
-if(BY)h+='<div class="tile"><div class="lab">Sandbars end</div><div class="big">~'+Number(BY).toLocaleString()+'<span style="font-size:16px">yd</span></div><div class="small">Usual outer edge of the bars here; past that the bottom stays put. Big storm years push them farther.</div></div>';
+if(BY)h+='<div class="tile"><div class="lab">Sandbars end</div><div class="big">~'+Number(BY).toLocaleString()+'<span style="font-size:16px">yd</span></div><div class="small">Usual outer edge of the bars here; past that the bottom stays put. Big storm years push them farther.</div><button type="button" class="slbars" data-yd="'+Number(BY)+'" aria-haspopup="dialog" style="display:block;margin:4px 0 0;padding:10px 0;min-height:44px;background:none;border:none;color:#6ee7ff;font:inherit;font-size:13.5px;font-weight:700;text-align:left;cursor:pointer">How we got this ›</button></div>';
 var mo=moon(new Date()),spring=Math.min(mo.age,Math.abs(mo.age-mo.syn/2),mo.syn-mo.age)<2.5;
 var RC={Low:['#2ecc71','🟢'],Moderate:['#ffb020','🟡'],High:['#ff4444','🔴']},rk=rc&&rc.risk&&RC[rc.risk]?rc.risk:null;
 h+='<div class="tile"><div class="lab">Rip current risk</div>'+(rk?'<div class="big" style="color:'+RC[rk][0]+'">'+RC[rk][1]+' '+rk+'</div><div class="small">'+esc(rc.src)+(rc.old?' · may be out of date':'')+'</div>':'<div class="big">--</div><div class="small">'+(rc&&rc.src?esc(rc.src):'No NWS surf forecast for this spot right now (many offices only issue it in beach season)')+'</div>')+'</div>';
@@ -1171,3 +1171,32 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 /* ===== Dec 22 2026: count every App Store / Google Play tap on the app page (Android Get bar, badges, links) as app_store_tap {store, spot} ===== */
 (function(){if(window.__slAst)return;window.__slAst=1;document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href||'',st=/apps\.apple\.com|itunes\.apple\.com/.test(h)?'app_store':/play\.google\.com/.test(h)?'google_play':'';if(!st)return;var s=a.id||((a.closest('[id]')||{}).id)||'link';try{if(window.gtag)gtag('event','app_store_tap',{store:st,spot:s,page_kind:(window.Capacitor?'native_app':'app_page')});}catch(x){}},true);})();
+/* ===== Dec 25 2026 (David): tap "How we got this" on the Sandbars end tile for a small panel: where the number comes from, plus links to the Army Corps and NOAA pages.
+   Duck, NC check: our formula says 485 yd (shark-data depth.barsYd), the Army Corps surveys there measured 503 yd. ===== */
+(function(){if(window.__slBars)return;window.__slBars=1;
+function link(u,k,tx){return '<a href="'+u+'" data-src="'+k+'" target="_blank" rel="noopener" style="display:flex;align-items:center;min-height:44px;color:#6ee7ff;font-size:14.5px;font-weight:700;text-decoration:none">'+tx+' ↗</a>';}
+function open(btn){
+  var yd=Number(btn.getAttribute('data-yd'));if(!yd)return;
+  var old=document.getElementById('slbarsd');if(old)old.remove();
+  var bg=document.createElement('div');bg.id='slbarsd';
+  bg.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box';
+  var P='<p style="margin:0 0 10px;font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.85)">';
+  bg.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="slbarst" style="position:relative;width:100%;max-width:440px;max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box;padding:18px 18px 10px;border-radius:18px;border:1px solid rgba(110,231,255,.5);background:linear-gradient(135deg,#07202c,#1a0f14);box-shadow:0 12px 40px rgba(0,0,0,.6);color:#fff;text-align:left;font-family:-apple-system,Segoe UI,Arial,sans-serif">'+
+    '<button type="button" class="x" aria-label="Close" style="position:absolute;top:4px;right:4px;width:44px;height:44px;background:none;border:none;color:rgba(255,255,255,.7);font-size:20px;line-height:1;cursor:pointer">✕</button>'+
+    '<div id="slbarst" style="font-size:19px;font-weight:900;line-height:1.25;padding-right:36px;margin-bottom:10px">How we got ~'+yd.toLocaleString()+' yards</div>'+
+    P+'We took 46 years of Army Corps wave records (1980–2025) and worked out how deep the biggest waves in a typical year move sand here.</p>'+
+    P+'Then we used NOAA’s seafloor map to find how far out the bottom reaches that depth. Sandbars usually stay inside that line.</p>'+
+    P+'<b style="color:#fff">How close is it?</b> At Duck, NC, where the Army Corps surveys the real bottom, we got 485 yards. They measured 503.</p>'+
+    P+'It’s a guide, not a survey. Bars move, and big storm years push them farther.</p>'+
+    '<div style="border-top:1px solid rgba(255,255,255,.15);padding-top:4px">'+link('https://cirp.usace.army.mil/products/depth-of-closure.php','army_corps','Army Corps: how deep waves move sand')+link('https://www.ncei.noaa.gov/maps/bathymetry/','noaa','NOAA: seafloor map')+'</div></div>';
+  document.body.appendChild(bg);var x=bg.querySelector('.x'),L=window.SLMC_LAST||{};x.focus();
+  function ga(n,o){try{if(window.gtag)gtag('event',n,Object.assign({beach:L.beach||''},o||{}));}catch(e){}}
+  function close(){document.removeEventListener('keydown',key,true);bg.remove();if(document.contains(btn))btn.focus();}
+  function key(e){if(e.key==='Escape'){e.preventDefault();close();return;}
+    if(e.key==='Tab'){var F=bg.querySelectorAll('button,a'),a=F[0],z=F[F.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}}
+  document.addEventListener('keydown',key,true);
+  bg.addEventListener('click',function(e){if(e.target===bg||e.target===x){close();return;}var a=e.target.closest&&e.target.closest('a[data-src]');if(a)ga('sandbar_source_click',{source:a.getAttribute('data-src')});});
+  ga('sandbar_info_open');
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.slbars');if(b)open(b);});
+})();
