@@ -27,7 +27,7 @@ var STN={ME:'Maine',NH:'New Hampshire',MA:'Massachusetts',RI:'Rhode Island',CT:'
 /* Remembers the last beach on this phone so the picker opens there next time */
 var SRC='list',NOMEM=false;
 function memBeach(n){if(NOMEM)return;try{localStorage.setItem('slmc_beach',n);}catch(e){}}
-function lastBeach(){try{var n=localStorage.getItem('slmc_beach');if(!n)return -1;for(var i=0;i<SPOTS.length;i++)if(SPOTS[i][0]===n)return i;}catch(e){}return -1;}
+/* ?b=<beach> (shared links) or ?alert=<beach> (alert taps; no "a buddy sent you" card): open that beach. Matches "Name, ST" or just "Name", any case. Dec 19 2026 */ function urlBeach(){try{var u=new URLSearchParams(location.search),q=u.get('alert')||u.get('b');if(!q)return -1;q=q.trim().toLowerCase();for(var i=0;i<SPOTS.length;i++){var n=String(SPOTS[i][0]).toLowerCase();var sl=n.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');if(n===q||n.replace(/,\s*[a-z]{2}$/,'')===q||sl===q||sl.replace(/-[a-z]{2}$/,'')===q)return i;}}catch(e){}return -1;} function lastBeach(){try{var q=urlBeach();if(q>=0){memBeach(SPOTS[q][0]);return q;}var n=localStorage.getItem('slmc_beach');if(!n)return -1;for(var i=0;i<SPOTS.length;i++)if(SPOTS[i][0]===n)return i;}catch(e){}return -1;}
 function spotSt(s){var m=/,\s*([A-Z]{2})$/.exec(s[0]);return m?m[1]:'';}
 var STATES=[];
 var stSel;
@@ -46,7 +46,8 @@ function km(a,b,c,d){var r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/
    the nearest listed station (tide-stations.json) within 30 km, else the nearest other NOAA prediction station within 30 km, else the nearest station of either kind. */
 var ST_LIST=[],ST_NOAA=[];
 function nearIn(L,lat,lon){var best=null,bd=1e9;for(var i=0;i<L.length;i++){var d=km(lat,lon,L[i][2],L[i][3]);if(d<bd){bd=d;best=L[i];}}return [best,bd];}
-function nearest(lat,lon){if(!ST_LIST.length)return nearIn(ST,lat,lon);var a=nearIn(ST_LIST,lat,lon);if(a[0]&&a[1]<=30)return a;var b=nearIn(ST_NOAA,lat,lon);if(b[0]&&b[1]<=30)return b;return b[0]&&b[1]<a[1]?b:a;}
+/* Dec 22 2026: ocean-side stations. The nearest station is sometimes inside a lagoon, sound or creek (Melbourne Beach was reading the Indian River: 0.2 ft, hours off). tide-stations.json "beaches" names the open-coast station for those beaches; the app, the scoring job and the beach pages all read it. A GPS fix within 2 km of one of those beaches uses it too. */
+var ST_BEACH={};function nearest(lat,lon,label){var o=label&&ST_BEACH[label];if(!o&&!label&&SPOTS.length){var bk=null,bd2=2;SPOTS.forEach(function(s){if(!ST_BEACH[s[0]])return;var d=km(lat,lon,s[1],s[2]);if(d<bd2){bd2=d;bk=s[0];}});if(bk)o=ST_BEACH[bk];}if(o)return [o,km(lat,lon,o[2],o[3])];if(!ST_LIST.length)return nearIn(ST,lat,lon);var a=nearIn(ST_LIST,lat,lon);if(a[0]&&a[1]<=30)return a;var b=nearIn(ST_NOAA,lat,lon);if(b[0]&&b[1]<=30)return b;return b[0]&&b[1]<a[1]?b:a;}
 function ymd(d){return d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2);}
 function fmtT(s){var p=s.split(/[- :]/),h=+p[3],m=p[4],ap=h>=12?'PM':'AM',h12=h%12||12;var d=new Date(+p[0],p[1]-1,+p[2]),t=new Date();var day=(d.toDateString()===t.toDateString())?'Today':(d.getDate()===new Date(t.getTime()+864e5).getDate()?'Tomorrow':d.toLocaleDateString(undefined,{weekday:'short'}));return {t:h12+':'+m+' '+ap,day:day,date:new Date(+p[0],p[1]-1,+p[2],h,+m)};}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
@@ -234,7 +235,7 @@ function arrowSVG(dir){var i=DIRS.indexOf(dir);var deg=i<0?0:i*22.5+180;return '
 
 /* ===== 7-evening outlook: same scoring as Best Beaches (wind, surf, water temp, sharks running, deep water, front) ===== */
 var FC_SPM={},FC_BEACH=[],FC_BBP=null,FC_DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
-var FC_SPX={sk:[70,88],bn:[70,88],sb:[58,82],st:[55,76],du:[62,80],bt:[68,86],sp:[68,86],sn:[66,88],bo:[68,90],ft:[70,88],bu:[70,92],le:[70,90],ti:[72,90],nu:[72,90],sh:[72,88],gh:[72,88],sm:[50,72],sd:[40,64]};
+var FC_SPX={sk:[70,88],bn:[70,88],sb:[58,82],st:[55,76],du:[62,80],bt:[68,86],sp:[68,86],sn:[66,88],bo:[68,90],ft:[70,88],bu:[70,92],le:[70,90],ti:[72,90],nu:[72,90],sh:[72,88],gh:[72,88],sm:[50,72],sd:[40,64],wh:[54,75]};
 var FC_ROWS=null,FC_REG={};function fcLv(code,st,mo,lat){var rows=FC_ROWS||FC_SPM[st]||[];for(var i=0;i<rows.length;i++)if(rows[i][0]===code){var P=rows[i][1];if(code==='bu'&&st==='FL'&&lat<27.6)P='222333333222';return +P.charAt(mo);}return 0;}
 /* Dec 3 2026: same wave math as the nightly Drop Score job. Long-period swell (over 9 s) counts as taller by (period/9)^0.4, the breaker-height rule (Komar & Gaylord);
    a swell running along the beach or from behind it counts less (head-on 1, side-on 0.6, from behind 0.4); short chop under 5 s at 2 ft+ is -2. */
@@ -243,7 +244,7 @@ function fcDirF(from,faces){if(from==null||isNaN(from)||faces==null)return 1;var
 var FC_BAIT={};
 /* Dec 4 2026: only land-based targets count (same list as the nightly job); no target running at all (even occasional) at this water temp caps the score at 50 */
 /* Dec 7 2026: dusky counts too; tiger gets full points from 75 to 84 F, half points at the edges of its range (same as the nightly job) */
-var FC_TGT=['bt','sp','bu','ti','le','gh','sh','sb','st','nu','du'],FC_NOTGT_CAP=50,FC_PREF={ti:[75,84]};
+var FC_TGT=['bt','sp','bu','ti','le','gh','sh','sb','st','nu','du','wh'],FC_NOTGT_CAP=50,FC_PREF={ti:[75,84]};
 function fcPrefF(c,wt,t){var p=FC_PREF[c];if(!p||wt==null||(wt>=p[0]&&wt<=p[1]))return 1;return wt<p[0]?1-0.5*Math.min(1,(p[0]-wt)/Math.max(1,p[0]-t[0])):1-0.5*Math.min(1,(wt-p[1])/Math.max(1,t[1]-p[1]));}
 /* Dec 13 2026: same as the nightly job: gusts (scored wind = average + half the gap up to the gusts), onshore wind (up to -14 at 16 mph+ straight onshore)
    and wind against the tide (incoming tide with wind blowing off the land, every beach; up to -5). Gusts of 35 mph+ count as too windy to fly. */
@@ -263,7 +264,7 @@ function fcScore(st,lat,w,wv,wt,dp,mo,wp,wd,faces,rk,hiTide,ex){var b={};ex=ex||
   else b.sharks=Math.round(35*Math.min(1,sum/8));
   var d=dp?dp.d10:'';b.deep=dp&&dp.c==='i'?12:!d?7:d.charAt(0)==='+'||+d>800?2:+d<=150?15:Math.round(15-10*Math.min(1,(+d-150)/450));
   b.front=w&&w.front?5:0;b.tide=hiTide?5:0;var tot=Math.max(0,b.wind+b.waves+b.temp+b.sharks+(b.bait||0)+b.deep+b.front+b.tide+b.onshore+b.tidewind);
-  if(w&&(w.avg>=25||(w.gust!=null&&w.gust>=35))){b.nofly=1;tot=Math.min(tot,40);}if(we!=null&&we>6){b.rough=1;tot=Math.min(tot,40);}if(!tgt){b.notarget=1;tot=Math.min(tot,FC_NOTGT_CAP);}return {tot:tot,b:b};}
+  if(w&&(w.avg>=25||(w.gust!=null&&w.gust>=35))){b.nofly=1;tot=Math.min(tot,40);}if(we!=null&&we>5.5){var rc=we>=6.5?40:Math.round(100-60*(we-5.5)/1);if(rc<tot){b.rough=1;tot=rc;}}if(!tgt){b.notarget=1;tot=Math.min(tot,FC_NOTGT_CAP);}return {tot:tot,b:b};}
 function fcNearBeach(lat,lon){var b=null,bd=1e9;FC_BEACH.forEach(function(x){var d=km(lat,lon,x.lat,x.lon);if(d<bd){bd=d;b=x;}});return bd<=15?b:null;}
 function fcDeep(b){if(!b||!b.depth)return null;var d=b.depth,C={high:'h',medium:'m',low:'l',inlet:'i'};return {d10:d.to10ftYd==null?'':String(d.to10ftYd).replace(/^>\s*/,'+'),c:C[d.confidence]||'m'};}
 function fcBB(){if(!FC_BBP)FC_BBP=fetch('https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/best-beaches.json?t='+Math.floor(Date.now()/3e5)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return FC_BBP;}
@@ -348,7 +349,7 @@ function pastCalc(p,now){if(!p||!p.days)return null;var D=p.days,md=('0'+(now.ge
   +'#slmc .ph h4{margin:12px 0 6px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.12em;color:#ff4444}';
   document.head.appendChild(s);})();
 function pastPanel(key,id){
-  if(!key||BAN_NOW||!out)return;
+  if(!key||!out)return; /* Dec 16 2026: past years show on banned beaches too */
   var box=document.createElement('div');box.className='fc ph';box.innerHTML='<p class="msg"><i class="sp"></i>Loading past years…</p>';
   var rig=out.querySelector('.rig');if(rig)out.insertBefore(box,rig);else out.appendChild(box);
   pastGet(id||pastSlug(key)).then(function(p){if(!box.isConnected)return;var c=pastCalc(p,new Date());if(!c||!c.of){box.remove();return;}
@@ -389,7 +390,7 @@ function pastPanel(key,id){
 function banOn(b){if(!b||!b.localBan)return false;var m=b.banMonths;if(!m||!m.length)return true;var mo=+new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:'America/New_York'}).format(new Date());return m.indexOf(mo)>=0;}
 var BAN_NOW=null,SEAS_NOW=null;function banNear(lat,lon,label){SEAS_NOW=null;var b=null;if(label)FC_BEACH.forEach(function(x){if(x.name+', '+x.state===label)b=x;});
   if(!b){var bd=1e9,nb=null;FC_BEACH.forEach(function(x){var d=km(lat,lon,x.lat,x.lon);if(d<bd){bd=d;nb=x;}});if(nb&&bd<=8)b=nb;else return null;}
-  if(!b||!b.localBan)return null;var r={name:b.name,rule:b.localBan,exact:!!label};if(!banOn(b)){SEAS_NOW=r;return null;}return r;}
+  if(!b||!b.localBan)return null;var r={name:b.name,rule:b.localBan,exact:!!label,partial:!!b.partialBan};if(!banOn(b)){SEAS_NOW=r;return null;}return r;}
 function bbRank(bb,bm){if(!bb||!bm)return null;var BANF=function(x){return /shark fishing banned/i.test(x.flag||'');};if(BANF(bm)||bm.redtide)return {out:BANF(bm)?bm.flag.replace(/\s*\(.*\)\s*$/,''):'red tide reported '+bm.redtide.mi+' mi away'};var rv=function(x){return x.raw!=null?x.raw:x.score;};
   var ok=(bb.beaches||[]).filter(function(x){return !BANF(x)&&!x.redtide&&rv(x)!=null;}).sort(function(a,b){return rv(b)-rv(a);}),i=ok.indexOf(bm);return i<0?null:{n:i+1,of:ok.length};}
 function bbMatch(lat,lon,label,bb){var near=null;if(label)FC_BEACH.forEach(function(x){if(x.name+', '+x.state===label)near=x;});if(!near)near=fcNearBeach(lat,lon);
@@ -487,14 +488,16 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
     return of.apply(self,args);};})();
 /* ===== Book a local guide: charter cards from charters.json on the beaches each charter fishes. Hidden unless the charter is
    live:true, or this phone is in preview (?charters=1 once; ?charters=0 to stop). Never shown on a beach with a localBan. ===== */
-(function(){var q=location.search,PV=false;try{if(/[?&]charters=1(&|$)/.test(q))localStorage.setItem('sl_charters','1');if(/[?&]charters=0(&|$)/.test(q))localStorage.removeItem('sl_charters');PV=localStorage.getItem('sl_charters')==='1';}catch(e){}
+(function(){var q=location.search,PV=false,GQ=((/[?&]guide=([a-z0-9_-]{2,40})(&|$)/i.exec(q)||[])[1]||'').toLowerCase(),GDONE=false;try{if(/[?&]charters=1(&|$)/.test(q))localStorage.setItem('sl_charters','1');if(/[?&]charters=0(&|$)/.test(q))localStorage.removeItem('sl_charters');PV=localStorage.getItem('sl_charters')==='1';}catch(e){}
   var CH=null;function load(){if(!CH)CH=fetch('https://sharkleashdevelopment.github.io/sharkleash-data/charters.json?t='+Math.floor(Date.now()/3e5)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return CH;}
   function E(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function show(){var L=window.SLMC_LAST,old=document.getElementById('slch');if(old)old.remove();if(!L||!L.beach)return;
     var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+', '+x.state===L.beach)b=x;});if(!b||b.localBan)return;
     var bid=b.id||(b.name+'-'+b.state).toLowerCase().replace(/[^a-z0-9]+/g,'-'),beach=L.beach;
     load().then(function(J){if(!J||!J.charters||!window.SLMC_LAST||window.SLMC_LAST.beach!==beach||document.getElementById('slch'))return;
-      var list=J.charters.filter(function(c){return (c.live||PV)&&(c.beaches||[]).indexOf(bid)>=0&&(/^https:\/\//.test(c.url||'')||String(c.phone||'').replace(/[^0-9]/g,'').length===10);});if(!list.length)return;
+      var list=J.charters.filter(function(c){return (c.live||PV)&&(c.beaches||[]).indexOf(bid)>=0&&(/^https:\/\//.test(c.url||'')||/^https:\/\//.test(c.dm||'')||String(c.phone||'').replace(/[^0-9]/g,'').length===10);});list.sort(function(a,b){var pa=+a.pin>0?+a.pin:1e9,pb=+b.pin>0?+b.pin:1e9;return pa-pb||String(a.name).localeCompare(String(b.name));});if(!list.length)return;
+      /* Dec 23 2026 (David): guide links. ?b=<beach>&guide=<id> puts that guide's card first, highlights it and scrolls to it once. Everyone else sees the page unchanged. */
+      var GH=null;if(GQ&&!GDONE){list.forEach(function(c,i){if(String(c.id).toLowerCase()===GQ)GH=i;});if(GH!==null)list.unshift(list.splice(GH,1)[0]);}
       var d=document.createElement('div');d.id='slch';d.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(110,231,255,.07);border:1px solid rgba(110,231,255,.3);font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.9)';
       d.innerHTML='<div style="position:relative;height:120px;max-width:560px;border-radius:10px;overflow:hidden;margin:0 0 8px;background:#000 url(https://sharkleashdevelopment.github.io/sharkleash-data/tiger-banner.jpg) 60% 80%/cover"><div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.75),rgba(0,0,0,.1) 70%)"></div><div style="position:absolute;left:14px;bottom:10px;font-weight:900;font-size:28px;letter-spacing:-.01em;color:#fff;text-shadow:0 2px 6px #000">Book the Bite</div></div><div style="font-weight:900;color:#6ee7ff;margin-bottom:6px">&#127907; Book a local guide'+(PV&&!list.every(function(c){return c.live;})?' <span style="color:#ffb020;font-weight:800">(preview, hidden from everyone else)</span>':'')+'</div>'
         +list.map(function(c){var hasU=/^https:\/\//.test(c.url||''),u=hasU?c.url+(c.url.indexOf('?')<0?'?':'&')+'utm_source=sharkleash&utm_medium=app&utm_campaign=guide_card':'';
@@ -506,10 +509,85 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
         var a=e.target.closest&&e.target.closest('a[data-c]');if(a&&window.gtag)try{gtag('event','charter_click',{charter:a.getAttribute('data-c'),beach:beach});}catch(x){}});
       var at=document.getElementById('slmc-rule'),out=document.getElementById('slmc-out');
       if(at&&at.parentNode)at.parentNode.insertBefore(d,at.nextSibling);else if(out)out.appendChild(d);else return;
+      if(GH!==null){GDONE=true;var gc=d.querySelector('[data-g="'+list[0].id+'"]');if(gc){gc.style.cssText+=';padding:8px;border-radius:10px;border:2px solid #ffd54a;box-shadow:0 0 14px rgba(255,213,74,.45);background:rgba(255,213,74,.06)';setTimeout(function(){try{d.scrollIntoView({behavior:'smooth',block:'start'});}catch(x){}},400);}if(window.gtag)try{gtag('event','guide_link_open',{charter:list[0].id,beach:beach});}catch(x){}}
       if(window.gtag)try{gtag('event','charter_card_shown',{beach:beach,count:list.length,preview:PV});
         /* one charter_impression per guide on screen, so reports can show views per guide (custom dimension "charter") */
         list.forEach(function(c){gtag('event','charter_impression',{charter:c.id,beach:beach,preview:PV});});}catch(x){}});}
   window.addEventListener('slmc:conditions',function(){setTimeout(show,500);});})();
+/* ===== Book the Bite: "Get listed free" for guides (Dec 22, 2026, David). One quiet line at the bottom of the guide card
+   (or by itself on beaches with no guide yet). Tapping it opens a short form; it posts to the Reports script (type guide_signup),
+   David gets an email with a one-tap Approve, and an hourly GitHub Action (guides-sync.yml) adds approved guides to charters.json.
+   Nothing is public until David approves. ?getlisted=1 opens the form (links from DMs and the beach pages).
+   GL_LIVE=true (Dec 22 2026, David's yes after his end-to-end test): everyone sees it. ===== */
+(function(){var GL_LIVE=true,PVW=false,q=location.search;
+  try{if(/[?&]getlisted=preview(&|$)/.test(q))localStorage.setItem('sl_glpv','1');if(/[?&]getlisted=off(&|$)/.test(q))localStorage.removeItem('sl_glpv');PVW=localStorage.getItem('sl_glpv')==='1';}catch(e){}
+  if(!GL_LIVE&&!PVW)return;
+  var OPEN=/[?&]getlisted=(1|preview)(&|$)/.test(q);
+  function E(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  /* widest distance in miles between any two picked beaches (rule: a guide's beaches must sit within 200 miles of each other) */
+  function glSpan(ids){var pts=(FC_BEACH||[]).filter(function(x){return ids.indexOf(bidOf(x))>=0;}),m=0;
+    pts.forEach(function(p){pts.forEach(function(r){var d=km(p.lat,p.lon,r.lat,r.lon)*0.621;if(d>m)m=d;});});return m;}
+  var GL_ST={ME:'Maine',NH:'New Hampshire',MA:'Massachusetts',RI:'Rhode Island',CT:'Connecticut',NY:'New York',NJ:'New Jersey',DE:'Delaware',MD:'Maryland',VA:'Virginia',NC:'North Carolina',SC:'South Carolina',GA:'Georgia',FL:'Florida',AL:'Alabama',MS:'Mississippi',LA:'Louisiana',TX:'Texas'};
+  function bidOf(b){return b.id||(b.name+'-'+b.state).toLowerCase().replace(/[^a-z0-9]+/g,'-');}
+  function cur(){var L=window.SLMC_LAST,b=null;if(!L||!L.beach)return null;(FC_BEACH||[]).forEach(function(x){if(x.name+', '+x.state===L.beach)b=x;});return b&&!b.localBan?b:null;}
+  var LN='color:#6ee7ff;font-weight:800;font-size:12.5px;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;font-family:inherit';
+  function line(){return '<div class="slgl" style="margin:8px 0 0;font-size:12.5px;color:rgba(255,255,255,.6)">&#127907; Guide on this beach? <button type="button" class="slgl-go" style="'+LN+'">Get listed free &rarr;</button><div class="slgl-f"></div></div>';}
+  function place(last){var b=cur();if(!b)return;var card=document.getElementById('slch'),solo=document.getElementById('slgl');
+    if(card){if(solo)solo.remove();if(!card.querySelector('.slgl'))card.insertAdjacentHTML('beforeend',line());}
+    else if(!solo){var d=document.createElement('div');d.id='slgl';d.innerHTML=line();var at=document.getElementById('slmc-rule'),out=document.getElementById('slmc-out');
+      if(at&&at.parentNode)at.parentNode.insertBefore(d,at.nextSibling);else if(out)out.appendChild(d);else return;}
+    if(OPEN&&(document.getElementById('slch')||last)){OPEN=false;var g=document.querySelector('.slgl-go');if(g){form(g.parentNode.querySelector('.slgl-f'));setTimeout(function(){g.scrollIntoView({behavior:'smooth',block:'center'});},300);}}}
+  var IN='width:100%;box-sizing:border-box;font-size:16px;line-height:1.3;font-family:inherit;padding:8px 10px;margin:2px 0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff';
+  function form(box){if(!box)return;if(box.innerHTML){box.innerHTML='';return;}var b=cur();if(!b)return;
+    var near=(FC_BEACH||[]).filter(function(x){return !x.localBan;}).map(function(x){return [km(b.lat,b.lon,x.lat,x.lon),x];}).sort(function(p,r){return p[0]-r[0];}).slice(0,14);
+    box.innerHTML='<div style="margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(110,231,255,.25);color:rgba(255,255,255,.9);font-size:13.5px">'
+      +'<div style="font-weight:900;color:#fff;margin-bottom:4px">Get your guide service on Book the Bite</div>'
+      +'<div style="font-size:12.5px;color:rgba(255,255,255,.7);margin-bottom:8px">Free through May 2027. Anglers on your beaches see your card and can text, DM or visit you with their night and its Drop Score already filled in. Every listing is checked before it goes live.</div>'
+      +'<label>Your name<input class="gl-n" maxlength="60" style="'+IN+'"></label>'
+      +'<label>Business name (shown on your card)<input class="gl-b" maxlength="80" style="'+IN+'"></label>'
+      +'<div style="margin:2px 0 4px">Beaches you guide on</div><input class="gl-s" placeholder="&#128269; Add any beach: type a beach or state name" autocomplete="off" style="'+IN+'"><div class="gl-sr"></div><div class="gl-list" style="max-height:170px;overflow:auto;margin:0 0 8px;padding:4px 6px;border:1px solid rgba(255,255,255,.15);border-radius:8px">'
+      +near.map(function(p){var x=p[1];return '<label style="display:block;padding:3px 0"><input type="checkbox" class="gl-x" value="'+E(bidOf(x))+'"'+(x===b?' checked':'')+'> '+E(x.name)+', '+E(x.state)+'</label>';}).join('')+'</div>'
+      +'<div style="margin:2px 0 4px">How anglers reach you (one is enough)</div>'
+      +'<input class="gl-p" type="tel" inputmode="tel" placeholder="Phone for texts (10 digits)" maxlength="20" style="'+IN+'">'
+      +'<input class="gl-i" placeholder="Instagram @handle (for DMs)" maxlength="40" autocapitalize="off" style="'+IN+'">'
+      +'<input class="gl-u" type="url" placeholder="Website (https://...)" maxlength="200" autocapitalize="off" style="'+IN+'">'
+      +'<label>One line about your trips<input class="gl-l" maxlength="160" placeholder="e.g. Land-based shark trips from Melbourne to Sebastian. Gear included." style="'+IN+'"></label>'
+      +'<label>Catch photo link (optional, https)<input class="gl-ph" type="url" maxlength="200" autocapitalize="off" style="'+IN+'"></label>'
+      +'<label>Email (never shown; your guide code is sent here when you\'re approved)<input class="gl-e" type="email" maxlength="120" autocapitalize="off" style="'+IN+'"></label>'
+      +'<input class="gl-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">'
+      +'<label style="display:block;margin:2px 0 10px"><input type="checkbox" class="gl-ok"> I run land-based shark trips on these beaches.</label>'
+      +'<div style="font-size:11.5px;color:rgba(255,255,255,.55);margin:0 0 10px">Listings are completely free through May 2027. After that, listings may move to a small monthly fee. We\u2019ll tell you before anything changes, and you can leave anytime with no charge.</div>'+'<button type="button" class="gl-send" style="font:inherit;font-weight:900;padding:9px 16px;border-radius:10px;border:0;color:#fff;cursor:pointer;background:linear-gradient(135deg,#ff2b2b,#ff6a00)">Send for review</button>'
+      +'<div class="gl-m" style="margin-top:8px;font-weight:700"></div></div>';
+    /* search any beach in any state; picking one adds it to the checked list */
+    var sIn=box.querySelector('.gl-s'),sR=box.querySelector('.gl-sr'),lst=box.querySelector('.gl-list');
+    sIn.oninput=function(){var t=sIn.value.trim().toLowerCase();if(t.length<2){sR.innerHTML='';return;}
+      var have={};[].forEach.call(lst.querySelectorAll('.gl-x'),function(c){have[c.value]=1;});
+      var hits=(FC_BEACH||[]).filter(function(x){return !x.localBan&&!have[bidOf(x)]&&(x.name+' '+x.state+' '+(GL_ST[x.state]||'')).toLowerCase().indexOf(t)>=0;}).slice(0,12);
+      sR.innerHTML=hits.length?hits.map(function(x){return '<button type="button" class="gl-add" data-id="'+E(bidOf(x))+'" data-n="'+E(x.name+', '+x.state)+'" style="display:block;width:100%;text-align:left;font:inherit;font-size:14px;padding:6px 8px;margin:0 0 4px;border-radius:8px;border:1px solid rgba(110,231,255,.3);background:rgba(110,231,255,.08);color:#fff;cursor:pointer">+ '+E(x.name)+', '+E(x.state)+'</button>';}).join(''):'<div style="font-size:12.5px;color:rgba(255,255,255,.6);margin:-4px 0 8px">No match. Try part of the name.</div>';};
+    sR.onclick=function(e){var a=e.target.closest&&e.target.closest('.gl-add');if(!a)return;
+      lst.insertAdjacentHTML('afterbegin','<label style="display:block;padding:3px 0"><input type="checkbox" class="gl-x" value="'+E(a.getAttribute('data-id'))+'" checked> '+E(a.getAttribute('data-n'))+'</label>');
+      lst.scrollTop=0;sIn.value='';sR.innerHTML='';};
+    try{if(window.gtag)gtag('event','guide_signup_open',{beach:b.name+', '+b.state});}catch(x){}
+    box.querySelector('.gl-send').onclick=function(){var s=this,m=box.querySelector('.gl-m'),v=function(c){return (box.querySelector(c).value||'').trim();};
+      var g={name:v('.gl-n'),business:v('.gl-b'),beaches:[].filter.call(box.querySelectorAll('.gl-x'),function(c){return c.checked;}).map(function(c){return c.value;}),
+        phone:v('.gl-p'),ig:v('.gl-i'),url:v('.gl-u'),blurb:v('.gl-l'),photo:v('.gl-ph'),email:v('.gl-e')};
+      var tel=g.phone.replace(/[^0-9]/g,'').replace(/^1(\d{10})$/,'$1'),err=!g.name?'Add your name.':!g.business?'Add your business name.':!g.beaches.length?'Check at least one beach.':
+        !/^[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}$/i.test(g.email)?'Add your email. Your guide code is sent there when you\'re approved.':
+        !(tel.length===10||/^@?[A-Za-z0-9._]{2,30}$/.test(g.ig)||/^https:\/\//.test(g.url))?'Add a 10-digit phone, an Instagram handle, or a website starting with https://':
+        (g.url&&!/^https:\/\//.test(g.url))?'The website needs to start with https://':(g.photo&&!/^https:\/\//.test(g.photo))?'The photo link needs to start with https://':
+        glSpan(g.beaches)>200?'Those beaches are more than 200 miles apart. Pick the stretch of coast you actually fish (you can ask about more later).':g.beaches.length>25?'Pick up to 25 beaches.':
+        !box.querySelector('.gl-ok').checked?'Tick the box to confirm you guide on these beaches.':'';
+      if(err){m.style.color='#ffb020';m.textContent=err;return;}
+      s.disabled=true;s.textContent='Sending\u2026';m.textContent='';
+      fetch(REPORT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'guide_signup',device:clDevice(),app:SL_APP,hp:v('.gl-hp'),g:g})})
+        .then(function(r){return r.json();}).then(function(j){
+          if(j&&j.ok){box.innerHTML='<div style="margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(126,231,135,.1);border:1px solid rgba(126,231,135,.4);color:#7ee787;font-weight:800">&#9989; Got it, thanks! David checks every listing by hand. Once it\u2019s approved, your card shows up on your beaches within the hour.</div>';
+            try{if(window.gtag)gtag('event','guide_signup_sent',{beach:b.name+', '+b.state,beaches:g.beaches.length});}catch(x){}}
+          else{s.disabled=false;s.textContent='Send for review';m.style.color='#ffb020';m.textContent=j&&j.error==='already sent'?'We already have your sign-up. Thanks!':'Couldn\u2019t send that. Check the boxes above and try again.';}})
+        .catch(function(){s.disabled=false;s.textContent='Send for review';m.style.color='#ffb020';m.textContent='Couldn\u2019t send that. Try again later.';});};}
+  document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('.slgl-go');if(g)form(g.parentNode.querySelector('.slgl-f'));});
+  window.addEventListener('slmc:conditions',function(){var old=document.getElementById('slgl');if(old)old.remove();[900,2500,5000,9000].forEach(function(t){setTimeout(function(){place(t===9000);},t);});});
+})();
 /* ===== Rules on the table: pending rules that could change fishing at a beach (rules-watch.json in sharkleash-data).
    Only items with verified:true show (posted law / official agenda only); ?rules=1 once on a phone previews unverified ones (?rules=0 to stop).
    An item matches a beach by id (beaches:[...]) or a whole state (states:[...]). One-tap email opens the angler's own mail app. ===== */
@@ -568,21 +646,24 @@ function slWhere(beach){var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+
   function show(){var L=window.SLMC_LAST,old=document.getElementById('slaln');if(old)old.remove();if(!L||!L.beach||L.fromMapSync)return;
     var b=null;(FC_BEACH||[]).forEach(function(x){if(x.name+', '+x.state===L.beach)b=x;});if(!b||!b.id)return;var beach=L.beach;
     var mine=null;try{mine=localStorage.getItem('sl_alerts_t');}catch(e){}
-    var ban=!!(BAN_NOW&&BAN_NOW.exact);
+    var ban=!!(BAN_NOW&&BAN_NOW.exact),DS=typeof L.ds==='number'?Math.round(L.ds):null,MOOD=DS==null?'':DS>=90?'hot':DS<=50?'slow':'';
     load().then(function(J){if(!window.SLMC_LAST||window.SLMC_LAST.beach!==beach||document.getElementById('slaln'))return;
       var a=document.createElement('a');a.id='slaln';a.href=AL+'?b='+encodeURIComponent(b.id)+'&src=nudge';
       if(mine){a.className='mine';a.href=AL+'?src=nudge';a.innerHTML='🔔 Your SharkLeash alerts <span class="ar">›</span>';}
       else if(ban)a.innerHTML='<b>🔔 Get an email if shark fishing rules change at '+E(b.name)+'</b> <span class="ar">›</span><small>Rules watch: proposed, up for a vote, or passed, with who to contact · $5.99/mo</small>';
       else{var t=suggest(J,b.id);
+        /* Dec 20 2026: sell the feeling. Tonight's live score sets the pitch: 90+ = don't miss the next one, 50 or under = save the drive. Web only; the store app keeps its line. */
         var nat=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
         a.innerHTML=nat
           ?'<b>📧 Email alerts for every beach near you</b> <span class="ar">›</span><small>When any of them hits your score: what changed and why, plus shark fishing rule changes for your area · $5.99/mo. '+(function(){var on=false;try{on=localStorage.getItem('sl_push_on')==='1';}catch(e){}return on?'Your free phone alert covers one beach.':'Phone notifications for one beach are free: tap 🔔 Free Drop Score alerts.';})()+'</small>'
-          :'<b>🔔 Get an email when '+E(b.name)+' hits '+(t||'your score')+'</b> <span class="ar">›</span><small>What changed and why, plus shark fishing rule changes for your area · $5.99/mo</small>';}
+          :(MOOD==='hot'?'<b>🔥 '+E(b.name)+' is a '+DS+' tonight. Never miss the next one.</b> <span class="ar">›</span><small>We’ll email you the moment it lines up again, so you’re on the sand, not hearing about it tomorrow · $5.99/mo</small>'
+          :MOOD==='slow'?'<b>😴 '+E(b.name)+' is a '+DS+' tonight. Save the drive.</b> <span class="ar">›</span><small>We’ll email you when it turns'+(t?' and hits '+t:'')+', so you only go on the good nights · $5.99/mo</small>'
+          :'<b>🔔 Get an email when '+E(b.name)+' hits '+(t||'your score')+'</b> <span class="ar">›</span><small>What changed and why, plus shark fishing rule changes for your area · $5.99/mo</small>');}
       var out=document.getElementById('slmc-out');if(!out)return;
       var at=out.querySelector('.rank')||document.getElementById('slrw')||out.querySelector('.where');
       if(at&&at.parentNode)at.parentNode.insertBefore(a,at.nextSibling);else out.insertBefore(a,out.firstChild);
-      a.addEventListener('click',function(){try{if(window.gtag)gtag('event',mine?'alerts_nudge_manage':'alerts_nudge_click',{beach:beach,ban:ban});}catch(x){}});
-      try{if(window.gtag&&!mine)gtag('event','alerts_nudge_shown',{beach:beach,ban:ban});}catch(x){}});}
+      a.addEventListener('click',function(){try{if(window.gtag)gtag('event',mine?'alerts_nudge_manage':'alerts_nudge_click',{beach:beach,ban:ban,mood:MOOD||'plain'});}catch(x){}});
+      try{if(window.gtag&&!mine)gtag('event','alerts_nudge_shown',{beach:beach,ban:ban,mood:MOOD||'plain'});}catch(x){}});}
   window.addEventListener('slmc:conditions',function(){setTimeout(show,400);});})();
 function clTile(beachKey,o){if(!o&&!REPORT_URL)return '';
   var h='<div class="tile" id="slmc-cl"><div class="lab">Water clarity <span style="opacity:.6">· outlook</span></div>';
@@ -606,7 +687,8 @@ function clWire(beachKey,o){var el=out&&out.querySelector('#slmc-cl');if(!el||!b
   try{grWire(el,beachKey);}catch(e){}}
 function fcStrip(lat,lon,w,wv,wt,t,label){
   var g=out&&out.querySelector('.grid');if(!g||!w||!w.P)return;
-  if(BAN_NOW){var bx=document.createElement('div');bx.className='fc';bx.innerHTML='<p class="fcn">🚫 No SharkLeash Drop Score here: shark fishing is banned at '+esc(BAN_NOW.name)+'. It\u2019s also left out of Top 5 Drop Spots.</p>';g.parentNode.insertBefore(bx,g.nextSibling);return;}
+  /* Dec 16 2026 (David): a local ban no longer hides the outlook. Bans like Martin County's cover only part of the shore (the guarded parks), so show the 7 evenings with a note; the beach stays out of Top 5. */
+  var banNote=BAN_NOW?'<p class="fcn" style="color:#ffd27a;font-weight:700">🚫 Shark fishing is banned at '+esc(BAN_NOW.name)+' itself ('+esc(BAN_NOW.rule)+'). These scores are for this stretch of coast: fish only where it\u2019s allowed.'+(BAN_NOW.partial?'':' It\u2019s left out of Top 5 Drop Spots.')+'</p>':'';
   /* too far from any listed beach (inland or offshore tap): no Drop Score, point them to the nearest beach instead */
   if(!label){var nb=null,nd=1e9;FC_BEACH.forEach(function(x){var d=km(lat,lon,x.lat,x.lon);if(d<nd){nd=d;nb=x;}});
     if(nb&&nd>25){var ix=document.createElement('div');ix.className='fc';ix.innerHTML='<p class="fcn">🦈 No SharkLeash Drop Score here: you\u2019re about '+Math.round(nd*0.621)+' miles from the nearest beach we score ('+esc(nb.name+', '+nb.state)+'). Pick a beach above to see its score.</p>';g.parentNode.insertBefore(ix,g.nextSibling);return;}}
@@ -627,24 +709,27 @@ function fcStrip(lat,lon,w,wv,wt,t,label){
       var ex={fall:nh?nf/nh:null};
       var S=fcScore(st,lat,d,wf,wtf,dp,d.start.getMonth(),wpF,wdF,near&&near.faces,near&&near.speciesRegion,hiT,ex),sc=S.tot,why=fcWhy(S.b,d.avg,wf,wtf),useBB=false;
       if(i===0&&match&&match.w&&new Date(match.w.start).toDateString()===d.start.toDateString()){sc=match.score;useBB=true;why=fcWhy(match.parts,match.w&&match.w.avg,match.wv,match.wt);}
+      /* Dec 18 2026 (David: "I don't want there to be confusion"): tonight's tile shows the wind and surf the live score used, not the NWS forecast. The score swaps in measured wind when it is stronger (Juno: forecast NE 8, measured ENE 22 gusting 27). */
+      var wTxt=d.avg<2||!d.dir?'Calm':esc(d.dir)+' '+d.avg+' mph';if(useBB&&match.w&&match.w.avg!=null){wTxt=match.w.avg<2||!match.w.dir?'Calm':esc(match.w.dir)+' '+match.w.avg+' mph'+(match.w.gust&&match.w.gust>match.w.avg+3?', gusts '+match.w.gust:'');if(match.wv!=null){wf=+match.wv;wfb=false;wpF=match.wp;wdF=match.wd;}}
       var tc=null;(t&&t.all||[]).some(function(e){if(e.date.getTime()>=d.start.getTime()&&e.date.getTime()<=d.start.getTime()+6*36e5){tc=e;return true;}return false;});
       var lbl=d.start.toDateString()===today?'Tonight':i===0||(i===1&&days[0].start.toDateString()===today)?'Tomorrow':d.start.toLocaleDateString(undefined,{weekday:'short'});
       return '<div class="fcd'+(i>=3?' early':'')+'"><div class="fdn">'+lbl+'</div><div class="fdd">'+d.start.toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</div>'
         +'<div class="fsc" style="color:'+fcCol(sc)+'">'+Math.min(100,sc)+'</div><div class="fsl">drop score</div>'
-        +'<div class="fx">'+(d.avg<2||!d.dir?'Calm':esc(d.dir)+' '+d.avg+' mph')+'</div>'+(d.storm?'<div class="fx" style="color:#ffd60a">⚡ storms</div>':'')
+        +'<div class="fx">'+wTxt+'</div>'+(d.storm?'<div class="fx" style="color:#ffd60a">⚡ storms</div>':'')
         +'<div class="fx">'+(wf!=null?ftTxt(wf)+' ft '+(wfb?'(offshore)':'surf'):'surf n/a')+'</div>'+(wf!=null&&wpF>0?'<div class="fx">'+Math.round(wpF)+'s'+(wdF!=null&&!isNaN(wdF)?' from '+DIRS[Math.round(((+wdF%360)+360)%360/22.5)%16]:'')+'</div>':'')
         +(tc?'<div class="fx">'+(tc.type==='H'?'⬆️ High ':'⬇️ Low ')+tc.t.replace(':00','').replace(' PM','p').replace(' AM','a')+'</div>':'')
         +(why?'<div class="fwy">'+why+'</div>':'')+(d.front?'<div class="ffr">⚡ front</div>':'')+(useBB?'<div class="fce" style="color:#6ee7ff">live</div>':i>=3?'<div class="fce">early look</div>':'<div class="fce">forecast</div>')+'</div>';});
-    box.innerHTML='<div class="fch"><b>🎯 SharkLeash Drop Score · next 7 evenings</b><span>2 hrs before sunset to ~4 hrs after'+(days[0]?' · '+(days[0].start.toDateString()===today?'tonight ':'')+eveLbl(eveS(lat,lon,days[0].start)):'')+'</span></div><p class="fcx">The SharkLeash Drop Score rates each evening for a drone drop, out of 100. <b>100</b> = light wind, fishable surf (not flat, not rough: size, wave period and swell direction all count), warm water, target sharks running and deep water close. No target sharks running caps it at 50. Tonight is live from the latest Top 5 run; the other evenings are forecasts.</p><div class="fcr">'+tiles.join('')+'</div>'
-      +'<p class="fcn">Wind: NWS hourly forecast. Surf: NWS wave model (Tonight falls back to the nearest buoy or NOAA wave model). Water temp: '+(wtJob?'today’s offshore buoy/satellite reading (same as Top 5)':'today’s reading')+'. Days 4–7 are an early look; forecasts get shakier past 3 days.'+(near?' Deep water from '+esc(near.name)+'.':'')+'</p>';
+    box.innerHTML=banNote+'<div class="fch"><b>🎯 SharkLeash Drop Score · next 7 evenings</b><span>2 hrs before sunset to ~4 hrs after'+(days[0]?' · '+(days[0].start.toDateString()===today?'tonight ':'')+eveLbl(eveS(lat,lon,days[0].start)):'')+'</span></div><p class="fcx">The SharkLeash Drop Score rates each evening for a drone drop, out of 100. <b>100</b> = light wind, fishable surf (not flat, not rough: size, wave period and swell direction all count), warm water, target sharks running and deep water close. No target sharks running caps it at 50. Tonight is live from the latest Top 5 run; the other evenings are forecasts.</p><div class="fcr">'+tiles.join('')+'</div>'+'<div class="slsrc" style="text-align:right;font-size:10px;line-height:1.3;opacity:.5;margin-top:6px">Source: SharkLeash Drop Score, a SharkLeash proprietary model built on NOAA and National Weather Service data</div>'
+      +'<p class="fcn">Tonight shows the wind and surf the live score used: measured wind (nearest station) when it\u2019s stronger than the forecast, and the nearest buoy or NOAA wave model for surf. Other evenings: NWS hourly forecast wind and NWS wave model surf. Water temp: '+(wtJob?'today’s offshore buoy/satellite reading (same as Top 5)':'today’s reading')+'. Days 4–7 are an early look; forecasts get shakier past 3 days.'+(near?' Deep water from '+esc(near.name)+'.':'')+'</p>';
     FC_ROWS=null;if(window.gtag)gtag('event','forecast_strip_view');
   });}
 function run(lat,lon,label,fromMap){
+if(SRC!=='first_top'){var fN=document.getElementById('slmc-first');if(fN)fN.parentNode.removeChild(fN);}
 var LD=[['w','Weather & wind'],['t','Tides'],['v','Waves'],['tp','Water temp'],['r','Rip current risk'],['bb','SharkLeash Drop Score & water clarity']];
 out.innerHTML='<div class="ld"><b><i class="sp"></i>Pulling live data'+(label?' for '+esc(label.replace(/,\s*[A-Z]{2}$/,'')):'')+'…</b><ul>'+LD.map(function(x){return '<li data-k="'+x[0]+'">○ '+x[1]+'</li>';}).join('')+'</ul><div class="small sl" style="margin-top:6px;color:#ffb020"></div></div>';
 function tk(k,ok){var li=out.querySelector('.ld li[data-k="'+k+'"]');if(li){li.className=ok?'ok':'';li.textContent=(ok?'✓ ':'– ')+li.textContent.slice(2);}}
 var slowT=setTimeout(function(){var e=out.querySelector('.ld .sl');if(e)e.textContent='NOAA is slow right now. Hang tight…';},8000);
-var n=nearest(lat,lon),st=n[0],mi=(n[1]*0.621).toFixed(0);
+var n=nearest(lat,lon,label),st=n[0],mi=(n[1]*0.621).toFixed(0);
 var wp=wind(lat,lon);
 var P=[wp,tides(st),wp.then(function(w){return waves(lat,lon,w.grid);}),Promise.all([waterTemp(lat,lon),buoyTemp(lat,lon).catch(function(){return null;}),satTemp(lat,lon)]).then(function(a){var x=a[0],y=a[1],z=a[2],s=x&&y?((y.mi<x.mi&&!y.old)?y:x):x||y;if(z&&(!s||s.mi>20||Math.abs(s.f-z.f)>6)){if(s&&Math.abs(s.f-z.f)>6)s.odd=1;z.ref=s;return z;}return s;}),wp.then(function(w){return rip(lat,lon,w);}),fcBB()],KK=['w','t','v','tp','r','bb'];P.forEach(function(p,i){if(KK[i])p.then(function(v){tk(KK[i],v!=null);},function(){tk(KK[i],false);});});
 Promise.allSettled(P).then(function(r){clearTimeout(slowT);
@@ -659,7 +744,7 @@ var DSL='';try{if(bm&&bm.score!=null&&!/shark fishing banned/i.test(bm.flag||'')
 var h='<p class="where">'+esc(where)+DSL+'</p>';
 /* Dec 13 2026: lightning warning (warning only, the score is not changed): thunderstorms in the hourly forecast during tonight's drop window */
 try{var SW=fcStorm(w&&w.P,eveNext(lat,lon,Date.now()));if(SW)h+='<div class="sllt" style="margin:10px 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,214,10,.55);background:rgba(255,214,10,.10);color:#fff;font-weight:700">⚡ Thunderstorms in the forecast for tonight\u2019s drop window'+(SW.pop?' ('+SW.pop+'% chance of rain)':'')+', '+esc(SW.from)+'.<small style="display:block;font-weight:500;opacity:.85;margin-top:4px">Lightning hits the beach first. When you hear thunder, leave the rods and get off the sand.</small></div>';}catch(e){}
-BAN_NOW=banNear(lat,lon,label);if(BAN_NOW){h+='<div class="ban">🚫 Shark fishing is banned '+(BAN_NOW.exact?'here':'near you ('+esc(BAN_NOW.name)+')')+'<small>'+esc(BAN_NOW.rule)+'. '+(BAN_NOW.exact?'':'Check exactly where the boundary is before you set up. ')+'Regular surf fishing rules may still apply.</small></div>';if(window.gtag)gtag('event','local_ban_view',{beach:BAN_NOW.name});}
+BAN_NOW=banNear(lat,lon,label);if(BAN_NOW){h+='<div class="ban">🚫 Shark fishing is banned '+(BAN_NOW.partial?'on part of the shore '+(BAN_NOW.exact?'here':'near you ('+esc(BAN_NOW.name)+')'):BAN_NOW.exact?'here':'near you ('+esc(BAN_NOW.name)+')')+'<small>'+esc(BAN_NOW.rule)+'. '+(BAN_NOW.exact?'':'Check exactly where the boundary is before you set up. ')+'Regular surf fishing rules may still apply.</small></div>';if(window.gtag)gtag('event','local_ban_view',{beach:BAN_NOW.name});}
 else if(SEAS_NOW)h+='<div class="nws">📅 Seasonal rule '+(SEAS_NOW.exact?'here':'near you ('+esc(SEAS_NOW.name)+')')+', not in effect right now<small>'+esc(SEAS_NOW.rule)+'.</small></div>';
 /* tonight's place on the Drop Score list: same order as the Top 5 (raw score, beaches with a fishing ban or red tide left out) */
 var RK=bbRank(bb,bm);if(RK&&RK.out)h+='<div class="rank" style="color:rgba(255,255,255,.7)">Not on tonight’s Drop Score list · '+esc(RK.out)+'</div>';else if(RK)h+='<a class="rank" href="#slbb">🏆 <b>#'+RK.n+'</b> of '+RK.of+' beaches tonight'+(label?'':' ('+esc(bm.name.replace(/,\s*[A-Z]{2}$/,''))+')')+'<small>See the list →</small></a>';
@@ -668,10 +753,15 @@ h+=ruleRow(BM.near?BM.near.state:(w&&w.state),BM.near,!!label);
 h+='<div class="grid">';
 h+='<div class="tile"><div class="lab">Weather <span style="opacity:.6">· NWS forecast</span></div>'+(w&&w.temp!==undefined&&w.temp!==null?'<div class="big"><span aria-hidden="true">'+wxIcon(w.sky,w.day)+'</span>'+esc(w.temp)+'<span style="font-size:16px">°'+esc(w.unit)+'</span></div><div class="small">'+esc(w.sky)+(w.pop!==null?' · '+w.pop+'% rain':'')+'</div>':'<div class="big">--</div><div class="small err">Weather unavailable</div>')+'</div>';
 h+='<div class="tile"><div class="lab">Wind <span style="opacity:.6">· NWS forecast</span></div>'+(w?'<div class="big">'+arrowSVG(w.dir)+esc(w.dir)+' '+esc(w.spd.replace(' mph',''))+'<span style="font-size:16px">mph</span></div><div class="small">'+(w.next?'In 3 hrs: '+esc(w.next.dir)+' '+esc(w.next.spd):'')+'</div>':'<div class="big">--</div><div class="small err">Wind unavailable</div>')+'</div>';
-h+='<div class="tile"><div class="lab">Waves <span style="opacity:.6">· '+(wv||bwv==null?'NWS forecast':(bm.wsrc==='model'?'NOAA wave model':'nearest buoy'))+'</span></div>'+(!wv&&bwv!=null?'<div class="big">'+ftTxt(bwv)+'<span style="font-size:16px">ft</span></div><div class="small">'+wvMeta(bm.wp,bm.wd).slice(3)+(bm.wp||bm.wd!=null?' · ':'')+'measured offshore, updated every 2 hrs</div><div class="small" style="opacity:.7">Drop Score counts size, period and direction</div>':wv?'<div class="big">'+ftTxt(wv.now)+'<span style="font-size:16px">ft</span></div><div class="small">'+(function(){var n=Date.now(),p=wv.pv?waveAt(wv.pv,n):(bm&&bm.wp),d=wv.dv?waveAt(wv.dv,n):(bm&&bm.wd),m=wvMeta(p,d).slice(3);return m?m+'<br>':'';})()+(wv.in3!==null?'In 3 hrs: '+ftTxt(wv.in3)+' ft':'')+(wv.off?' · just offshore':'')+'</div><div class="small" style="opacity:.7">Drop Score counts size, period and direction</div>':'<div class="big">--</div><div class="small">No wave forecast for this spot</div>')+'</div>';
+/* Dec 23 2026 (David): one source of truth. The Waves card shows the same wave height the Drop Score uses (buoy or wave model), so the big number, the tag and the score agree. The NWS point forecast stays as a smaller line so disagreements show. */
+var SW=bm&&bm.wvb!=null?bm.wvb:bm&&bm.wv!=null?bm.wv:null;
+h+='<div class="tile"><div class="lab">Waves <span style="opacity:.6">· '+(SW!=null?'modeled at the beach':'NWS forecast')+'</span></div>'+(SW!=null?'<div class="big">'+ftTxt(SW)+'<span style="font-size:16px">ft</span></div><div class="small">'+wvMeta(bm.wp,bm.wd).slice(3)+'</div>'+'<div class="small" style="opacity:.7">'+(bm.wsrc==='model'?'NOAA wave model ':'buoy ')+ftTxt(bm.wv)+' ft offshore'+(wv&&wv.now!=null?' · NWS forecast '+ftTxt(wv.now)+' ft':'')+'</div>'+(bm&&bm.parts&&bm.parts.tidewind<0?'<div class="small" style="color:#ffb020">⚠️ Wind against the tide tonight: steeper, choppier surf than this number shows</div>':'')+'<div class="small" style="opacity:.7">Drop Score counts size, period and direction</div>':wv?'<div class="big">'+ftTxt(wv.now)+'<span style="font-size:16px">ft</span></div><div class="small">'+(function(){var n=Date.now(),p=wv.pv?waveAt(wv.pv,n):(bm&&bm.wp),d=wv.dv?waveAt(wv.dv,n):(bm&&bm.wd),m=wvMeta(p,d).slice(3);return m?m+'<br>':'';})()+(wv.in3!==null?'In 3 hrs: '+ftTxt(wv.in3)+' ft':'')+(wv.off?' · just offshore':'')+'</div><div class="small" style="opacity:.7">Drop Score counts size, period and direction</div>':'<div class="big">--</div><div class="small">No wave forecast for this spot</div>')+'</div>';
 h+=clTile(bkey,bm&&bm.clarity);
 h+='<div class="tile"><div class="lab">Water temp'+(wt?' <span style="color:'+(wt.job?'#2ecc71">· ocean reading':wt.sat?'#ffb020">· satellite, daily':wt.old?'#ffb020">· sensor, older':'#2ecc71">· live sensor')+'</span>':'')+'</div>'+(wt?'<div class="big">'+Math.round(wt.f)+'<span style="font-size:16px">°F</span></div><div class="small">'+esc(wt.name)+' · '+(wt.job?'updated every 2 hrs'+(wt.ref?' · skipped '+esc(wt.ref.name)+' '+Math.round(wt.ref.f)+'°F, '+wt.ref.mi+' mi ('+(wt.ref.mi>15?'too far away':'likely a harbor or bay sensor')+')':''):wt.sat?wt.at+(wt.ref?' · nearest sensor '+esc(wt.ref.name)+' '+Math.round(wt.ref.f)+'°F, '+wt.ref.mi+' mi'+(wt.ref.odd?' (skipped: far off the satellite, likely a harbor or bay sensor)':''):''):wt.mi+' mi · '+(wt.old?'as of ':'')+wt.at)+'</div>':'<div class="big">--</div><div class="small">No water temp reading nearby</div>')+'</div>';
 h+=tideTile(t,lat,lon);
+/* Dec 18 2026 (David: "below the tides... bars end at a distance"): where sandbars usually end, from shark-data depth.barsYd. Only for the beach itself (within 5 km). */
+var BN=BM.near,BY=BN&&BN.depth&&BN.depth.barsYd&&km(lat,lon,BN.lat,BN.lon)<5?BN.depth.barsYd:0;
+if(BY)h+='<div class="tile"><div class="lab">Sandbars end</div><div class="big">~'+Number(BY).toLocaleString()+'<span style="font-size:16px">yd</span></div><div class="small">Usual outer edge of the bars here; past that the bottom stays put. Big storm years push them farther.</div><button type="button" class="slbars" data-yd="'+Number(BY)+'" aria-haspopup="dialog" style="display:block;margin:4px 0 0;padding:10px 0;min-height:44px;background:none;border:none;color:#6ee7ff;font:inherit;font-size:13.5px;font-weight:700;text-align:left;cursor:pointer">How we got this ›</button></div>';
 var mo=moon(new Date()),spring=Math.min(mo.age,Math.abs(mo.age-mo.syn/2),mo.syn-mo.age)<2.5;
 var RC={Low:['#2ecc71','🟢'],Moderate:['#ffb020','🟡'],High:['#ff4444','🔴']},rk=rc&&rc.risk&&RC[rc.risk]?rc.risk:null;
 h+='<div class="tile"><div class="lab">Rip current risk</div>'+(rk?'<div class="big" style="color:'+RC[rk][0]+'">'+RC[rk][1]+' '+rk+'</div><div class="small">'+esc(rc.src)+(rc.old?' · may be out of date':'')+'</div>':'<div class="big">--</div><div class="small">'+(rc&&rc.src?esc(rc.src):'No NWS surf forecast for this spot right now (many offices only issue it in beach season)')+'</div>')+'</div>';
@@ -689,6 +779,10 @@ try{clWire(bkey,bm&&bm.clarity);}catch(e){}
 try{ruleWire(bkey,BM.near?BM.near.state:(w&&w.state));}catch(e){}
 try{fcStrip(lat,lon,w,wv,wt,t,label);}catch(e){}
 try{pastPanel(bkey,BM.near&&BM.near.id);}catch(e){}
+/* Dec 18 2026 (David: "for each of the tiles... at the very bottom, maybe in the corner, provide the source") */
+try{var wtS=wt?(/buoy/i.test(wt.name)?'NOAA buoys (NDBC)':/satellite/i.test(wt.name)?'NASA MUR satellite via NOAA CoastWatch':'NOAA Tides & Currents'):'';
+var SRCS=[['Weather','National Weather Service'],['Wind','National Weather Service'],['Waves',bm&&(bm.wvb!=null||bm.wv!=null)?(bm.wsrc==='model'?'NOAA wave model':'NOAA buoy')+(wv?' + NWS':''):wv?'National Weather Service':''],['Water clarity','SharkLeash estimate from NOAA wave and wind data'],['Water temp',wtS],['Tides','NOAA Tides & Currents'],['Tide turn','NOAA Tides & Currents'],['Sandbars end','Army Corps wave records 1980–2025 + NOAA seafloor maps'],['Rip current risk',rk?'National Weather Service surf zone forecast':''],['Moon','calculated from the lunar cycle'],['Pressure','National Weather Service station observations']];
+var srcTag=function(){Array.prototype.forEach.call(out.querySelectorAll('.grid .tile'),function(el){var l=el.querySelector('.lab');if(!l||el.querySelector('.slsrc'))return;var tx=l.textContent.trim(),m=SRCS.filter(function(x){return tx.indexOf(x[0])===0;})[0];if(!m||!m[1])return;var d=document.createElement('div');d.className='slsrc';d.style.cssText='position:absolute;right:10px;bottom:6px;left:10px;text-align:right;font-size:10px;line-height:1.3;opacity:.5';d.textContent='Source: '+m[1];if(getComputedStyle(el).position==='static')el.style.position='relative';var pb=parseFloat(getComputedStyle(el).paddingBottom)||0;el.appendChild(d);el.style.paddingBottom=pb+d.offsetHeight+4+'px';});};srcTag();/* the Pressure tile is added (and redrawn) by another script after the slmc:conditions event, so tag tiles as they appear */if(window.SLSRC_OBS)window.SLSRC_OBS.disconnect();if(window.MutationObserver){window.SLSRC_OBS=new MutationObserver(function(){srcTag();});window.SLSRC_OBS.observe(out,{childList:true,subtree:true});}}catch(e){}
 var nl=$('slmc-noaa');if(nl)nl.href='https://forecast.weather.gov/MapClick.php?lat='+(+lat).toFixed(4)+'&lon='+(+lon).toFixed(4);
 try{if(window.gtag)gtag('event','beach_view',{beach:bkey||'unlisted',beach_state:BM.near?BM.near.state:(w&&w.state)||'',pick_source:SRC});}catch(e){}
 var NB=null;if(!bkey&&FC_BEACH.length){var nd=1e9;FC_BEACH.forEach(function(x){var d=km(lat,lon,x.lat,x.lon);if(d<nd){nd=d;NB={beach:x.name+', '+x.state,id:x.id||pastSlug(x.name+', '+x.state),mi:Math.round(d*0.621)};}});}
@@ -762,7 +856,34 @@ function afterLoad(){setup();var L=window.SLMC_LAST;if(L&&L.lat!=null){syncPicke
   if(lk){var bx=null;FC_BEACH.forEach(function(x){if(x.id===lk)bx=x;});if(bx){var nm=bx.name+', '+bx.state;for(var li=0;li<SPOTS.length;li++)if(SPOTS[li][0]===nm){var ls=SPOTS[li],lst=spotSt(ls);stSel.value=lst;fillSpots(lst,String(li));SRC='link';NOMEM=false;memBeach(nm);
     try{if(window.gtag)gtag('event','beach_link_open',{beach:nm,trip:TRIP?1:0});}catch(x){}run(ls[1],ls[2],ls[0]);return;}}}
   var bi=lastBeach();if(bi>-1){var s=SPOTS[bi],st=spotSt(s);stSel.value=st;fillSpots(st,String(bi));SRC='saved';NOMEM=false;run(s[1],s[2],s[0]);return;}
-  out.innerHTML='<p class="msg">Tap <b>Use my location</b> on the beach, or pick a state and beach.</p>';}
+  firstOpen();}
+/* Dec 26 2026 (David: "do the nearest beach... if they've already opened the app before, open the last one they opened"): returning visitors already
+   open their last beach above. First-timers used to land on an empty "pick a beach" box (only 37% ever saw a beach). Now:
+   1) location already allowed for the site -> nearest beach, no permission pop-up;
+   2) otherwise -> tonight's top Drop Score on their coast (guessed from the phone's time zone), with a one-line nudge to check their own beach.
+   Case 2 isn't remembered, so the next visit tries again; any beach they pick is remembered as usual. */
+function firstOpen(){
+  var wait='<p class="msg">Finding a beach for you…</p>';out.innerHTML=wait;
+  var bail=function(){if(out.innerHTML===wait)out.innerHTML='<p class="msg">Tap <b>Use my location</b> on the beach, or pick a state and beach.</p>';};
+  slFix().then(function(fx){
+    if(fx&&SPOTS.length){var bi=-1,bd=1e9;SPOTS.forEach(function(s,i){var d=km(fx.lat,fx.lon,s[1],s[2]);if(d<bd){bd=d;bi=i;}});
+      if(bi>-1&&bd<400){var s=SPOTS[bi],st=spotSt(s);stSel.value=st;fillSpots(st,String(bi));SRC='first_near';NOMEM=false;memBeach(s[0]);
+        try{if(window.gtag)gtag('event','first_open_auto',{mode:'nearest',beach:s[0]});}catch(e){}run(s[1],s[2],s[0]);return;}}
+    return fcBB().then(function(bb){
+      var list=bb&&bb.beaches||[];if(!list.length){bail();return;}
+      var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+      var GULF=['TX','LA','MS','AL','FL'],EAST=['FL','GA','SC','NC','VA','MD','DE','NJ','NY'];
+      var want=/Chicago|Indiana\/(Knox|Tell_City)|Menominee|North_Dakota|Matamoros|Monterrey|Merida/.test(tz)?GULF:/New_York|Detroit|Indiana|Kentucky|Toronto|Nassau/.test(tz)?EAST:null;
+      var best=null;list.forEach(function(b){if(b.score==null||b.flag)return;var m=/,\s*([A-Z]{2})$/.exec(b.name||'');var st=m?m[1]:'';if(want&&want.indexOf(st)<0)return;if(want&&st==='FL'){var lo=null;for(var k=0;k<SPOTS.length;k++)if(SPOTS[k][0]===b.name){lo=+SPOTS[k][2];break;}if(lo==null||(want===GULF?lo>-81.55:lo<-81.55))return;}if(!best||b.score>best.score)best=b;});
+      if(!best){bail();return;}
+      var bi=-1;for(var i=0;i<SPOTS.length;i++)if(SPOTS[i][0]===best.name){bi=i;break;}
+      if(bi<0){bail();return;}
+      var s=SPOTS[bi],st=spotSt(s);stSel.value=st;fillSpots(st,String(bi));SRC='first_top';NOMEM=true;
+      var n=document.getElementById('slmc-first');if(!n){n=document.createElement('p');n.id='slmc-first';n.className='small';n.style.cssText='margin:0 0 10px;padding:10px 14px;border-radius:12px;background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.45);color:#ffd27a';out.parentNode.insertBefore(n,out);}
+      n.innerHTML='Showing tonight\u2019s top Drop Score'+(want?' on your coast':'')+': <b>'+esc(best.name)+'</b>. Tap <b>Check my beach</b> up top for yours.';
+      try{if(window.gtag)gtag('event','first_open_auto',{mode:'top',beach:best.name,coast:want===GULF?'gulf':want===EAST?'east':'all'});}catch(e){}
+      run(s[1],s[2],s[0]);});
+  }).catch(bail);}
 window.slmcRun=function(a,b,lb,o){if(!READY){PENDING=[a,b,lb,o];return;}SRC=o&&o.src?o.src:'map';NOMEM=!!(o&&o.noMem);if(sel)sel.value='';if(lb){syncPicker(a,b,'');run(a,b,lb);}else run(a,b,null,1);};
 window.slmcStates=STATES;
 Promise.all([getJSON(DATA_URL,{cache:'no-cache'}),getJSON(STATIONS_URL),getJSON('https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions').catch(function(){return null;})]).then(function(r){
@@ -771,7 +892,7 @@ Promise.all([getJSON(DATA_URL,{cache:'no-cache'}),getJSON(STATIONS_URL),getJSON(
   ST_LIST=r[1].stations.slice();if(r[2]&&r[2].stations){var hv={};ST_LIST.forEach(function(s){hv[String(s[0])]=1;});r[2].stations.forEach(function(x){var la=+x.lat,lo=+x.lng;if(!hv[String(x.id)]&&la>=24&&la<=45.5&&lo>=-98&&lo<=-66)ST_NOAA.push([String(x.id),x.name,la,lo]);});}
   if(r[2]&&r[2].stations){r[2].stations.forEach(function(x){var la=+x.lat,lo=+x.lng;if(la<31.5&&la>25.3&&lo>-98&&(lo<-82.5||(lo<-81.65&&la<28.5)))r[1].stations.push([x.id,x.name,la,lo]);});}
   r[0].beaches.forEach(function(b){SPOTS.push([b.name+', '+b.state,b.lat,b.lon]);});FC_SPM=r[0].speciesByMonth||{};FC_BEACH=r[0].beaches;
-  r[1].stations.forEach(function(s){ST.push(s);});
+  r[1].stations.forEach(function(s){ST.push(s);});if(r[1].beaches)Object.keys(r[1].beaches).forEach(function(k){var b=r[1].beaches[k];if(b&&b.id)ST_BEACH[k]=[String(b.id),b.name,+b.lat,+b.lon];});
   SPOTS.forEach(function(s){var k=spotSt(s);if(k&&STATES.indexOf(k)<0)STATES.push(k);});
   READY=true;setup();
   if(document.readyState==='complete')afterLoad();else window.addEventListener('load',afterLoad);
@@ -950,7 +1071,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     /* Dec 15 2026: the caution names a wind speed with no label, next to a Wind card showing the average. Say what it is (gusts or wind, right now). */
     var alH='';if(al){var gm=src.textContent.match(/gusts\s+(\d+)\)?\s*mph/i),am=al.textContent.match(/(\d+)\s*mph( is)?/);alH=al.outerHTML;
       if(am)alH=alH.replace(am[0],(gm&&gm[1]===am[1]?'gusts to '+am[1]+' mph right now'+(am[2]?' are':''):am[1]+' mph wind right now'+(am[2]||'')));}
-    var h='<div class="h"><b>🎯 Drop plan</b><a href="#sldrop">Full Drop Assist ↓</a></div>'+aim.outerHTML+rows.map(function(r){return r.outerHTML;}).join('')+alH;
+    /* Dec 18 2026: where sandbars usually end at this beach (shark-data depth.barsYd) */
+    var bb=null;(FC_BEACH||[]).forEach(function(x){if(x.name+', '+x.state===L.beach)bb=x;});var by=bb&&bb.depth&&bb.depth.barsYd;
+    var barH=by?'<div class="row">🏖️ Sandbars usually end about <b style="color:#6ee7ff">'+Number(by).toLocaleString()+' yd</b> out here<span style="display:block;font-size:10px;opacity:.5;margin-top:2px">Source: Army Corps wave records 1980–2025 + NOAA seafloor maps</span></div>':'';
+    var h='<div class="h"><b>🎯 Drop plan</b><a href="#sldrop">Full Drop Assist ↓</a></div>'+aim.outerHTML+barH+rows.map(function(r){return r.outerHTML;}).join('')+alH;
     if(old){if(old.__h===h)return;old.innerHTML=h;old.__h=h;return;}
     var g=out.querySelector('.grid');if(!g)return;var d=document.createElement('div');d.className='sldp';d.innerHTML=h;d.__h=h;g.parentNode.insertBefore(d,g);
     try{if(window.gtag)gtag('event','drop_plan_view',{beach:L.beach});}catch(e){}}
@@ -962,6 +1086,19 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#slmc .sldp .h a');if(!a)return;var t=document.getElementById('sldrop');if(!t)return;e.preventDefault();
     window.scrollTo({top:t.getBoundingClientRect().top+window.pageYOffset-140,behavior:'smooth'});try{if(window.gtag)gtag('event','drop_plan_click',{beach:(window.SLMC_LAST||{}).beach||''});}catch(x){}});
 })();
+})();
+/* ===== Bait question: "Diving birds count too." (Dec 20, 2026) =====
+   The "Bait showing tonight at <beach>?" buttons come from the page's pick-tabs embed (#slbr). Diving birds are the
+   easiest bait sign anyone can see, so a short hint goes right after the question. Adds nothing if the box isn't there. */
+(function(){
+  function hint(){var d=document.getElementById('slbr');if(!d||d.querySelector('.slbird'))return;var q=d.querySelector('span');if(!q)return;
+    /* Dec 22 2026 (David): animated diving gulls instead of the bird emoji; still when the phone asks for reduced motion */
+    if(!document.getElementById('slgullcss')){var st=document.createElement('style');st.id='slgullcss';st.textContent='@keyframes slgDive{0%,25%{transform:translate(0,-5px) rotate(0)}30%{transform:translate(0,-7px) rotate(-10deg)}48%{transform:translate(1px,7px) rotate(75deg);opacity:1}52%,58%{transform:translate(1px,8px) rotate(75deg);opacity:0}62%{transform:translate(0,5px) rotate(-20deg);opacity:1}85%,100%{transform:translate(0,-5px) rotate(0);opacity:1}}@keyframes slgSplash{0%,47%{opacity:0;transform:scale(.3)}53%{opacity:1;transform:scale(1)}68%,100%{opacity:0;transform:scale(1.5)}}@keyframes slgBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}.slg-d{transform-box:fill-box;transform-origin:center;animation:slgDive 2.8s ease-in-out infinite}.slg-s{transform-box:fill-box;transform-origin:center;opacity:0;animation:slgSplash 2.8s ease-out infinite}.slg-f{animation:slgBob 1.4s ease-in-out infinite}.slg-f2{animation-delay:.5s}@media (prefers-reduced-motion:reduce){.slg-d,.slg-s,.slg-f{animation:none}}';document.head.appendChild(st);}
+    var s=document.createElement('span');s.className='slbird';s.innerHTML='<svg width="44" height="24" viewBox="0 0 44 24" aria-hidden="true" style="vertical-align:-7px;margin-left:4px;overflow:visible" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="slg-f" d="M2 6 Q5.5 2 9 6 Q12.5 2 16 6"/><path class="slg-f slg-f2" d="M28 4 Q31 1 34 4 Q37 1 40 4"/><path class="slg-d" d="M17 10 Q20.5 7 22 11 Q23.5 7 27 10"/><path class="slg-s" d="M18 18 L16 15 M22 17 L22 14 M26 18 L28 15" stroke="#6ee7ff" stroke-width="1.5"/><path d="M4 21 q5 -3 10 0 t10 0 t10 0 t8 0" stroke="#6ee7ff" stroke-width="1.5"/></svg> Diving birds count too.';
+    s.style.cssText='display:inline;font-weight:600;opacity:.75;white-space:nowrap';q.appendChild(s);}
+  function watch(){var o=document.getElementById('slmc-out');if(!o||!o.parentNode){setTimeout(watch,1000);return;}
+    if(window.MutationObserver)new MutationObserver(hint).observe(o.parentNode,{childList:true});hint();}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
 })();
 /* ===== Book the Bite: pick your night on the guide card (Dec 22, 2026, David). Reads the "next 7 evenings" Drop Score tiles already on the page,
    shows them as tappable nights inside the guide card (best night picked first), and each guide gets a request button for that night:
@@ -982,46 +1119,112 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     for(var y=2021;y<=new Date().getFullYear();y++)for(var k=-3;k<=3;k++){var d=new Date(Date.UTC(y,dt.getMonth(),dt.getDate()+k)),key=d.toISOString().slice(0,10),r=j.days[key];
       if(Array.isArray(r)&&r[iS]!=null){var v=Math.min(100,+r[iS]);s+=v;n++;if(v>=90)h++;yrs[y]=1;}}
     return n>=7?{avg:Math.round(s/n),pct:Math.round(100*h/n),yrs:Object.keys(yrs).length}:null;}
+  /* Dec 22 2026 (David): picking a later date moves the whole row to the week around it (3 nights before, 3 after), each night with its own typical score (+/-1 day, every past year) */
+  function typN(j,dt){if(!j||!j.days)return null;var fi=j.fields||['score'],iS=fi.indexOf('score'),s=0,n=0,h=0,yrs={};
+    for(var y=2021;y<=new Date().getFullYear();y++)for(var k=-1;k<=1;k++){var d=new Date(Date.UTC(y,dt.getMonth(),dt.getDate()+k)),r=j.days[d.toISOString().slice(0,10)];
+      if(Array.isArray(r)&&r[iS]!=null){var v=Math.min(100,+r[iS]);s+=v;n++;if(v>=90)h++;yrs[y]=1;}}
+    return n>=4?{avg:Math.round(s/n),pct:Math.round(100*h/n),yrs:Object.keys(yrs).length}:null;}
+  function week(j,dt){var W=[];for(var k=-3;k<=3;k++){var d=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+k),t=typN(j,d);
+      W.push({lbl:d.toLocaleDateString(undefined,{weekday:'short'}),day:d.toLocaleDateString(undefined,{month:'short',day:'numeric'}),sc:t?t.avg:null,t:t,typ:true});}return W;}
   function draw(){var card=document.getElementById('slch');if(!card)return;var N=nights();if(N.length<2)return;
     var beachFull=String(window.SLMC_LAST&&window.SLMC_LAST.beach||''),beach=beachFull.replace(/,\s*[A-Z]{2}$/,'');
-    /* Dec 22 2026 fix: the Later date calendar closed on the first tap because the row was redrawn under it. Pick the default night before the redraw key
+    /* Dec 22 2026 fix 2 (iPhone): Later date is a plain box, not a label, and the input is 16px so iOS doesn't zoom on the first tap and drop the calendar. */ /* Dec 22 2026 fix: the Later date calendar closed on the first tap because the row was redrawn under it. Pick the default night before the redraw key
        (it used to change once on its own), and never redraw while the calendar is open. */
     if(SEL==null||(SEL!=='L'&&SEL>=N.length)){SEL=0;N.forEach(function(x,i){if(x.sc>N[SEL].sc)SEL=i;});}
     if(PICK&&Date.now()-PICK<120000&&card.querySelector('.sbn input.sbl'))return;PICK=0;
-    var key=N.map(function(x){return x.day+x.sc;}).join('|')+'#'+beachFull+'#'+SEL+'#'+(LATER?LATER.iso+LATER.st:'');
+    var key=N.map(function(x){return x.day+x.sc;}).join('|')+'#'+beachFull+'#'+SEL+'#'+(LATER?LATER.iso+LATER.st+(LATER.wi==null?'':LATER.wi):'');
     if(card.__nk===key&&card.querySelector('.sbn'))return;card.__nk=key;
-    var x=SEL==='L'&&LATER&&LATER.t?{lbl:LATER.wd,day:LATER.day,sc:LATER.t.avg,typ:true}:N[SEL==='L'?0:SEL];
+    var WK=SEL==='L'&&LATER&&LATER.W?LATER.W:null;if(WK&&(LATER.wi==null||!WK[LATER.wi]))LATER.wi=3;
+    var x=WK?WK[LATER.wi]:N[SEL==='L'?0:SEL];
     var row=card.querySelector('.sbn');if(!row){row=document.createElement('div');row.className='sbn';var hd=card.children[1];card.insertBefore(row,hd?hd.nextSibling:null);}
     var tmin=new Date(Date.now()+7*864e5),tmax=new Date(Date.now()+365*864e5),iso=function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);};
     var onL=SEL==='L';
     row.innerHTML='<div style="font-size:12.5px;font-weight:800;color:rgba(255,255,255,.75);margin:2px 0 4px">Pick your night (Drop Score):</div><div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:4px">'
-      +N.map(function(n,i){var on=i===SEL;return '<button type="button" data-n="'+i+'" style="flex:0 0 auto;min-width:54px;font:inherit;font-size:12px;line-height:1.2;padding:5px 6px;border-radius:10px;cursor:pointer;border:'+(on?'2px solid #6ee7ff':'1px solid rgba(255,255,255,.2)')+';background:'+(on?'rgba(110,231,255,.18)':'rgba(0,0,0,.25)')+';color:#fff"><b>'+E(n.lbl)+'</b><br>'+E(n.day)+'<br><b style="font-size:15px;color:'+col(n.sc)+'">'+n.sc+'</b></button>';}).join('')
-      +'<label style="flex:0 0 auto;position:relative;min-width:62px;font-size:12px;line-height:1.2;padding:5px 6px;border-radius:10px;cursor:pointer;text-align:center;border:'+(onL?'2px solid #6ee7ff':'1px dashed rgba(255,255,255,.35)')+';background:'+(onL?'rgba(110,231,255,.18)':'rgba(0,0,0,.25)')+';color:#fff"><b>'+(LATER?E(LATER.wd):'Later')+'</b><br>'+(LATER?E(LATER.day):'date')+'<br><b style="font-size:15px;color:'+(LATER&&LATER.t?col(LATER.t.avg):'#6ee7ff')+'">'+(LATER&&LATER.t?LATER.t.avg:'&#128197;')+'</b>'
-      +'<input type="date" class="sbl" min="'+iso(tmin)+'" max="'+iso(tmax)+'"'+(LATER?' value="'+LATER.iso+'"':'')+' style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer"></label></div>'
-      +(onL&&LATER?'<div style="font-size:12px;color:rgba(255,255,255,.78);margin:0 0 4px">'+(LATER.st==='load'?'Looking up past seasons…':LATER.t?'<b>Typical, not a forecast:</b> the week of '+E(LATER.day)+' averaged <b style="color:'+col(LATER.t.avg)+'">'+LATER.t.avg+'</b> here, with '+LATER.t.pct+'% of nights 90+ over the last '+LATER.t.yrs+' seasons. The real forecast shows up 7 days out.':'No past scores for that week here yet.')+'</div>':'');
-    if(onL){var sc=row.children[1];if(sc)sc.scrollLeft=sc.scrollWidth;}
+      +(WK?'<button type="button" data-back="1" style="flex:0 0 auto;min-width:54px;font:inherit;font-size:12px;line-height:1.2;padding:5px 6px;border-radius:10px;cursor:pointer;border:1px dashed rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#6ee7ff"><b>&#8592; This</b><br>week<br><b style="font-size:15px">live</b></button>'
+        +WK.map(function(n,i){var on=i===LATER.wi;return '<button type="button" data-w="'+i+'" style="flex:0 0 auto;min-width:54px;font:inherit;font-size:12px;line-height:1.2;padding:5px 6px;border-radius:10px;cursor:pointer;border:'+(on?'2px solid #6ee7ff':'1px dashed rgba(255,255,255,.3)')+';background:'+(on?'rgba(110,231,255,.18)':'rgba(0,0,0,.25)')+';color:#fff"><b>'+E(n.lbl)+'</b><br>'+E(n.day)+'<br><b style="font-size:15px;color:'+(n.sc==null?'rgba(255,255,255,.5)':col(n.sc))+'">'+(n.sc==null?'&ndash;':n.sc)+'</b></button>';}).join('')
+      :N.map(function(n,i){var on=i===SEL;return '<button type="button" data-n="'+i+'" style="flex:0 0 auto;min-width:54px;font:inherit;font-size:12px;line-height:1.2;padding:5px 6px;border-radius:10px;cursor:pointer;border:'+(on?'2px solid #6ee7ff':'1px solid rgba(255,255,255,.2)')+';background:'+(on?'rgba(110,231,255,.18)':'rgba(0,0,0,.25)')+';color:#fff"><b>'+E(n.lbl)+'</b><br>'+E(n.day)+'<br><b style="font-size:15px;color:'+col(n.sc)+'">'+n.sc+'</b></button>';}).join(''))
+      +'<div class="sblw" style="flex:0 0 auto;position:relative;min-width:62px;font-size:12px;line-height:1.2;padding:5px 6px;border-radius:10px;cursor:pointer;text-align:center;border:'+(onL&&!WK?'2px solid #6ee7ff':'1px dashed rgba(255,255,255,.35)')+';background:'+(onL&&!WK?'rgba(110,231,255,.18)':'rgba(0,0,0,.25)')+';color:#fff"><b>'+(WK?'Other':'Later')+'</b><br>date<br><b style="font-size:15px;color:#6ee7ff">&#128197;</b>'
+      +'<input type="date" class="sbl" min="'+iso(tmin)+'" max="'+iso(tmax)+'"'+(LATER?' value="'+LATER.iso+'"':'')+' style="position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0.011;font-size:16px;-webkit-appearance:none;appearance:none;background:transparent;color:transparent;z-index:2;cursor:pointer"></div></div>'
+      +(onL&&LATER?'<div style="font-size:12px;color:rgba(255,255,255,.78);margin:0 0 4px">'+(LATER.st==='load'?'Looking up past seasons…':WK&&x&&x.t?'<b>Typical, not a forecast:</b> '+E(x.lbl)+', '+E(x.day)+' averaged <b style="color:'+col(x.sc)+'">'+x.sc+'</b> here, with '+x.t.pct+'% of nights 90+ over the last '+x.t.yrs+' seasons. Tap another night to compare. The real forecast shows up 7 days out.':WK?'No past scores for that night here yet. Tap another night.':LATER.t?'<b>Typical, not a forecast:</b> the week of '+E(LATER.day)+' averaged <b style="color:'+col(LATER.t.avg)+'">'+LATER.t.avg+'</b> here, with '+LATER.t.pct+'% of nights 90+ over the last '+LATER.t.yrs+' seasons. The real forecast shows up 7 days out.':'No past scores for that week here yet.')+'</div>':'');
+    if(onL){var sc=row.children[1];if(sc){var sb=WK&&sc.querySelector('[data-w="'+LATER.wi+'"]');sc.scrollLeft=sb?Math.max(0,sb.offsetLeft-sc.offsetLeft-60):sc.scrollWidth;}}
     [].forEach.call(card.querySelectorAll('.sbr,.sbnt'),function(b){b.remove();});
-    if(onL&&(!LATER||!LATER.t))return;
+    if(onL&&(!LATER||(WK?!(x&&x.t):!LATER.t)))return;
     var J=card.__guides||[];
     [].forEach.call(card.querySelectorAll('[data-g]'),function(g){var id=g.getAttribute('data-g'),c=null;J.forEach(function(z){if(z.id===id)c=z;});if(!c)return;
-      var tel=String(c.phone||'').replace(/[^0-9]/g,''),msg='Hi, I found you on SharkLeash (Book the Bite). Is '+nightText(x)+' open for a land-based shark trip'+(beach?' at '+beach:'')+'? '+(x.typ?'That week usually scores '+x.sc+' on the Drop Score.':'The Drop Score shows '+x.sc+' that night.');
+      var tel=String(c.phone||'').replace(/[^0-9]/g,''),msg='Hi, I found you on SharkLeash (Book the Bite). Is '+nightText(x)+' open for a land-based shark trip'+(beach?' at '+beach:'')+'? '+(x.typ?'That night usually scores '+x.sc+' on the Drop Score.':'The Drop Score shows '+x.sc+' that night.');
       var a=document.createElement('a');a.className='sbr';a.setAttribute('data-req',c.id);
       a.style.cssText='display:inline-block;margin:4px 0 6px;padding:7px 12px;border-radius:10px;font-weight:900;font-size:13.5px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#ff2b2b,#ff6a00)';
       if(tel.length===10){a.href='sms:+1'+tel+'?&body='+encodeURIComponent(msg);a.textContent='\ud83d\udcf1 Text them about '+nightText(x);}
-      else if(/^https:\/\//.test(c.url||'')){a.href=c.url+(c.url.indexOf('?')<0?'?':'&')+'utm_source=sharkleash&utm_medium=app&utm_campaign=guide_night';a.target='_blank';a.rel='noopener';a.textContent='Ask about '+nightText(x)+' on their site';a.__msg=msg;}
+      else if(/^https:\/\/(ig\.me|m\.me|www\.instagram\.com|instagram\.com|www\.facebook\.com|facebook\.com)\//.test(c.dm||'')){var fbk=/m\.me|facebook/.test(c.dm);a.href=c.dm;a.target='_blank';a.rel='noopener';a.textContent='\ud83d\udcac Copy message + DM them on '+(fbk?'Facebook':'Instagram');a.__msg=msg;a.__dm=1;}
+      else if(/^https:\/\//.test(c.url||'')){a.href=c.url+(c.url.indexOf('?')<0?'?':'&')+'utm_source=sharkleash&utm_medium=app&utm_campaign=guide_night';a.target='_blank';a.rel='noopener';a.textContent='\ud83d\udccb Copy message + open their site';a.__msg=msg;}
       else return;
-      g.appendChild(a);});}
+      g.appendChild(a);
+      /* Dec 22 2026: say up front that the message gets copied (DM and site routes can't pre-fill) */
+      if(a.__msg){var hn=document.createElement('div');hn.className='sbr sbh';hn.style.cssText='font-size:12px;color:rgba(255,255,255,.75);margin:-2px 0 6px';hn.textContent='Your message is copied when you tap. Just paste it and send.';g.appendChild(hn);}});}
   ['pointerdown','touchstart','focusin'].forEach(function(t){document.addEventListener(t,function(e){if(e.target.closest&&e.target.closest('#slch input.sbl'))PICK=Date.now();},true);});
-  document.addEventListener('focusout',function(e){if(e.target.closest&&e.target.closest('#slch input.sbl'))setTimeout(function(){if(document.activeElement!==e.target)PICK=0;},400);},true);
-  document.addEventListener('change',function(e){var inp=e.target.closest&&e.target.closest('#slch input.sbl');if(!inp)return;PICK=0;if(!inp.value)return;
+  /* Dec 22 2026 fix 3 (iPhone, from David's screen recording): iOS fills in today's date and fires 'change' the moment the calendar opens.
+     We redrew on that change, which closed the calendar. Now on iPhone/iPad we wait until the calendar closes, then use the date picked.
+     A date inside the next 7 nights just selects that night. */
+  var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  document.addEventListener('focusout',function(e){var inp=e.target.closest&&e.target.closest('#slch input.sbl');if(!inp)return;setTimeout(function(){if(document.activeElement===inp)return;PICK=0;if(inp.__pend){inp.__pend=0;useDate(inp);}},400);},true);
+  /* Dec 22 2026 fix 4: the iPhone can keep the box focused after the calendar closes, so waiting for focusout meant a picked date never showed.
+     Now only iOS's own auto-fill (today's date in an empty box) is skipped; a real pick is used right away. */
+  ['pointerdown','focusin'].forEach(function(t){document.addEventListener(t,function(e){var inp=e.target.closest&&e.target.closest('#slch input.sbl');if(inp&&!inp.__armed){inp.__armed=1;inp.__v0=inp.value;}},true);});
+  document.addEventListener('change',function(e){var inp=e.target.closest&&e.target.closest('#slch input.sbl');if(!inp)return;
+    var td=new Date(),tdi=td.getFullYear()+'-'+('0'+(td.getMonth()+1)).slice(-2)+'-'+('0'+td.getDate()).slice(-2);
+    if(IOS&&!inp.__v0&&inp.value===tdi&&document.activeElement===inp){inp.__pend=1;return;}
+    inp.__pend=0;PICK=0;try{inp.blur();}catch(x){}useDate(inp);});
+  function useDate(inp){if(!inp.value)return;
     var p=inp.value.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]),beach=String(window.SLMC_LAST&&window.SLMC_LAST.beach||'');
+    var t0=new Date();t0.setHours(0,0,0,0);var off=Math.round((dt-t0)/864e5),NN=nights();
+    if(off<0)return;if(off<NN.length){SEL=off;LATER=null;draw();return;}
     LATER={iso:inp.value,wd:dt.toLocaleDateString(undefined,{weekday:'short'}),day:dt.toLocaleDateString(undefined,{month:'short',day:'numeric'}),st:'load'};SEL='L';draw();
-    var mine=LATER;past(beach).then(function(j){if(LATER!==mine)return;LATER.t=typical(j,dt);LATER.st='done';draw();});
-    try{if(window.gtag)gtag('event','guide_night_later',{beach:beach,month:dt.getMonth()+1});}catch(x){}});
+    var mine=LATER;past(beach).then(function(j){if(LATER!==mine)return;LATER.t=typical(j,dt);LATER.W=j&&j.days?week(j,dt):null;LATER.wi=3;LATER.st='done';draw();});
+    try{if(window.gtag)gtag('event','guide_night_later',{beach:beach,month:dt.getMonth()+1});}catch(x){}}
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#slch .sbn button[data-n]');
+    var w=e.target.closest&&e.target.closest('#slch .sbn button[data-w]');if(w&&LATER){LATER.wi=+w.getAttribute('data-w');draw();try{if(window.gtag)gtag('event','guide_night_later_pick',{night:LATER.wi-3});}catch(x){}return;}
+    var bk=e.target.closest&&e.target.closest('#slch .sbn button[data-back]');if(bk){LATER=null;SEL=null;draw();return;}
     if(b){SEL=+b.getAttribute('data-n');draw();try{if(window.gtag)gtag('event','guide_night_pick',{night:SEL});}catch(x){}return;}
-    var r=e.target.closest&&e.target.closest('#slch a.sbr');if(r){if(r.__msg){try{navigator.clipboard.writeText(r.__msg);}catch(x){}if(!(r.nextSibling&&r.nextSibling.className==='sbnt')){var nt=document.createElement('div');nt.className='sbnt';nt.style.cssText='font-size:12px;color:#7ee787;font-weight:800;margin:-2px 0 6px';nt.textContent='Message copied. Paste it in their contact form.';r.parentNode.insertBefore(nt,r.nextSibling);}}
+    var r=e.target.closest&&e.target.closest('#slch a.sbr');if(r){if(r.__msg){e.preventDefault();if(r.__go)return;r.__go=1;
+        /* Dec 22 2026: copy, show it on the button for a beat, then open the DM or site (David: it jumped to Instagram before you knew the text was copied) */
+        var okc=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(r.__msg);okc=true;}}catch(x){}
+        if(!okc){try{var ta=document.createElement('textarea');ta.value=r.__msg;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}catch(x){}}
+        var dest=r.__dm?(/m\.me|facebook/.test(r.href)?'Facebook':'Instagram'):'their site',href=r.href,old=r.textContent;
+        r.textContent='\u2705 Message copied! Opening '+dest+'\u2026';r.style.background='linear-gradient(135deg,#16a34a,#22c55e)';
+        var mob=/Android|iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||!!window.Capacitor;
+        setTimeout(function(){r.__go=0;r.textContent=old;r.style.background='linear-gradient(135deg,#ff2b2b,#ff6a00)';if(mob){location.href=href;}else{var w=window.open(href,'_blank','noopener');if(!w)location.href=href;}},1300);}
       try{if(window.gtag)gtag('event','guide_night_request',{charter:r.getAttribute('data-req'),beach:(window.SLMC_LAST||{}).beach||'',night:String(SEL)});}catch(x){}}});
   window.addEventListener('slmc:conditions',function(){SEL=null;LATER=null;});
   setInterval(draw,1000);
+})();
+/* ===== Dec 22 2026: count every App Store / Google Play tap on the app page (Android Get bar, badges, links) as app_store_tap {store, spot} ===== */
+(function(){if(window.__slAst)return;window.__slAst=1;document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href||'',st=/apps\.apple\.com|itunes\.apple\.com/.test(h)?'app_store':/play\.google\.com/.test(h)?'google_play':'';if(!st)return;var s=a.id||((a.closest('[id]')||{}).id)||'link';try{if(window.gtag)gtag('event','app_store_tap',{store:st,spot:s,page_kind:(window.Capacitor?'native_app':'app_page')});}catch(x){}},true);})();
+/* ===== Dec 25 2026 (David): tap "How we got this" on the Sandbars end tile for a small panel: where the number comes from, plus links to the Army Corps and NOAA pages.
+   Duck, NC check: our formula says 485 yd (shark-data depth.barsYd), the Army Corps surveys there measured 503 yd. ===== */
+(function(){if(window.__slBars)return;window.__slBars=1;
+function link(u,k,tx){return '<a href="'+u+'" data-src="'+k+'" target="_blank" rel="noopener" style="display:flex;align-items:center;min-height:44px;color:#6ee7ff;font-size:14.5px;font-weight:700;text-decoration:none">'+tx+' ↗</a>';}
+function open(btn){
+  var yd=Number(btn.getAttribute('data-yd'));if(!yd)return;
+  var old=document.getElementById('slbarsd');if(old)old.remove();
+  var bg=document.createElement('div');bg.id='slbarsd';
+  bg.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box';
+  var P='<p style="margin:0 0 10px;font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.85)">';
+  bg.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="slbarst" style="position:relative;width:100%;max-width:440px;max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box;padding:18px 18px 10px;border-radius:18px;border:1px solid rgba(110,231,255,.5);background:linear-gradient(135deg,#07202c,#1a0f14);box-shadow:0 12px 40px rgba(0,0,0,.6);color:#fff;text-align:left;font-family:-apple-system,Segoe UI,Arial,sans-serif">'+
+    '<button type="button" class="x" aria-label="Close" style="position:absolute;top:4px;right:4px;width:44px;height:44px;background:none;border:none;color:rgba(255,255,255,.7);font-size:20px;line-height:1;cursor:pointer">✕</button>'+
+    '<div id="slbarst" style="font-size:19px;font-weight:900;line-height:1.25;padding-right:36px;margin-bottom:10px">How we got ~'+yd.toLocaleString()+' yards</div>'+
+    P+'We took 46 years of Army Corps wave records (1980–2025) and worked out how deep the biggest waves in a typical year move sand here.</p>'+
+    P+'Then we used NOAA’s seafloor map to find how far out the bottom reaches that depth. Sandbars usually stay inside that line.</p>'+
+    P+'<b style="color:#fff">How close is it?</b> At Duck, NC, where the Army Corps surveys the real bottom, we got 485 yards. They measured 503.</p>'+
+    P+'It’s a guide, not a survey. Bars move, and big storm years push them farther.</p>'+
+    '<div style="border-top:1px solid rgba(255,255,255,.15);padding-top:4px">'+link('https://cirp.usace.army.mil/products/depth-of-closure.php','army_corps','Army Corps: how deep waves move sand')+link('https://www.ncei.noaa.gov/maps/bathymetry/','noaa','NOAA: seafloor map')+'</div></div>';
+  document.body.appendChild(bg);var x=bg.querySelector('.x'),L=window.SLMC_LAST||{};x.focus();
+  function ga(n,o){try{if(window.gtag)gtag('event',n,Object.assign({beach:L.beach||''},o||{}));}catch(e){}}
+  function close(){document.removeEventListener('keydown',key,true);bg.remove();if(document.contains(btn))btn.focus();}
+  function key(e){if(e.key==='Escape'){e.preventDefault();close();return;}
+    if(e.key==='Tab'){var F=bg.querySelectorAll('button,a'),a=F[0],z=F[F.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}}
+  document.addEventListener('keydown',key,true);
+  bg.addEventListener('click',function(e){if(e.target===bg||e.target===x){close();return;}var a=e.target.closest&&e.target.closest('a[data-src]');if(a)ga('sandbar_source_click',{source:a.getAttribute('data-src')});});
+  ga('sandbar_info_open');
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.slbars');if(b)open(b);});
 })();
