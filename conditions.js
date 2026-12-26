@@ -724,6 +724,7 @@ function fcStrip(lat,lon,w,wv,wt,t,label){
     FC_ROWS=null;if(window.gtag)gtag('event','forecast_strip_view');
   });}
 function run(lat,lon,label,fromMap){
+if(SRC!=='first_top'){var fN=document.getElementById('slmc-first');if(fN)fN.parentNode.removeChild(fN);}
 var LD=[['w','Weather & wind'],['t','Tides'],['v','Waves'],['tp','Water temp'],['r','Rip current risk'],['bb','SharkLeash Drop Score & water clarity']];
 out.innerHTML='<div class="ld"><b><i class="sp"></i>Pulling live data'+(label?' for '+esc(label.replace(/,\s*[A-Z]{2}$/,'')):'')+'…</b><ul>'+LD.map(function(x){return '<li data-k="'+x[0]+'">○ '+x[1]+'</li>';}).join('')+'</ul><div class="small sl" style="margin-top:6px;color:#ffb020"></div></div>';
 function tk(k,ok){var li=out.querySelector('.ld li[data-k="'+k+'"]');if(li){li.className=ok?'ok':'';li.textContent=(ok?'✓ ':'– ')+li.textContent.slice(2);}}
@@ -855,7 +856,34 @@ function afterLoad(){setup();var L=window.SLMC_LAST;if(L&&L.lat!=null){syncPicke
   if(lk){var bx=null;FC_BEACH.forEach(function(x){if(x.id===lk)bx=x;});if(bx){var nm=bx.name+', '+bx.state;for(var li=0;li<SPOTS.length;li++)if(SPOTS[li][0]===nm){var ls=SPOTS[li],lst=spotSt(ls);stSel.value=lst;fillSpots(lst,String(li));SRC='link';NOMEM=false;memBeach(nm);
     try{if(window.gtag)gtag('event','beach_link_open',{beach:nm,trip:TRIP?1:0});}catch(x){}run(ls[1],ls[2],ls[0]);return;}}}
   var bi=lastBeach();if(bi>-1){var s=SPOTS[bi],st=spotSt(s);stSel.value=st;fillSpots(st,String(bi));SRC='saved';NOMEM=false;run(s[1],s[2],s[0]);return;}
-  out.innerHTML='<p class="msg">Tap <b>Use my location</b> on the beach, or pick a state and beach.</p>';}
+  firstOpen();}
+/* Dec 26 2026 (David: "do the nearest beach... if they've already opened the app before, open the last one they opened"): returning visitors already
+   open their last beach above. First-timers used to land on an empty "pick a beach" box (only 37% ever saw a beach). Now:
+   1) location already allowed for the site -> nearest beach, no permission pop-up;
+   2) otherwise -> tonight's top Drop Score on their coast (guessed from the phone's time zone), with a one-line nudge to check their own beach.
+   Case 2 isn't remembered, so the next visit tries again; any beach they pick is remembered as usual. */
+function firstOpen(){
+  var wait='<p class="msg">Finding a beach for you…</p>';out.innerHTML=wait;
+  var bail=function(){if(out.innerHTML===wait)out.innerHTML='<p class="msg">Tap <b>Use my location</b> on the beach, or pick a state and beach.</p>';};
+  slFix().then(function(fx){
+    if(fx&&SPOTS.length){var bi=-1,bd=1e9;SPOTS.forEach(function(s,i){var d=km(fx.lat,fx.lon,s[1],s[2]);if(d<bd){bd=d;bi=i;}});
+      if(bi>-1&&bd<400){var s=SPOTS[bi],st=spotSt(s);stSel.value=st;fillSpots(st,String(bi));SRC='first_near';NOMEM=false;memBeach(s[0]);
+        try{if(window.gtag)gtag('event','first_open_auto',{mode:'nearest',beach:s[0]});}catch(e){}run(s[1],s[2],s[0]);return;}}
+    return fcBB().then(function(bb){
+      var list=bb&&bb.beaches||[];if(!list.length){bail();return;}
+      var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+      var GULF=['TX','LA','MS','AL','FL'],EAST=['FL','GA','SC','NC','VA','MD','DE','NJ','NY'];
+      var want=/Chicago|Indiana\/(Knox|Tell_City)|Menominee|North_Dakota|Matamoros|Monterrey|Merida/.test(tz)?GULF:/New_York|Detroit|Indiana|Kentucky|Toronto|Nassau/.test(tz)?EAST:null;
+      var best=null;list.forEach(function(b){if(b.score==null||b.flag)return;var m=/,\s*([A-Z]{2})$/.exec(b.name||'');var st=m?m[1]:'';if(want&&want.indexOf(st)<0)return;if(want&&st==='FL'){var lo=null;for(var k=0;k<SPOTS.length;k++)if(SPOTS[k][0]===b.name){lo=+SPOTS[k][2];break;}if(lo==null||(want===GULF?lo>-81.55:lo<-81.55))return;}if(!best||b.score>best.score)best=b;});
+      if(!best){bail();return;}
+      var bi=-1;for(var i=0;i<SPOTS.length;i++)if(SPOTS[i][0]===best.name){bi=i;break;}
+      if(bi<0){bail();return;}
+      var s=SPOTS[bi],st=spotSt(s);stSel.value=st;fillSpots(st,String(bi));SRC='first_top';NOMEM=true;
+      var n=document.getElementById('slmc-first');if(!n){n=document.createElement('p');n.id='slmc-first';n.className='small';n.style.cssText='margin:0 0 10px;padding:10px 14px;border-radius:12px;background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.45);color:#ffd27a';out.parentNode.insertBefore(n,out);}
+      n.innerHTML='Showing tonight\u2019s top Drop Score'+(want?' on your coast':'')+': <b>'+esc(best.name)+'</b>. Tap <b>Check my beach</b> up top for yours.';
+      try{if(window.gtag)gtag('event','first_open_auto',{mode:'top',beach:best.name,coast:want===GULF?'gulf':want===EAST?'east':'all'});}catch(e){}
+      run(s[1],s[2],s[0]);});
+  }).catch(bail);}
 window.slmcRun=function(a,b,lb,o){if(!READY){PENDING=[a,b,lb,o];return;}SRC=o&&o.src?o.src:'map';NOMEM=!!(o&&o.noMem);if(sel)sel.value='';if(lb){syncPicker(a,b,'');run(a,b,lb);}else run(a,b,null,1);};
 window.slmcStates=STATES;
 Promise.all([getJSON(DATA_URL,{cache:'no-cache'}),getJSON(STATIONS_URL),getJSON('https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions').catch(function(){return null;})]).then(function(r){
