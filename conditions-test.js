@@ -1228,3 +1228,28 @@ function open(btn){
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.slbars');if(b)open(b);});
 })();
+
+/* ===== Stamp your catch: small sample photo (Dec 26, 2026, David). Shows what a stamped photo looks like before anyone turns on
+   location. Tap to grow or shrink; hidden once they have stamped their own. Conditions on it are made up and it is tagged SAMPLE.
+   Photo: stamp-sample.jpg. To take it off, delete this block. ===== */
+(function(){
+function add(){
+  var card=document.getElementById('slcs'),w=document.getElementById('slcs-wait');if(!card||!w||document.getElementById('slcs-smp'))return;
+  var s=document.createElement('style');
+  s.textContent='#slcs .smp{display:flex;gap:14px;align-items:center;width:100%;padding:0;margin:0 0 14px;border:0;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}'+
+    '#slcs .smp .ph{position:relative;display:block;flex:0 0 118px}#slcs .smp img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid rgba(255,255,255,.22)}'+
+    '#slcs .smp i{position:absolute;top:8px;left:8px;padding:3px 7px;border-radius:6px;background:#ffb020;color:#02080d;font-size:11px;line-height:1;font-weight:900;font-style:normal;letter-spacing:.06em}'+
+    '#slcs .smp b{display:block}#slcs .smp u{color:#6ee7ff;font-size:14px}#slcs .smp.big{display:block}#slcs .smp.big .ph{max-width:460px}#slcs .smp.big .tx{display:block;margin-top:8px}'+
+    '#slcs.sl-col .smp{display:none}#slcs .smp[hidden]{display:none}';
+  document.head.appendChild(s);
+  var b=document.createElement('button');b.type='button';b.id='slcs-smp';b.className='smp';b.setAttribute('aria-expanded','false');
+  b.innerHTML='<span class="ph"><img src="https://sharkleashdevelopment.github.io/sharkleash-data/stamp-sample.jpg" width="900" height="1350" loading="lazy" alt="Sample photo: someone in a shark costume on the beach, with the SharkLeash stamp in the corner"><i>SAMPLE</i></span>'+
+    '<span class="tx"><b>Here’s what yours will look like.</b><u>Tap to see it bigger</u></span>';
+  b.addEventListener('click',function(){var g=b.classList.toggle('big');b.setAttribute('aria-expanded',g?'true':'false');b.querySelector('u').textContent=g?'Tap to shrink':'Tap to see it bigger';
+    try{if(g&&window.gtag)gtag('event','stamp_sample_open');}catch(e){}});
+  w.parentNode.insertBefore(b,w);
+  var o=document.getElementById('slcs-out');function hide(){b.hidden=!!o&&o.style.display!=='none';}
+  hide();if(o&&window.MutationObserver)new MutationObserver(hide).observe(o,{attributes:true,attributeFilter:['style']});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
+})();
