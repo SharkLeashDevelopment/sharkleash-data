@@ -1253,3 +1253,25 @@ function add(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
 })();
+
+/* ===== Stamp my catch in the iPhone app before 1.1.1 (Dec 26, 2026, David): those versions close the moment the camera opens
+   (no camera permission text), so the button shows a "use Safari" note instead. App 1.1.1+ sets window.SL_CAMERA_OK and is left
+   alone, and so are Safari and Android. Delete this block once 1.1.0 is no longer in use. ===== */
+(function(){
+var C=window.Capacitor,ios=false;try{ios=!!(C&&C.isNativePlatform&&C.isNativePlatform()&&C.getPlatform()==='ios');}catch(e){}
+if(!ios||window.SL_CAMERA_OK)return;
+var URL_='https://sharkleashfishing.com/shark-fishing-laws';
+function note(){
+  var n=document.getElementById('slcs-safari');
+  if(!n){var go=document.getElementById('slcs-go');if(!go)return;
+    n=document.createElement('div');n.id='slcs-safari';n.className='wait';n.setAttribute('role','alert');n.style.marginTop='10px';
+    n.innerHTML='The camera doesn’t work in this version of the iPhone app yet. A fix is on the way.<br><br>To stamp your catch now, open <b>sharkleashfishing.com/shark-fishing-laws</b> in Safari, tap <b>📍 Use my location</b>, then stamp it there.<button type="button" class="btn sec" style="margin-top:12px">Copy the link</button>';
+    n.querySelector('button').addEventListener('click',function(){var b=this;
+      try{navigator.clipboard.writeText(URL_).then(function(){b.textContent='Copied. Paste it in Safari.';},function(){b.textContent='Couldn’t copy. Type it in Safari.';});}catch(e){b.textContent='Couldn’t copy. Type it in Safari.';}});
+    go.parentNode.insertBefore(n,go.nextSibling);}
+  try{n.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
+  try{if(window.gtag)gtag('event','stamp_safari_note');}catch(e){}
+}
+/* window + capture: runs before the button's own click opens the camera */
+window.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#slcs-take,#slcs-again');if(!t)return;e.preventDefault();e.stopImmediatePropagation();note();},true);
+})();
