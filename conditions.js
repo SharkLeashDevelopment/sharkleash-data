@@ -1284,5 +1284,5 @@ window.SL_OWN=function(id,raw){return load().then(function(J){var b=J&&J.b[id];i
   return Math.min(99,Math.round(q[i]+(q[i+1]-q[i])*(raw-b[i])/((b[i+1]-b[i])||1)));});};
 window.SL_OWN_TXT=function(p){return p==null?'':p>=90?'⭐ Top '+Math.max(1,100-p)+'% night for this beach':'For this beach: better than '+p+'% of nights';};
 function fill(){[].forEach.call(document.querySelectorAll('.sldsl[data-raw]'),function(e){if(e.__own)return;e.__own=1;window.SL_OWN(e.getAttribute('data-id'),+e.getAttribute('data-raw')).then(function(p){if(p==null||e.querySelector('.slown'))return;
-  var s=document.createElement('span');s.className='slown';s.style.cssText='display:block;margin-top:2px;font-size:13.5px;font-weight:700;color:'+(p>=90?'#ffd54a':'rgba(255,255,255,.75)');s.textContent=window.SL_OWN_TXT(p);e.appendChild(s);});});}
+  var s=document.createElement('span');s.className='slown';/* small and quiet until it's a top 10% night, then gold (David) */s.style.cssText='display:block;'+(p>=90?'margin-top:3px;font-size:15px;font-weight:800;color:#ffd54a':'margin-top:1px;font-size:11.5px;font-weight:500;color:rgba(255,255,255,.5)');s.textContent=window.SL_OWN_TXT(p);e.appendChild(s);});});}
 window.addEventListener('slmc:conditions',function(){setTimeout(fill,0);setTimeout(fill,1200);});fill();})();
