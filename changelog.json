@@ -1,11 +1,14 @@
 {
   "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
-  "version": 81,
+  "version": 82,
   "date": "2026-12-27",
   "updates": [
     {
       "date": "2026-12-27",
       "notes": [
+        "Built for one bar: your Drop Score shows first and the weather fills in as it lands.",
+        "Your last wind, waves and tides are saved on your phone for weak signal, always marked with the time.",
+        "Less to download every time you open it.",
         "Faster on weak signal: your beach and Drop Score no longer wait on a slow NOAA buoy server.",
         "Trip reports are saved on your phone first, then sent. On one bar or none, they send on their own when you have signal.",
         "Sharks are calling: tapping Answer now always plays the reel.",
