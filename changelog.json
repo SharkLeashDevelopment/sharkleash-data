@@ -1,15 +1,17 @@
 {
   "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
-  "version": 77,
+  "version": 78,
   "date": "2026-12-27",
   "updates": [
-  {
-   "date": "2026-12-27",
-   "notes": [
-    "New in the app, free: plan your week. Pick your beach, tap Turn on under Drop Score alerts, and every Sunday you'll get the best evening to fish that week.",
-    "Alerts are easier to set up: one tap finds your closest beach and turns on both the Sunday heads-up and the alert for your beach's best nights. Tap Change beach anytime."
-   ]
-  },
+    {
+      "date": "2026-12-27",
+      "notes": [
+        "Under your Drop Score: how tonight compares with your beach's own nights over the last five years. It turns gold on a top 10% night.",
+        "The Drop Score map now shows fire off the coast where 3 or more beaches in a row score 95 or higher. More beaches, bigger fire.",
+        "New in the app, free: plan your week. Pick your beach, tap Turn on under Drop Score alerts, and every Sunday you'll get the best evening to fish that week.",
+        "Alerts are easier to set up: one tap finds your closest beach and turns on both the Sunday heads-up and the alert for your beach's best nights. Tap Change beach anytime."
+      ]
+    },
     {
       "date": "2026-12-22",
       "notes": [

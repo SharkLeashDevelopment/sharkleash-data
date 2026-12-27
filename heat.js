@@ -21,7 +21,7 @@ try{mode=localStorage.getItem('slh_mode')==='temps'?'temps':'score';/* Dec 21 20
 function get(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
 var tick=Math.floor(Date.now()/3e5);
 var pCoast=get(COAST_URL).then(function(J){J.coast.split('|').forEach(function(l){var t=l.split('~'),a=0,o=0,line=[];t[1].split(' ').forEach(function(s){var q=s.split(',');a+=+q[0];o+=+q[1];var p=proj(o/100,a/100);line.push([p[0],p[1],a/100,o/100]);});LINES.push(line);});});
-function load(w){if(DATA[w])return Promise.resolve(DATA[w]);return get(BB+(w==='am'?'best-mornings.json':'best-beaches.json')+'?t='+tick).then(function(j){return pOwn.then(function(){DATA[w]=j;return j;});});}
+function load(w){if(DATA[w])return Promise.resolve(DATA[w]);return get(BB+(w==='am'?'best-mornings.json':'best-beaches.json')+'?t='+tick).then(function(j){DATA[w]=j;return j;});}
 function nearest(beaches,la,lo,max){var b=null,bd=max;beaches.forEach(function(x){if(x.score==null)return;var d=km(la,lo,x.lat,x.lon);if(d<bd){bd=d;b=x;}});return b;}
 function ready(){return document.getElementById('slm-map')&&document.getElementById('slsw-layer')&&document.getElementById('slsw-ui')&&window.SLSW;}
 function start(){if(!ready())return setTimeout(start,400);pCoast.then(setup).catch(function(){});}
@@ -70,16 +70,16 @@ function runsOf(bs,top){var by={},out=[];bs.forEach(function(b){var s=b.name.sli
 Object.keys(by).forEach(function(s){var r=null,p=null;by[s].slice().sort(function(a,b){return along(a)-along(b);}).forEach(function(b){
 if(top.indexOf(b)<0){r=null;return;}if(!r||/MA|RI|VA|MS/.test(s)||km(p.lat,p.lon,b.lat,b.lon)>60){r=[];r.st=s;out.push(r);}r.push(b);p=b;});});return out;}
 function rn(r){return r.length<3?r.map(sn).join(' · '):sn(r[0])+' to '+sn(r[r.length-1])+' ('+r.length+')';}
-/* Dec 27 2026 (David): a flame off the coast beside every stretch of 3 or more neighbors that are
-   each having one of their OWN top 10% nights since Nov 2021 (own-best.json) and score 70+. One bar for everybody lit Florida most of the year and Texas
-   never. Evenings only: the history is evening scores. MA, RI and MS (islands, bays) count 3 or more within 60 km instead of a line. It takes the nearest open water to the middle
+/* Dec 27 2026 (David): a flame off the coast beside every stretch of 3 or more neighbors at FIRE or higher
+   (95: at 100 a one-point change put them out). The flame says where it's hot tonight; the gold line under a beach's score (conditions.js) says when
+   a night is rare for that beach. MA, RI and MS (islands, bays) count 3 or more within 60 km instead of a line. It takes the nearest open water to the middle
    of the stretch: clear of the shoreline band, land, the drone badges and other flames; no clear spot, no flame. The more beaches in the stretch, the bigger the flame (3 = 16, 14 or more = 32 map units). */
-var OWN=null,pOwn=get('https://sharkleashdevelopment.github.io/sharkleash-data/own-best.json?t='+Math.floor(Date.now()/864e5)).then(function(j){OWN=j;}).catch(function(){});
-function hot(b){var q=OWN&&OWN.b[b.id],r=b.raw!=null?b.raw:b.score;return !!q&&b.score>=70&&r>=q[OWN.q.indexOf(90)];}
+var FIRE=95;
+function hot(b){return b.score>=FIRE;}
 function fireRuns(bs,ok){var top=ok.filter(hot),line=runsOf(bs,top).filter(function(r){return r.length>2;}),left=top.filter(function(b){return /MA|RI|MS/.test(b.name.slice(-2));});
 while(left.length){var g=[left.shift()],i=0;for(;i<g.length;i++)left=left.filter(function(b){if(b.name.slice(-2)===g[0].name.slice(-2)&&km(g[i].lat,g[i].lon,b.lat,b.lon)<=60){g.push(b);return false;}return true;});if(g.length>2)line.push(g);}return line;}
 function flames(bs,ok){var g=layer.querySelector('.slh-fire');if(g)g.remove();
-var rs=win==='pm'?fireRuns(bs,ok).sort(function(a,b){return b.length-a.length;}):[];
+var rs=fireRuns(bs,ok).sort(function(a,b){return b.length-a.length;});
 if(!rs.length)return 0;g=document.createElementNS(NS,'g');g.setAttribute('class','slh-fire');layer.appendChild(g);
 var pts=[],used=[],land=[].slice.call(svg.querySelectorAll('.st,.ctx')),m=svg.getScreenCTM(),I=m&&m.inverse(),pt=svg.createSVGPoint();
 LINES.forEach(function(l){l.forEach(function(q){pts.push(q);});});
@@ -118,7 +118,7 @@ var h=leg.querySelector('.sub').outerHTML+'<div class="row">'+BUCKETS.map(functi
 h+=topLine(bs,ok);
 h+='<div class="n">Drop Score out of 100 for '+(win==='am'?'the morning window (5–11 AM)':'tonight (2 hours before sunset to about 4 hours after)')+(up?', updated '+up:'')+'. Tap the shoreline for a beach. Conditions only: the sharks still decide.</div>';
 leg.innerHTML=h;
-var fl=flames(bs,ok);if(fl){var fk=document.createElement('span');fk.className='k';fk.textContent='🔥 3+ beaches in a row on a top 10% night for them (bigger = more)';leg.querySelector('.row').appendChild(fk);}
+var fl=flames(bs,ok);if(fl){var fk=document.createElement('span');fk.className='k';fk.textContent='🔥 3+ beaches in a row at '+FIRE+' or higher (bigger = more)';leg.querySelector('.row').appendChild(fk);}
 setTimeout(function(){if(mode==='score'&&DATA[win]===j)flames(bs,ok);},1500);/* again once the drone badges are drawn */}
 function onTap(e){if(mode!=='score'||!DATA[win])return;var m=svg.getScreenCTM();if(!m)return;var pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;var s=pt.matrixTransform(m.inverse());
 var lim=36/(Math.abs(m.a)||1),best=null,bd=lim;LINES.forEach(function(l){l.forEach(function(q){var d=Math.hypot(q[0]-s.x,q[1]-s.y);if(d<bd){bd=d;best=q;}});});
