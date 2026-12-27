@@ -1286,3 +1286,17 @@ window.SL_OWN_TXT=function(p){return p==null?'':p>=90?'⭐ Top '+Math.max(1,100-
 function fill(){[].forEach.call(document.querySelectorAll('.sldsl[data-raw]'),function(e){if(e.__own)return;e.__own=1;window.SL_OWN(e.getAttribute('data-id'),+e.getAttribute('data-raw')).then(function(p){if(p==null||e.querySelector('.slown'))return;
   var s=document.createElement('span');s.className='slown';/* small and quiet until it's a top 10% night, then gold (David) */s.style.cssText='display:block;'+(p>=90?'margin-top:3px;font-size:15px;font-weight:800;color:#ffd54a':'margin-top:1px;font-size:11.5px;font-weight:500;color:rgba(255,255,255,.5)');s.textContent=window.SL_OWN_TXT(p);e.appendChild(s);});});}
 window.addEventListener('slmc:conditions',function(){setTimeout(fill,0);setTimeout(fill,1200);});fill();})();
+/* ===== Dec 27 2026 (David: updates took ~10 min to reach his phone). The file host lets a phone keep each script for 10 minutes, and closing the app doesn't clear it.
+   After the page has loaded, quietly ask the host for the current copy of our scripts (a tiny "not changed" answer most times). fetch no-cache also replaces the phone's
+   saved copy, so the next open is right. If something really changed and the person hasn't touched the page yet, reload once so they see it now. Any failure = old behavior. ===== */
+(function(){try{
+var RE=/^https:\/\/sharkleashdevelopment\.github\.io\/sharkleash-data\/(conditions|shark-water|heat)\.js/,KEY='sl_fresh_at',touched=false,t0=Date.now();
+['pointerdown','touchstart','keydown','wheel'].forEach(function(e){window.addEventListener(e,function(){touched=true;},{capture:true,passive:true});});
+function one(u){return fetch(u,{cache:'force-cache'}).then(function(r){return r.ok?r.text():null;}).then(function(a){return fetch(u,{cache:'no-cache'}).then(function(r){return r.ok?r.text():null;}).then(function(b){return a!=null&&b!=null&&a!==b;});}).catch(function(){return false;});}
+function go(){var us=[].map.call(document.scripts,function(s){return s.src;}).filter(function(u,i,l){return RE.test(u)&&l.indexOf(u)===i;});
+  Promise.all(us.map(one)).then(function(ch){if(ch.indexOf(true)<0)return;
+    var last=0;try{last=+sessionStorage.getItem(KEY)||0;}catch(e){return;}
+    if(touched||window.scrollY>40||Date.now()-t0>6000||Date.now()-last<120000)return;/* already using it: they get it next open */
+    try{sessionStorage.setItem(KEY,Date.now());if(!sessionStorage.getItem(KEY))return;}catch(e){return;}location.reload();});}
+if(document.readyState==='complete')setTimeout(go,300);else window.addEventListener('load',function(){setTimeout(go,300);});
+}catch(e){}})();
