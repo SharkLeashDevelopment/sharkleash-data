@@ -19,6 +19,18 @@ head.appendChild=function(n){
   if(T)setTimeout(serve,0);else Promise.race([P,new Promise(function(r){setTimeout(r,4000);})]).then(serve);
   return n;};
 })();
+/* ===== Dec 27 2026 (David: tailor it to low reception). NOAA's station lists (tidal current 3.7 MB, water temp 0.6 MB; about 160 KB on the wire) were downloaded on every
+   fresh open because Drop Assist and the water temp tile keep them for one session only. They hardly ever change: keep the trimmed copies on the phone for 30 days and hand
+   them back at the start of each session. Also: Drop Assist's tidal-current calls get 6 s, then it draws its plan without them (same as when they fail). ===== */
+(function(){var K={sldrop_cs:'sl_keep_cs',slmc_wt:'sl_keep_wt'},DAY=864e5;
+  function sync(){try{Object.keys(K).forEach(function(k){var ses=sessionStorage.getItem(k),kept=null;try{kept=JSON.parse(localStorage.getItem(K[k])||'null');}catch(e){}
+    var ok=kept&&kept.d&&kept.d.length>200&&Date.now()-kept.t<30*DAY;
+    if(!ses&&ok)sessionStorage.setItem(k,kept.d);else if(ses&&ses.length>200&&!ok)localStorage.setItem(K[k],JSON.stringify({t:Date.now(),d:ses}));});}catch(e){}}
+  sync();window.addEventListener('slmc:conditions',function(){setTimeout(sync,4000);});
+  var of=window.fetch;if(!of||window.__slCurHook)return;window.__slCurHook=1;
+  window.fetch=function(u,o){var p=of.apply(this,arguments);if(typeof u!=='string'||!/tidesandcurrents\.noaa\.gov\/.*(product=currents_predictions|type=currentpredictions)/.test(u))return p;
+    return Promise.race([p,new Promise(function(x,no){setTimeout(function(){no(new Error('slow'));},6000);})]);};
+})();
 (function(){
 var ST=[];
 var SPOTS=[];
