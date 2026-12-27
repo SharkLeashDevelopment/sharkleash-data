@@ -70,19 +70,19 @@ Object.keys(by).forEach(function(s){var r=null,p=null;by[s].slice().sort(functio
 if(top.indexOf(b)<0){r=null;return;}if(!r||/MA|RI|VA|MS/.test(s)||km(p.lat,p.lon,b.lat,b.lon)>60){r=[];r.st=s;out.push(r);}r.push(b);p=b;});});return out;}
 function rn(r){return r.length<3?r.map(sn).join(' · '):sn(r[0])+' to '+sn(r[r.length-1])+' ('+r.length+')';}
 /* Dec 27 2026 (David): a flame off the coast beside every stretch of 3 or more neighbors at 100. It takes the nearest open water to the middle
-   of the stretch: clear of the shoreline band, land, the drone badges and other flames; no clear spot, no flame. */
+   of the stretch: clear of the shoreline band, land, the drone badges and other flames; no clear spot, no flame. The more beaches in the stretch, the bigger the flame (3 = 16, 14 or more = 32 map units). */
 function flames(bs,ok){var g=layer.querySelector('.slh-fire');if(g)g.remove();
 var rs=ok.length&&ok[0].score===100?runsOf(bs,ok.filter(function(b){return b.score===100;})).filter(function(r){return r.length>2;}).sort(function(a,b){return b.length-a.length;}):[];
 if(!rs.length)return 0;g=document.createElementNS(NS,'g');g.setAttribute('class','slh-fire');layer.appendChild(g);
 var pts=[],used=[],land=[].slice.call(svg.querySelectorAll('.st,.ctx')),m=svg.getScreenCTM(),I=m&&m.inverse(),pt=svg.createSVGPoint();
 LINES.forEach(function(l){l.forEach(function(q){pts.push(q);});});
-if(I)[].forEach.call(svg.querySelectorAll('.dbadge'),function(b){var c=b.getBoundingClientRect();if(!c.width)return;pt.x=c.left+c.width/2;pt.y=c.top+c.height/2;var q=pt.matrixTransform(I);used.push([q.x,q.y,24]);});
-function free(x,y){if(x<10||y<10||x>510||y>352)return false;
-if(used.some(function(u){return Math.hypot(u[0]-x,u[1]-y)<u[2];})||pts.some(function(q){return Math.hypot(q[0]-x,q[1]-y)<22;}))return false;
+if(I)[].forEach.call(svg.querySelectorAll('.dbadge'),function(b){var c=b.getBoundingClientRect();if(!c.width)return;pt.x=c.left+c.width/2;pt.y=c.top+c.height/2;var q=pt.matrixTransform(I);used.push([q.x,q.y,13]);});
+function free(x,y,z){if(x<z||y<z||x>520-z||y>362-z)return false;
+if(used.some(function(u){return Math.hypot(u[0]-x,u[1]-y)<u[2]+z*.9;})||pts.some(function(q){return Math.hypot(q[0]-x,q[1]-y)<12+z;}))return false;
 pt.x=x;pt.y=y;return !land.some(function(p){try{return p.isPointInFill(pt);}catch(e){return false;}});}
-var n=0;rs.forEach(function(r){var mid=(r.length-1)/2,o=r.slice().sort(function(a,b){return Math.abs(r.indexOf(a)-mid)-Math.abs(r.indexOf(b)-mid);}),hit=null;
-for(var d=22;d<=38&&!hit;d+=4)for(var i=0;i<o.length&&!hit;i++){var c=proj(o[i].lon,o[i].lat);for(var a=0;a<24&&!hit;a++){var t=a%2?-(a+1)/2:a/2,x=c[0]+d*Math.cos(t*R*15),y=c[1]+d*Math.sin(t*R*15);if(free(x,y))hit=[x,y];}}
-if(!hit)return;used.push([hit[0],hit[1],21]);n++;var e=document.createElementNS(NS,'text');e.setAttribute('x',hit[0].toFixed(1));e.setAttribute('y',hit[1].toFixed(1));e.setAttribute('font-size','22');e.setAttribute('text-anchor','middle');e.setAttribute('dominant-baseline','central');e.textContent='🔥';g.appendChild(e);});return n;}
+var n=0;rs.forEach(function(r){var mid=(r.length-1)/2,o=r.slice().sort(function(a,b){return Math.abs(r.indexOf(a)-mid)-Math.abs(r.indexOf(b)-mid);}),hit=null,z=Math.min(32,16+(r.length-3)*1.5)/2;
+for(var d=12+z;d<=34+z&&!hit;d+=3)for(var i=0;i<o.length&&!hit;i++){var c=proj(o[i].lon,o[i].lat);for(var a=0;a<24&&!hit;a++){var t=a%2?-(a+1)/2:a/2,x=c[0]+d*Math.cos(t*R*15),y=c[1]+d*Math.sin(t*R*15);if(free(x,y,z))hit=[x,y];}}
+if(!hit)return;used.push([hit[0],hit[1],z*.9]);n++;var e=document.createElementNS(NS,'text');e.setAttribute('x',hit[0].toFixed(1));e.setAttribute('y',hit[1].toFixed(1));e.setAttribute('font-size',z*2);e.setAttribute('text-anchor','middle');e.setAttribute('dominant-baseline','central');e.textContent='🔥';g.appendChild(e);});return n;}
 function topLine(bs,ok){if(!ok.length)return '';var W='<div class="n" style="color:#fff',top=ok.filter(function(b){return b.score===ok[0].score;});
 if(top.length<4)return W+';font-weight:800">Best right now: '+ok.slice(0,3).map(function(b){return sn(b)+' '+b.score;}).join(' · ')+'</div>';
 var rs=runsOf(bs,top),nd=top.filter(function(b){return /no drones/i.test(b.flag||'');}).map(sn),
@@ -111,7 +111,7 @@ var h=leg.querySelector('.sub').outerHTML+'<div class="row">'+BUCKETS.map(functi
 h+=topLine(bs,ok);
 h+='<div class="n">Drop Score out of 100 for '+(win==='am'?'the morning window (5–11 AM)':'tonight (2 hours before sunset to about 4 hours after)')+(up?', updated '+up:'')+'. Tap the shoreline for a beach. Conditions only: the sharks still decide.</div>';
 leg.innerHTML=h;
-var fl=flames(bs,ok);if(fl){var fk=document.createElement('span');fk.className='k';fk.textContent='🔥 3+ beaches in a row at 100';leg.querySelector('.row').appendChild(fk);}
+var fl=flames(bs,ok);if(fl){var fk=document.createElement('span');fk.className='k';fk.textContent='🔥 3+ beaches in a row at 100 (bigger = more)';leg.querySelector('.row').appendChild(fk);}
 setTimeout(function(){if(mode==='score'&&DATA[win]===j)flames(bs,ok);},1500);/* again once the drone badges are drawn */}
 function onTap(e){if(mode!=='score'||!DATA[win])return;var m=svg.getScreenCTM();if(!m)return;var pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;var s=pt.matrixTransform(m.inverse());
 var lim=36/(Math.abs(m.a)||1),best=null,bd=lim;LINES.forEach(function(l){l.forEach(function(q){var d=Math.hypot(q[0]-s.x,q[1]-s.y);if(d<bd){bd=d;best=q;}});});
