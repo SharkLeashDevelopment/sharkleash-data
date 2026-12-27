@@ -904,10 +904,12 @@ var plBusy=0;function plFavRefresh(slow){if(plBusy)return;plBusy=1;var fresh=2*3
   var wait=function(ms){return new Promise(function(ok){setTimeout(ok,ms);});},cap=function(p){return Promise.race([p,wait(20000).then(function(){throw new Error('slow');})]);};
   wait(slow?45000:8000).then(function go(){
     if(document.hidden||navigator.onLine===false)return;var D={};try{D=JSON.parse(localStorage.getItem(PDK)||'{}');}catch(e){}
-    var L=window.SLMC_LAST&&SLMC_LAST.beach,n=plFavs().slice(0,5).filter(function(k){if(k===L)return false;return !(D[k]&&Date.now()-(D[k].t||0)<fresh);})[0];if(!n)return;
+    var n=plFavs().slice(0,5).filter(function(k){return !(D[k]&&Date.now()-(D[k].t||0)<fresh);})[0];if(!n)return;
     var b=(FC_BEACH||[]).filter(function(x){return x.name+', '+x.state===n;})[0];if(!b)return;
     return cap(plFetch(b)).then(function(r){plSave(n,r.w,r.t,r.v);var D={};try{D=JSON.parse(localStorage.getItem(PDK)||'{}');}catch(e){}D[n]={t:Date.now(),d:r.drop};try{localStorage.setItem(PDK,JSON.stringify(D));}catch(e){}return plPush();}).then(function(){return wait(1500);}).then(go);
   }).catch(function(){}).then(function(){plBusy=0;});}
+/* app left open: signal comes back, or the phone is picked up again. Anything under 2 h old is skipped */
+window.addEventListener('online',function(){plFavRefresh(false);});document.addEventListener('visibilitychange',function(){if(!document.hidden&&READY)plFavRefresh(false);});
 function plApp(){setTimeout(plPush,800);/* right away: opening the page just rewrote that list without the plans */
   setTimeout(function(){try{var L=window.SLMC_LAST,ab=plAim(out.querySelector('.sldp .aim'));if(!L||!L.beach)return;var D={};try{D=JSON.parse(localStorage.getItem(PDK)||'{}');}catch(e){}
     if(ab)D[L.beach]={t:Date.now(),d:ab};else delete D[L.beach];Object.keys(D).forEach(function(k){if(Date.now()-D[k].t>864e5)delete D[k];});localStorage.setItem(PDK,JSON.stringify(D));}catch(e){}plPush();},5000);}

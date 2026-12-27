@@ -1,12 +1,12 @@
 {
   "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
-  "version": 83,
+  "version": 84,
   "date": "2026-12-27",
   "updates": [
     {
       "date": "2026-12-27",
       "notes": [
-        "No signal? The app now keeps the drop direction and tides for all your favorite beaches. Open each one before you head out.",
+        "No signal? The app now keeps the drop direction and tides for all your favorite beaches, and freshens them by itself whenever you open it with signal.",
         "Built for one bar: your Drop Score shows first and the weather fills in as it lands.",
         "Your last wind, waves and tides are saved on your phone for weak signal, always marked with the time.",
         "Less to download every time you open it.",
