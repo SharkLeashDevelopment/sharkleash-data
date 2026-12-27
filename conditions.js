@@ -21,14 +21,14 @@ head.appendChild=function(n){
 })();
 /* ===== Dec 27 2026 (David: tailor it to low reception). NOAA's station lists (tidal current 3.7 MB, water temp 0.6 MB; about 160 KB on the wire) were downloaded on every
    fresh open because Drop Assist and the water temp tile keep them for one session only. They hardly ever change: keep the trimmed copies on the phone for 30 days and hand
-   them back at the start of each session. Also: Drop Assist's tidal-current calls get 6 s, then it draws its plan without them (same as when they fail). ===== */
+   them back at the start of each session. Also: Drop Assist's own wind-grid and tidal-current calls get 6 s, then it draws its plan without them (same as when they fail). ===== */
 (function(){var K={sldrop_cs:'sl_keep_cs',slmc_wt:'sl_keep_wt'},DAY=864e5;
   function sync(){try{Object.keys(K).forEach(function(k){var ses=sessionStorage.getItem(k),kept=null;try{kept=JSON.parse(localStorage.getItem(K[k])||'null');}catch(e){}
     var ok=kept&&kept.d&&kept.d.length>200&&Date.now()-kept.t<30*DAY;
     if(!ses&&ok)sessionStorage.setItem(k,kept.d);else if(ses&&ses.length>200&&!ok)localStorage.setItem(K[k],JSON.stringify({t:Date.now(),d:ses}));});}catch(e){}}
   sync();window.addEventListener('slmc:conditions',function(){setTimeout(sync,4000);});
   var of=window.fetch;if(!of||window.__slCurHook)return;window.__slCurHook=1;
-  window.fetch=function(u,o){var p=of.apply(this,arguments);if(typeof u!=='string'||!/tidesandcurrents\.noaa\.gov\/.*(product=currents_predictions|type=currentpredictions)/.test(u))return p;
+  window.fetch=function(u,o){var p=of.apply(this,arguments);if(typeof u!=='string'||(o&&o.slmc)||!/tidesandcurrents\.noaa\.gov\/.*(product=currents_predictions|type=currentpredictions)|api\.weather\.gov\/gridpoints\/[A-Z]+\/\d+,\d+$/.test(u))return p;
     return Promise.race([p,new Promise(function(x,no){setTimeout(function(){no(new Error('slow'));},6000);})]);};
 })();
 (function(){
@@ -100,7 +100,7 @@ function orSaved(p,url,ms){return new Promise(function(ok,no){var done=0;p.then(
   setTimeout(function(){if(done)return;try{var c=JSON.parse(localStorage.getItem('sl_c:'+url)||'null');if(c&&c.d){var v=JSON.parse(c.d);v.__saved=c.t;done=1;ok(v);}}catch(e){}},ms);});}
 function durMs(d){var m=/P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?/.exec(d)||[];return ((+m[1]||0)*24*36e5)+((+m[2]||0)*36e5)+((+m[3]||0)*6e4);}
 function waveAt(vals,t){for(var i=0;i<vals.length;i++){var p=vals[i].validTime.split('/'),s0=new Date(p[0]).getTime(),e=s0+durMs(p[1]);if(t>=s0&&t<e)return vals[i].value;}return null;}
-function waveFrom(grid){return getJSON(grid,{headers:{Accept:'application/geo+json'}}).then(function(g){var wh=g.properties.waveHeight;var k=(wh&&wh.uom&&/ft|foot/i.test(wh.uom))?1:3.28084;var vals=wh&&wh.values?wh.values.filter(function(v){return v.value!==null;}):[];var gv=function(n){var x=g.properties[n];return x&&x.values?x.values.filter(function(v){return v.value!==null;}):[];},pv=gv('wavePeriod'),dv=gv('waveDirection'),gu=gv('windGust');if(!dv.length)dv=gv('primarySwellDirection');if(!vals.length||vals.every(function(v){return v.value<=0;}))return null;return wvNow({vals:vals,k:k,pv:pv.length?pv:null,dv:dv.length?dv:null,gu:gu.length?gu:null});});}
+function waveFrom(grid){return getJSON(grid,{slmc:1,headers:{Accept:'application/geo+json'}}).then(function(g){var wh=g.properties.waveHeight;var k=(wh&&wh.uom&&/ft|foot/i.test(wh.uom))?1:3.28084;var vals=wh&&wh.values?wh.values.filter(function(v){return v.value!==null;}):[];var gv=function(n){var x=g.properties[n];return x&&x.values?x.values.filter(function(v){return v.value!==null;}):[];},pv=gv('wavePeriod'),dv=gv('waveDirection'),gu=gv('windGust');if(!dv.length)dv=gv('primarySwellDirection');if(!vals.length||vals.every(function(v){return v.value<=0;}))return null;return wvNow({vals:vals,k:k,pv:pv.length?pv:null,dv:dv.length?dv:null,gu:gu.length?gu:null});});}
 function gridFor(lat,lon){return getJSON('https://api.weather.gov/points/'+lat.toFixed(4)+','+lon.toFixed(4),{headers:{Accept:'application/geo+json'}}).then(function(p){return p.properties.forecastGridData;});}
 function waves(lat,lon,grid){
 return waveFrom(grid).then(function(r){if(r)return r;
