@@ -76,13 +76,13 @@ var rs=ok.length&&ok[0].score===100?runsOf(bs,ok.filter(function(b){return b.sco
 if(!rs.length)return 0;g=document.createElementNS(NS,'g');g.setAttribute('class','slh-fire');layer.appendChild(g);
 var pts=[],used=[],land=[].slice.call(svg.querySelectorAll('.st,.ctx')),m=svg.getScreenCTM(),I=m&&m.inverse(),pt=svg.createSVGPoint();
 LINES.forEach(function(l){l.forEach(function(q){pts.push(q);});});
-if(I)[].forEach.call(svg.querySelectorAll('.dbadge'),function(b){var c=b.getBoundingClientRect();if(!c.width)return;pt.x=c.left+c.width/2;pt.y=c.top+c.height/2;var q=pt.matrixTransform(I);used.push([q.x,q.y,23]);});
+if(I)[].forEach.call(svg.querySelectorAll('.dbadge'),function(b){var c=b.getBoundingClientRect();if(!c.width)return;pt.x=c.left+c.width/2;pt.y=c.top+c.height/2;var q=pt.matrixTransform(I);used.push([q.x,q.y,24]);});
 function free(x,y){if(x<10||y<10||x>510||y>352)return false;
 if(used.some(function(u){return Math.hypot(u[0]-x,u[1]-y)<u[2];})||pts.some(function(q){return Math.hypot(q[0]-x,q[1]-y)<22;}))return false;
 pt.x=x;pt.y=y;return !land.some(function(p){try{return p.isPointInFill(pt);}catch(e){return false;}});}
 var n=0;rs.forEach(function(r){var mid=(r.length-1)/2,o=r.slice().sort(function(a,b){return Math.abs(r.indexOf(a)-mid)-Math.abs(r.indexOf(b)-mid);}),hit=null;
 for(var d=22;d<=38&&!hit;d+=4)for(var i=0;i<o.length&&!hit;i++){var c=proj(o[i].lon,o[i].lat);for(var a=0;a<24&&!hit;a++){var t=a%2?-(a+1)/2:a/2,x=c[0]+d*Math.cos(t*R*15),y=c[1]+d*Math.sin(t*R*15);if(free(x,y))hit=[x,y];}}
-if(!hit)return;used.push([hit[0],hit[1],20]);n++;var e=document.createElementNS(NS,'text');e.setAttribute('x',hit[0].toFixed(1));e.setAttribute('y',hit[1].toFixed(1));e.setAttribute('font-size','18');e.setAttribute('text-anchor','middle');e.setAttribute('dominant-baseline','central');e.textContent='🔥';g.appendChild(e);});return n;}
+if(!hit)return;used.push([hit[0],hit[1],21]);n++;var e=document.createElementNS(NS,'text');e.setAttribute('x',hit[0].toFixed(1));e.setAttribute('y',hit[1].toFixed(1));e.setAttribute('font-size','22');e.setAttribute('text-anchor','middle');e.setAttribute('dominant-baseline','central');e.textContent='🔥';g.appendChild(e);});return n;}
 function topLine(bs,ok){if(!ok.length)return '';var W='<div class="n" style="color:#fff',top=ok.filter(function(b){return b.score===ok[0].score;});
 if(top.length<4)return W+';font-weight:800">Best right now: '+ok.slice(0,3).map(function(b){return sn(b)+' '+b.score;}).join(' · ')+'</div>';
 var rs=runsOf(bs,top),nd=top.filter(function(b){return /no drones/i.test(b.flag||'');}).map(sn),
