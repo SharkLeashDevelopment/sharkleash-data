@@ -56,15 +56,39 @@ function wind(lat,lon){
 return getJSON('https://api.weather.gov/points/'+lat.toFixed(4)+','+lon.toFixed(4),{headers:{Accept:'application/geo+json'}}).then(function(p){
 var rl=p.properties.relativeLocation&&p.properties.relativeLocation.properties;
 return getJSON(p.properties.forecastHourly,{headers:{Accept:'application/geo+json'}}).then(function(f){
-var now=Date.now(),per=f.properties.periods.find(function(x){return new Date(x.endTime).getTime()>now;})||f.properties.periods[0];
-var nxt=f.properties.periods[f.properties.periods.indexOf(per)+3];
-var pop=per.probabilityOfPrecipitation&&per.probabilityOfPrecipitation.value;return {temp:per.temperature,unit:per.temperatureUnit||'F',sky:per.shortForecast||'',day:per.isDaytime!==false,pop:(pop===null||pop===undefined)?null:pop,dir:per.windDirection,spd:per.windSpeed,next:nxt?{dir:nxt.windDirection,spd:nxt.windSpeed,t:new Date(nxt.startTime)}:null,town:rl?rl.city+', '+rl.state:'',state:rl?rl.state:'',grid:p.properties.forecastGridData,cwa:p.properties.cwa||p.properties.gridId,zone:(p.properties.forecastZone||'').split('/').pop(),P:f.properties.periods};
+return wNow({town:rl?rl.city+', '+rl.state:'',state:rl?rl.state:'',grid:p.properties.forecastGridData,cwa:p.properties.cwa||p.properties.gridId,zone:(p.properties.forecastZone||'').split('/').pop(),P:f.properties.periods});
 });
 });
 }
+/* the hour we're in, from a list of hourly periods (live or saved on the phone). null when the list has run out */
+function wNow(b){var now=Date.now(),P=b.P||[],per=P.find(function(x){return new Date(x.endTime).getTime()>now;});if(!per){if(b.saved||!P.length)return null;per=P[0];}
+var nxt=P[P.indexOf(per)+3],pop=per.probabilityOfPrecipitation&&per.probabilityOfPrecipitation.value;
+return {temp:per.temperature,unit:per.temperatureUnit||'F',sky:per.shortForecast||'',day:per.isDaytime!==false,pop:(pop===null||pop===undefined)?null:pop,dir:per.windDirection,spd:per.windSpeed,next:nxt?{dir:nxt.windDirection,spd:nxt.windSpeed,t:new Date(nxt.startTime)}:null,town:b.town||'',state:b.state||'',grid:b.grid,cwa:b.cwa,zone:b.zone,P:P};}
+function wvNow(o){var now=Date.now(),a=waveAt(o.vals,now),b=waveAt(o.vals,now+3*36e5);if(a===null||a<=0)return null;if(b!==null&&b<=0)b=null;return {now:a*o.k,in3:b===null?null:b*o.k,vals:o.vals,k:o.k,pv:o.pv,dv:o.dv,gu:o.gu,off:o.off};}
+function tNow(full){var now=new Date(),up=full.filter(function(p){return p.date>now;});if(!up.length)return null;return {hi:up.find(function(p){return p.type==='H'}),lo:up.find(function(p){return p.type==='L'}),first:up[0],all:up,full:full};}
+/* ===== Dec 27 2026 (David: last plan saved on the phone for weak signal): the wind, waves and tides for the last 5 beaches, kept on this phone.
+   Used only while the live numbers are loading or when they can't be reached, always with the time they were saved. Rip current risk and NWS warnings are
+   never kept: an old "all clear" could hurt somebody. ===== */
+var PLK='sl_plans',PLMAX=36*36e5;
+function plAll(){try{var a=JSON.parse(localStorage.getItem(PLK)||'{}');return a&&typeof a==='object'?a:{};}catch(e){return {};}}
+function plSave(key,w,t,wv){try{var A=plAll(),o=A[key]||{},n=Date.now(),lim=n+7.5*864e5;
+  if(w&&w.P)o.w={at:n,town:w.town,state:w.state,grid:w.grid,cwa:w.cwa,zone:w.zone,P:w.P.map(function(x){var q=x.probabilityOfPrecipitation;return {startTime:x.startTime,endTime:x.endTime,temperature:x.temperature,temperatureUnit:x.temperatureUnit,isDaytime:x.isDaytime,windSpeed:x.windSpeed,windDirection:x.windDirection,shortForecast:x.shortForecast,probabilityOfPrecipitation:q?{value:q.value}:null};})};
+  if(wv&&wv.vals){var cut=function(v){return v?v.filter(function(x){return new Date(x.validTime.split('/')[0]).getTime()<lim;}):null;};o.v={at:n,vals:cut(wv.vals),k:wv.k,pv:cut(wv.pv),dv:cut(wv.dv),gu:cut(wv.gu),off:wv.off};}
+  if(t&&t.full)o.t={at:n,f:t.full.map(function(p){return [p.date.getTime(),p.type,p.v];})};
+  o.at=n;A[key]=o;var ks=Object.keys(A).sort(function(a,b){return A[b].at-A[a].at;});ks.slice(5).forEach(function(k){delete A[k];});
+  try{localStorage.setItem(PLK,JSON.stringify(A));}catch(e){var one={};one[key]=o;localStorage.setItem(PLK,JSON.stringify(one));}}catch(e){}}
+function plGet(key){var o=plAll()[key],R={},n=Date.now();if(!o)return R;try{
+  if(o.w&&n-o.w.at<PLMAX){o.w.saved=1;var w=wNow(o.w);if(w)R.w={at:o.w.at,v:w};}
+  if(o.v&&n-o.v.at<PLMAX){var v=wvNow(o.v);if(v)R.v={at:o.v.at,v:v};}
+  if(o.t){var z=function(x){return ('0'+x).slice(-2);},t=tNow(o.t.f.map(function(p){var d=new Date(p[0]),f=fmtT(d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()));f.type=p[1];f.v=p[2];return f;}));if(t)R.t={at:o.t.at,v:t,pred:1};}/* tide predictions don't go stale */
+}catch(e){}return R;}
+function hhmm(t){var d=new Date(t),s=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?s:d.toLocaleDateString([],{weekday:'short'})+' '+s;}
+/* our own data files: if the network hangs (one bar), use the copy offline.js keeps on the phone after ms */
+function orSaved(p,url,ms){return new Promise(function(ok,no){var done=0;p.then(function(v){if(!done){done=1;ok(v);}},function(e){if(!done){done=1;no(e);}});
+  setTimeout(function(){if(done)return;try{var c=JSON.parse(localStorage.getItem('sl_c:'+url)||'null');if(c&&c.d){var v=JSON.parse(c.d);v.__saved=c.t;done=1;ok(v);}}catch(e){}},ms);});}
 function durMs(d){var m=/P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?/.exec(d)||[];return ((+m[1]||0)*24*36e5)+((+m[2]||0)*36e5)+((+m[3]||0)*6e4);}
 function waveAt(vals,t){for(var i=0;i<vals.length;i++){var p=vals[i].validTime.split('/'),s0=new Date(p[0]).getTime(),e=s0+durMs(p[1]);if(t>=s0&&t<e)return vals[i].value;}return null;}
-function waveFrom(grid){return getJSON(grid,{headers:{Accept:'application/geo+json'}}).then(function(g){var wh=g.properties.waveHeight;var k=(wh&&wh.uom&&/ft|foot/i.test(wh.uom))?1:3.28084;var vals=wh&&wh.values?wh.values.filter(function(v){return v.value!==null;}):[];var gv=function(n){var x=g.properties[n];return x&&x.values?x.values.filter(function(v){return v.value!==null;}):[];},pv=gv('wavePeriod'),dv=gv('waveDirection'),gu=gv('windGust');if(!dv.length)dv=gv('primarySwellDirection');if(!vals.length||vals.every(function(v){return v.value<=0;}))return null;var now=Date.now(),a=waveAt(vals,now),b=waveAt(vals,now+3*36e5);if(a===null||a<=0)return null;if(b!==null&&b<=0)b=null;return {now:a*k,in3:b===null?null:b*k,vals:vals,k:k,pv:pv.length?pv:null,dv:dv.length?dv:null,gu:gu.length?gu:null};});}
+function waveFrom(grid){return getJSON(grid,{headers:{Accept:'application/geo+json'}}).then(function(g){var wh=g.properties.waveHeight;var k=(wh&&wh.uom&&/ft|foot/i.test(wh.uom))?1:3.28084;var vals=wh&&wh.values?wh.values.filter(function(v){return v.value!==null;}):[];var gv=function(n){var x=g.properties[n];return x&&x.values?x.values.filter(function(v){return v.value!==null;}):[];},pv=gv('wavePeriod'),dv=gv('waveDirection'),gu=gv('windGust');if(!dv.length)dv=gv('primarySwellDirection');if(!vals.length||vals.every(function(v){return v.value<=0;}))return null;return wvNow({vals:vals,k:k,pv:pv.length?pv:null,dv:dv.length?dv:null,gu:gu.length?gu:null});});}
 function gridFor(lat,lon){return getJSON('https://api.weather.gov/points/'+lat.toFixed(4)+','+lon.toFixed(4),{headers:{Accept:'application/geo+json'}}).then(function(p){return p.properties.forecastGridData;});}
 function waves(lat,lon,grid){
 return waveFrom(grid).then(function(r){if(r)return r;
@@ -81,8 +105,7 @@ var b=new Date();b.setHours(0,0,0,0);
 var u='https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=SharkLeash&datum=MLLW&interval=hilo&units=english&time_zone=lst_ldt&format=json&range=192&station='+st[0]+'&begin_date='+ymd(b);
 return getJSON(u).then(function(j){
 if(!j.predictions)throw new Error('no predictions');
-var now=new Date(),full=j.predictions.map(function(p){var f=fmtT(p.t);f.type=p.type;f.v=(+p.v).toFixed(1);return f;}),up=full.filter(function(p){return p.date>now;});
-return {hi:up.find(function(p){return p.type==='H'}),lo:up.find(function(p){return p.type==='L'}),first:up[0],all:up,full:full};
+return tNow(j.predictions.map(function(p){var f=fmtT(p.t);f.type=p.type;f.v=(+p.v).toFixed(1);return f;}));
 });
 }
 var WT=null;
@@ -267,7 +290,7 @@ function fcScore(st,lat,w,wv,wt,dp,mo,wp,wd,faces,rk,hiTide,ex){var b={};ex=ex||
   if(w&&(w.avg>=25||(w.gust!=null&&w.gust>=35))){b.nofly=1;tot=Math.min(tot,40);}if(we!=null&&we>5.5){var rc=we>=6.5?40:Math.round(100-60*(we-5.5)/1);if(rc<tot){b.rough=1;tot=rc;}}if(!tgt){b.notarget=1;tot=Math.min(tot,FC_NOTGT_CAP);}return {tot:tot,b:b};}
 function fcNearBeach(lat,lon){var b=null,bd=1e9;FC_BEACH.forEach(function(x){var d=km(lat,lon,x.lat,x.lon);if(d<bd){bd=d;b=x;}});return bd<=15?b:null;}
 function fcDeep(b){if(!b||!b.depth)return null;var d=b.depth,C={high:'h',medium:'m',low:'l',inlet:'i'};return {d10:d.to10ftYd==null?'':String(d.to10ftYd).replace(/^>\s*/,'+'),c:C[d.confidence]||'m'};}
-function fcBB(){if(!FC_BBP)FC_BBP=fetch('https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/best-beaches.json?t='+Math.floor(Date.now()/3e5)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return FC_BBP;}
+var BB_URL='https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/best-beaches.json';function fcBB(){if(!FC_BBP)FC_BBP=fetch(BB_URL+'?t='+Math.floor(Date.now()/3e5)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return FC_BBP;}
 /* thunderstorms in the forecast between window start S and 6 hours later: {pop, from} or null */
 function fcStorm(P,S){if(!P||S==null)return null;var now=Date.now(),a=Math.max(S,now-36e5),hit=P.filter(function(p){var t=new Date(p.startTime).getTime();return t>=a&&t<S+6*36e5&&/thunder|t-storm/i.test(p.shortForecast||'');});if(!hit.length)return null;
   var pop=0;hit.forEach(function(p){var v=p.probabilityOfPrecipitation&&p.probabilityOfPrecipitation.value;if(v>pop)pop=v;});
@@ -730,53 +753,76 @@ out.innerHTML='<div class="ld"><b><i class="sp"></i>Pulling live data'+(label?' 
 function tk(k,ok){var li=out.querySelector('.ld li[data-k="'+k+'"]');if(li){li.className=ok?'ok':'';li.textContent=(ok?'✓ ':'– ')+li.textContent.slice(2);}}
 var slowT=setTimeout(function(){var e=out.querySelector('.ld .sl');if(e)e.textContent='NOAA is slow right now. Hang tight…';},8000);
 var n=nearest(lat,lon,label),st=n[0],mi=(n[1]*0.621).toFixed(0);
-var wp=wind(lat,lon);
+var wp=wind(lat,lon),PK=label||(+lat).toFixed(2)+','+(+lon).toFixed(2),SV=plGet(PK);ALERTS=[];
 /* Dec 27 2026 (David: don't let a slow buoy server hold everything up): the live water temp gets 0.7 s after everything else is in. If it's late, the page draws
    without it (nearest tide-station sensor, or the scoring job's own reading) and the tile is updated when the live reading lands. The Drop Score never used this call. */
 var myRun=run.n=(run.n||0)+1,wtX=null,wtLate=false,wtA=waterTemp(lat,lon).catch(function(){return null;});wtA.then(function(x){wtX=x;});
 var wtFull=Promise.all([wtA,buoyTemp(lat,lon).catch(function(){return null;}),satTemp(lat,lon)]).then(function(a){var x=a[0],y=a[1],z=a[2],s=x&&y?((y.mi<x.mi&&!y.old)?y:x):x||y;if(z&&(!s||s.mi>20||Math.abs(s.f-z.f)>6)){if(s&&Math.abs(s.f-z.f)>6)s.odd=1;z.ref=s;return z;}return s;}).catch(function(){return null;});
-var P=[wp,tides(st),wp.then(function(w){return waves(lat,lon,w.grid);}),null,wp.then(function(w){return rip(lat,lon,w);}),fcBB()],KK=['w','t','v','tp','r','bb'];
+var P=[wp,tides(st),wp.then(function(w){return waves(lat,lon,w.grid);}),null,wp.then(function(w){return rip(lat,lon,w);},function(){return rip(lat,lon,null);}),orSaved(fcBB(),BB_URL,5000)],KK=['w','t','v','tp','r','bb'];
 P[3]=Promise.race([wtFull.then(function(v){return {v:v};}),Promise.allSettled([P[0],P[1],P[2],P[4],P[5]]).then(function(){return new Promise(function(ok){setTimeout(function(){ok({late:1});},700);});})]).then(function(o){if(o.late){wtLate=true;return wtX;}return o.v;});
 P.forEach(function(p,i){if(KK[i])p.then(function(v){tk(KK[i],v!=null);},function(){tk(KK[i],false);});});
-Promise.allSettled(P).then(function(r){clearTimeout(slowT);
-var w=r[0].status==='fulfilled'?r[0].value:null,t=r[1].status==='fulfilled'?r[1].value:null,wv=r[2].status==='fulfilled'?r[2].value:null,wt=r[3].status==='fulfilled'?r[3].value:null,rc=r[4].status==='fulfilled'?r[4].value:null,bb=r[5].status==='fulfilled'?r[5].value:null;
+/* Dec 27 2026 (David: score first, let the weather fill in): normally everything lands within 3 s and the page is drawn once, as before. When something is slow, the page is
+   drawn at 3 s with the Drop Score and whatever is in (saved numbers or "Loading" for the rest), then again as the missing pieces land. */
+var V=[],D=[0,0,0,0,0,0],fired={},drawn=0,seenN=0,lastDraw=0,STAGE=3000,t00=Date.now();
+var cnt=function(){return D.reduce(function(a,b){return a+b;},0);};
+P.forEach(function(p,i){p.then(function(v){V[i]=v;D[i]=1;},function(){V[i]=null;D[i]=1;});});
+var busy=function(){var a=document.activeElement;return a&&out.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);};
+var paint=function(){clearTimeout(slowT);var bot=drawn?out.getBoundingClientRect().bottom:1,h0=out.offsetHeight;seenN=cnt();lastDraw=Date.now();drawn++;draw(V);
+  if(bot<0)window.scrollBy(0,out.offsetHeight-h0);};/* reader is further down the page: keep their place */
+var step=function(){if(run.n!==myRun)return;var c=cnt(),all=c===6,el=Date.now()-t00;
+  if(all){if(!drawn||seenN<6){if(drawn&&busy()){setTimeout(step,1500);return;}paint();if(!fromMap){plSave(PK,V[0],V[1],V[2]);plApp(V);}}return;}
+  if(!drawn){if((D[5]&&el>=STAGE)||el>=12000)paint();}
+  else if(c>seenN&&Date.now()-lastDraw>3500&&!busy())paint();
+  if(el<90000)setTimeout(step,el<4000?100:500);else if(c>seenN||!drawn)paint();};
+Promise.allSettled(P).then(step);step();
+function draw(V){
+var sv={},pend=function(i){return !D[i];},pick=function(i,k){if(V[i])return V[i];if(SV[k]){sv[k]=SV[k];return SV[k].v;}return null;};
+var w=pick(0,'w'),t=pick(1,'t'),wv=pick(2,'v'),wt=D[3]?V[3]||null:wtX,rc=V[4]||null,bb=V[5]||null;
+var na=function(i,msg){return pend(i)?'Loading\u2026':msg;};
 var BM=bbMatch(lat,lon,label,bb),bm=BM.match,bkey=BM.near?BM.near.name+', '+BM.near.state:null,bwv=!wv&&bm&&bm.wv!=null?bm.wv:null;
 /* show the scoring job's ocean reading for this beach (seaward buoy or nearshore satellite) instead of a sensor that is far away (over 15 mi, often up a bay) or more than 6F off it (harbor or bay water) */
 function jobWt(wt){if(bm&&bm.wt!=null&&(!wt||!wt.sat&&(wt.mi>15||Math.abs(wt.f-bm.wt)>6))){var src=bm.tsrc||'';wt={f:+bm.wt,name:/^buoy/.test(src)?'Offshore buoy '+src.replace(/^buoy\s*/,''):'Nearshore satellite',job:1,ref:wt?{name:wt.name,f:wt.f,mi:wt.mi}:null};}return wt;}
 wt=jobWt(wt);
 var where=label||(w&&w.town?'Near '+w.town:'Your location');
 /* Dec 13 2026: tonight's Drop Score for this beach, one compact line right under the beach name (above the drop plan). Skipped where there is no score or shark fishing is banned (no-drone parks and drone-ban states still show it). */
-var DSL='';try{if(bm&&bm.score!=null&&!/shark fishing banned/i.test(bm.flag||'')){var dsT=bm.w&&bm.w.start&&new Date(bm.w.start).toDateString()!==new Date().toDateString()?'tomorrow night':'tonight',dsW=fcWhy(bm.parts,bm.w&&bm.w.avg,bm.wv,bm.wt);
+var DSL='';try{if(bm&&bm.score!=null&&!/shark fishing banned/i.test(bm.flag||'')){var dsT=bm.w&&bm.w.start&&new Date(bm.w.start).toDateString()!==new Date().toDateString()?(new Date(bm.w.start).getTime()+7*36e5<Date.now()?'for '+new Date(bm.w.start).toLocaleDateString([],{weekday:'long'})+' (saved)':'tomorrow night'):'tonight',dsW=fcWhy(bm.parts,bm.w&&bm.w.avg,bm.wv,bm.wt);
   DSL='<span class="sldsl" data-id="'+esc(bm.id||'')+'" data-raw="'+(bm.raw!=null?bm.raw:bm.score)+'" style="display:block;margin-top:4px;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;color:#fff">Drop Score '+dsT+': <span style="color:'+fcCol(bm.score)+'">'+Math.min(100,bm.score)+'</span>'+(dsW?' <span style="font-weight:600;opacity:.8">· '+esc(dsW)+'</span>':'')+'</span>';}}catch(e){DSL='';}
 var h='<p class="where">'+esc(where)+DSL+'</p>';
+(function(){var NM={w:'wind',v:'waves',t:'tides'},ks=['w','v','t'].filter(function(k){return sv[k]&&!sv[k].pred;}),load=[['wind',0],['waves',2],['tides',1]].filter(function(x){return pend(x[1])&&!sv[{0:'w',1:'t',2:'v'}[x[1]]];}).map(function(x){return x[0];}),m='';
+  var li=function(a){return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0];};
+  if(ks.length){var at=Math.min.apply(null,ks.map(function(k){return sv[k].at;})),still=ks.some(function(k){return pend({w:0,v:2,t:1}[k]);}),nm=li(ks.map(function(k){return NM[k];}));nm=nm.charAt(0).toUpperCase()+nm.slice(1);
+    m='📶 <b>'+(still?'Weak signal.':'Couldn\u2019t reach NOAA.')+'</b> '+nm+(ks.length>1||ks[0]!=='w'?' are':' is')+' from '+hhmm(at)+', saved on this phone.'+(still?' Live numbers will fill in.':'');}
+  else if(load.length)m='📶 <b>Your score is ready.</b> Still loading '+li(load)+'\u2026';
+  if(m&&!V[4]&&!ALERTS.length)m+='<small style="display:block;margin-top:4px;opacity:.85">Rip current risk and weather warnings '+(pend(4)?'are still loading':'couldn\u2019t be checked')+'. Look at the water and the sky before you go in.</small>';
+  if(m)h+='<div class="slplan" role="status" style="margin:10px 0;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,176,32,.45);background:rgba(255,176,32,.10);color:#ffe2ad;font-size:14px;line-height:1.4">'+m+'</div>';})();
 /* Dec 13 2026: lightning warning (warning only, the score is not changed): thunderstorms in the hourly forecast during tonight's drop window */
 try{var SW=fcStorm(w&&w.P,eveNext(lat,lon,Date.now()));if(SW)h+='<div class="sllt" style="margin:10px 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,214,10,.55);background:rgba(255,214,10,.10);color:#fff;font-weight:700">⚡ Thunderstorms in the forecast for tonight\u2019s drop window'+(SW.pop?' ('+SW.pop+'% chance of rain)':'')+', '+esc(SW.from)+'.<small style="display:block;font-weight:500;opacity:.85;margin-top:4px">Lightning hits the beach first. When you hear thunder, leave the rods and get off the sand.</small></div>';}catch(e){}
-BAN_NOW=banNear(lat,lon,label);if(BAN_NOW){h+='<div class="ban">🚫 Shark fishing is banned '+(BAN_NOW.partial?'on part of the shore '+(BAN_NOW.exact?'here':'near you ('+esc(BAN_NOW.name)+')'):BAN_NOW.exact?'here':'near you ('+esc(BAN_NOW.name)+')')+'<small>'+esc(BAN_NOW.rule)+'. '+(BAN_NOW.exact?'':'Check exactly where the boundary is before you set up. ')+'Regular surf fishing rules may still apply.</small></div>';if(window.gtag)gtag('event','local_ban_view',{beach:BAN_NOW.name});}
+BAN_NOW=banNear(lat,lon,label);if(BAN_NOW){h+='<div class="ban">🚫 Shark fishing is banned '+(BAN_NOW.partial?'on part of the shore '+(BAN_NOW.exact?'here':'near you ('+esc(BAN_NOW.name)+')'):BAN_NOW.exact?'here':'near you ('+esc(BAN_NOW.name)+')')+'<small>'+esc(BAN_NOW.rule)+'. '+(BAN_NOW.exact?'':'Check exactly where the boundary is before you set up. ')+'Regular surf fishing rules may still apply.</small></div>';if(window.gtag&&!fired.ban&&(fired.ban=1))gtag('event','local_ban_view',{beach:BAN_NOW.name});}
 else if(SEAS_NOW)h+='<div class="nws">📅 Seasonal rule '+(SEAS_NOW.exact?'here':'near you ('+esc(SEAS_NOW.name)+')')+', not in effect right now<small>'+esc(SEAS_NOW.rule)+'.</small></div>';
 /* tonight's place on the Drop Score list: same order as the Top 5 (raw score, beaches with a fishing ban or red tide left out) */
 var RK=bbRank(bb,bm);if(RK&&RK.out)h+='<div class="rank" style="color:rgba(255,255,255,.7)">Not on tonight’s Drop Score list · '+esc(RK.out)+'</div>';else if(RK)h+='<a class="rank" href="#slbb">🏆 <b>#'+RK.n+'</b> of '+RK.of+' beaches tonight'+(label?'':' ('+esc(bm.name.replace(/,\s*[A-Z]{2}$/,''))+')')+'<small>See the list →</small></a>';
-if(ALERTS.length){var sv=ALERTS.some(function(x){return x.sev;});h+='<div class="nws'+(sv?' sev':'')+'">⚠️ NWS: '+ALERTS.slice(0,4).map(function(x){return esc(x.ev);}).join(' · ')+'<small>Active now for this beach’s area. <a href="https://forecast.weather.gov/MapClick.php?lat='+(+lat).toFixed(4)+'&lon='+(+lon).toFixed(4)+'" target="_blank" rel="noopener">Details at weather.gov ↗</a></small></div>';if(window.gtag)gtag('event','nws_alert_view',{beach:bkey||'unlisted',alerts:ALERTS.map(function(x){return x.ev;}).join(', ').slice(0,100)});}
+if(ALERTS.length){var sv=ALERTS.some(function(x){return x.sev;});h+='<div class="nws'+(sv?' sev':'')+'">⚠️ NWS: '+ALERTS.slice(0,4).map(function(x){return esc(x.ev);}).join(' · ')+'<small>Active now for this beach’s area. <a href="https://forecast.weather.gov/MapClick.php?lat='+(+lat).toFixed(4)+'&lon='+(+lon).toFixed(4)+'" target="_blank" rel="noopener">Details at weather.gov ↗</a></small></div>';if(window.gtag&&!fired.al&&(fired.al=1))gtag('event','nws_alert_view',{beach:bkey||'unlisted',alerts:ALERTS.map(function(x){return x.ev;}).join(', ').slice(0,100)});}
 h+=ruleRow(BM.near?BM.near.state:(w&&w.state),BM.near,!!label);
 h+='<div class="grid">';
-h+='<div class="tile"><div class="lab">Weather <span style="opacity:.6">· NWS forecast</span></div>'+(w&&w.temp!==undefined&&w.temp!==null?'<div class="big"><span aria-hidden="true">'+wxIcon(w.sky,w.day)+'</span>'+esc(w.temp)+'<span style="font-size:16px">°'+esc(w.unit)+'</span></div><div class="small">'+esc(w.sky)+(w.pop!==null?' · '+w.pop+'% rain':'')+'</div>':'<div class="big">--</div><div class="small err">Weather unavailable</div>')+'</div>';
-h+='<div class="tile"><div class="lab">Wind <span style="opacity:.6">· NWS forecast</span></div>'+(w?'<div class="big">'+arrowSVG(w.dir)+esc(w.dir)+' '+esc(w.spd.replace(' mph',''))+'<span style="font-size:16px">mph</span></div><div class="small">'+(w.next?'In 3 hrs: '+esc(w.next.dir)+' '+esc(w.next.spd):'')+'</div>':'<div class="big">--</div><div class="small err">Wind unavailable</div>')+'</div>';
+h+='<div class="tile"><div class="lab">Weather <span style="opacity:.6">· NWS forecast</span></div>'+(w&&w.temp!==undefined&&w.temp!==null?'<div class="big"><span aria-hidden="true">'+wxIcon(w.sky,w.day)+'</span>'+esc(w.temp)+'<span style="font-size:16px">°'+esc(w.unit)+'</span></div><div class="small">'+esc(w.sky)+(w.pop!==null?' · '+w.pop+'% rain':'')+'</div>':'<div class="big">--</div><div class="small err">'+na(0,'Weather unavailable')+'</div>')+'</div>';
+h+='<div class="tile"><div class="lab">Wind <span style="opacity:.6">· NWS forecast</span></div>'+(w?'<div class="big">'+arrowSVG(w.dir)+esc(w.dir)+' '+esc(w.spd.replace(' mph',''))+'<span style="font-size:16px">mph</span></div><div class="small">'+(w.next?'In 3 hrs: '+esc(w.next.dir)+' '+esc(w.next.spd):'')+'</div>':'<div class="big">--</div><div class="small err">'+na(0,'Wind unavailable')+'</div>')+'</div>';
 /* Dec 23 2026 (David): one source of truth. The Waves card shows the same wave height the Drop Score uses (buoy or wave model), so the big number, the tag and the score agree. The NWS point forecast stays as a smaller line so disagreements show. */
 var SW=bm&&bm.wvb!=null?bm.wvb:bm&&bm.wv!=null?bm.wv:null;
-h+='<div class="tile"><div class="lab">Waves <span style="opacity:.6">· '+(SW!=null?'modeled at the beach':'NWS forecast')+'</span></div>'+(SW!=null?'<div class="big">'+ftTxt(SW)+'<span style="font-size:16px">ft</span></div><div class="small">'+wvMeta(bm.wp,bm.wd).slice(3)+'</div>'+'<div class="small" style="opacity:.7">'+(bm.wsrc==='model'?'NOAA wave model ':'buoy ')+ftTxt(bm.wv)+' ft offshore'+(wv&&wv.now!=null?' · NWS forecast '+ftTxt(wv.now)+' ft':'')+'</div>'+(bm&&bm.parts&&bm.parts.tidewind<0?'<div class="small" style="color:#ffb020">⚠️ Wind against the tide tonight: steeper, choppier surf than this number shows</div>':'')+'<div class="small" style="opacity:.7">Drop Score counts size, period and direction</div>':wv?'<div class="big">'+ftTxt(wv.now)+'<span style="font-size:16px">ft</span></div><div class="small">'+(function(){var n=Date.now(),p=wv.pv?waveAt(wv.pv,n):(bm&&bm.wp),d=wv.dv?waveAt(wv.dv,n):(bm&&bm.wd),m=wvMeta(p,d).slice(3);return m?m+'<br>':'';})()+(wv.in3!==null?'In 3 hrs: '+ftTxt(wv.in3)+' ft':'')+(wv.off?' · just offshore':'')+'</div><div class="small" style="opacity:.7">Drop Score counts size, period and direction</div>':'<div class="big">--</div><div class="small">No wave forecast for this spot</div>')+'</div>';
+h+='<div class="tile"><div class="lab">Waves <span style="opacity:.6">· '+(SW!=null?'modeled at the beach':'NWS forecast')+'</span></div>'+(SW!=null?'<div class="big">'+ftTxt(SW)+'<span style="font-size:16px">ft</span></div><div class="small">'+wvMeta(bm.wp,bm.wd).slice(3)+'</div>'+'<div class="small" style="opacity:.7">'+(bm.wsrc==='model'?'NOAA wave model ':'buoy ')+ftTxt(bm.wv)+' ft offshore'+(wv&&wv.now!=null?' · NWS forecast '+ftTxt(wv.now)+' ft':'')+'</div>'+(bm&&bm.parts&&bm.parts.tidewind<0?'<div class="small" style="color:#ffb020">⚠️ Wind against the tide tonight: steeper, choppier surf than this number shows</div>':'')+'<div class="small" style="opacity:.7">Drop Score counts size, period and direction</div>':wv?'<div class="big">'+ftTxt(wv.now)+'<span style="font-size:16px">ft</span></div><div class="small">'+(function(){var n=Date.now(),p=wv.pv?waveAt(wv.pv,n):(bm&&bm.wp),d=wv.dv?waveAt(wv.dv,n):(bm&&bm.wd),m=wvMeta(p,d).slice(3);return m?m+'<br>':'';})()+(wv.in3!==null?'In 3 hrs: '+ftTxt(wv.in3)+' ft':'')+(wv.off?' · just offshore':'')+'</div><div class="small" style="opacity:.7">Drop Score counts size, period and direction</div>':'<div class="big">--</div><div class="small">'+na(2,'No wave forecast for this spot')+'</div>')+'</div>';
 h+=clTile(bkey,bm&&bm.clarity);
 function wtTile(wt,wait){return '<div class="lab">Water temp'+(wt?' <span style="color:'+(wt.job?'#2ecc71">· ocean reading':wt.sat?'#ffb020">· satellite, daily':wt.old?'#ffb020">· sensor, older':'#2ecc71">· live sensor')+'</span>':'')+'</div>'+(wt?'<div class="big">'+Math.round(wt.f)+'<span style="font-size:16px">°F</span></div><div class="small">'+esc(wt.name)+' · '+(wt.job?'updated every 2 hrs'+(wt.ref?' · skipped '+esc(wt.ref.name)+' '+Math.round(wt.ref.f)+'°F, '+wt.ref.mi+' mi ('+(wt.ref.mi>15?'too far away':'likely a harbor or bay sensor')+')':''):wt.sat?wt.at+(wt.ref?' · nearest sensor '+esc(wt.ref.name)+' '+Math.round(wt.ref.f)+'°F, '+wt.ref.mi+' mi'+(wt.ref.odd?' (skipped: far off the satellite, likely a harbor or bay sensor)':''):''):wt.mi+' mi · '+(wt.old?'as of ':'')+wt.at)+'</div>':'<div class="big">--</div><div class="small">'+(wait?'Loading the buoy reading\u2026':'No water temp reading nearby')+'</div>');}
-h+='<div class="tile slwt">'+wtTile(wt,wtLate)+'</div>';
-h+=tideTile(t,lat,lon);
+h+='<div class="tile slwt">'+wtTile(wt,wtLate||pend(3))+'</div>';
+h+=pend(1)?tideTile(t,lat,lon).replace('Tide unavailable','Loading\u2026'):tideTile(t,lat,lon);
 /* Dec 18 2026 (David: "below the tides... bars end at a distance"): where sandbars usually end, from shark-data depth.barsYd. Only for the beach itself (within 5 km). */
 var BN=BM.near,BY=BN&&BN.depth&&BN.depth.barsYd&&km(lat,lon,BN.lat,BN.lon)<5?BN.depth.barsYd:0;
 if(BY)h+='<div class="tile"><div class="lab">Sandbars end</div><div class="big">~'+Number(BY).toLocaleString()+'<span style="font-size:16px">yd</span></div><div class="small">Usual outer edge of the bars here; past that the bottom stays put. Big storm years push them farther.</div><button type="button" class="slbars" data-yd="'+Number(BY)+'" aria-haspopup="dialog" style="display:block;margin:4px 0 0;padding:10px 0;min-height:44px;background:none;border:none;color:#6ee7ff;font:inherit;font-size:13.5px;font-weight:700;text-align:left;cursor:pointer">How we got this ›</button></div>';
 var mo=moon(new Date()),spring=Math.min(mo.age,Math.abs(mo.age-mo.syn/2),mo.syn-mo.age)<2.5;
 var RC={Low:['#2ecc71','🟢'],Moderate:['#ffb020','🟡'],High:['#ff4444','🔴']},rk=rc&&rc.risk&&RC[rc.risk]?rc.risk:null;
-h+='<div class="tile"><div class="lab">Rip current risk</div>'+(rk?'<div class="big" style="color:'+RC[rk][0]+'">'+RC[rk][1]+' '+rk+'</div><div class="small">'+esc(rc.src)+(rc.old?' · may be out of date':'')+'</div>':'<div class="big">--</div><div class="small">'+(rc&&rc.src?esc(rc.src):'No NWS surf forecast for this spot right now (many offices only issue it in beach season)')+'</div>')+'</div>';
+h+='<div class="tile"><div class="lab">Rip current risk</div>'+(rk?'<div class="big" style="color:'+RC[rk][0]+'">'+RC[rk][1]+' '+rk+'</div><div class="small">'+esc(rc.src)+(rc.old?' · may be out of date':'')+'</div>':'<div class="big">--</div><div class="small">'+(rc&&rc.src?esc(rc.src):na(4,'No NWS surf forecast for this spot right now (many offices only issue it in beach season)'))+'</div>')+'</div>';
 var bw=bestWindow(t,lat,lon);
 /* Dec 15 2026 (David: one time window, keep it simple): the old "Best window" tile showed a second time range next to the Drop Score's evening window.
    It now shows the tide turn it was built around, as a moment, so the page has one window: the Drop Score's. */
-h+='<div class="tile"><div class="lab">Tide turn</div>'+(bw?'<div class="big" style="font-size:clamp(22px,2.1vw,30px);white-space:normal;flex-wrap:wrap">'+(bw.p.type==='H'?'High ':'Low ')+esc(bw.p.t)+'</div><div class="small">'+(new Date(bw.a).toDateString()===new Date().toDateString()?'Today':'Tomorrow')+(bw.dark?' · after dark':bw.dusk?' · at dusk/dawn':'')+' · bites often pick up around the turn'+(spring?' · strong '+(mo.age<5||mo.age>24?'new':'full')+'-moon tides':'')+'</div>':'<div class="big">--</div><div class="small">Needs tide data</div>')+'</div>';
+h+='<div class="tile"><div class="lab">Tide turn</div>'+(bw?'<div class="big" style="font-size:clamp(22px,2.1vw,30px);white-space:normal;flex-wrap:wrap">'+(bw.p.type==='H'?'High ':'Low ')+esc(bw.p.t)+'</div><div class="small">'+(new Date(bw.a).toDateString()===new Date().toDateString()?'Today':'Tomorrow')+(bw.dark?' · after dark':bw.dusk?' · at dusk/dawn':'')+' · bites often pick up around the turn'+(spring?' · strong '+(mo.age<5||mo.age>24?'new':'full')+'-moon tides':'')+'</div>':'<div class="big">--</div><div class="small">'+na(1,'Needs tide data')+'</div>')+'</div>';
 var mo=moon(new Date());h+='<div class="tile"><div class="lab">Moon</div><div class="big">'+mo.icon+' '+mo.ill+'<span style="font-size:16px">%</span></div><div class="small">'+mo.name+' · '+mo.next+'</div></div>';
 h+='</div><p class="small" style="margin:8px 0 0">Tide station: '+esc(st[1])+' ('+mi+' mi away)</p>';
 /* Black Friday: shows until Mon Nov 30, 11:59 PM Eastern (Dec 1 04:59 UTC), then switches back on its own. The /discount/ link applies DROPDAY in the cart. */
@@ -792,14 +838,17 @@ try{var wtS=wt?(/buoy/i.test(wt.name)?'NOAA buoys (NDBC)':/satellite/i.test(wt.n
 var SRCS=[['Weather','National Weather Service'],['Wind','National Weather Service'],['Waves',bm&&(bm.wvb!=null||bm.wv!=null)?(bm.wsrc==='model'?'NOAA wave model':'NOAA buoy')+(wv?' + NWS':''):wv?'National Weather Service':''],['Water clarity','SharkLeash estimate from NOAA wave and wind data'],['Water temp',wtS],['Tides','NOAA Tides & Currents'],['Tide turn','NOAA Tides & Currents'],['Sandbars end','Army Corps wave records 1980–2025 + NOAA seafloor maps'],['Rip current risk',rk?'National Weather Service surf zone forecast':''],['Moon','calculated from the lunar cycle'],['Pressure','National Weather Service station observations']];
 var srcTag=function(){Array.prototype.forEach.call(out.querySelectorAll('.grid .tile'),function(el){var l=el.querySelector('.lab');if(!l||el.querySelector('.slsrc'))return;var tx=l.textContent.trim(),m=SRCS.filter(function(x){return tx.indexOf(x[0])===0;})[0];if(!m||!m[1])return;var d=document.createElement('div');d.className='slsrc';d.style.cssText='position:absolute;right:10px;bottom:6px;left:10px;text-align:right;font-size:10px;line-height:1.3;opacity:.5';d.textContent='Source: '+m[1];if(getComputedStyle(el).position==='static')el.style.position='relative';var pb=parseFloat(getComputedStyle(el).paddingBottom)||0;el.appendChild(d);el.style.paddingBottom=pb+d.offsetHeight+4+'px';});};srcTag();/* the Pressure tile is added (and redrawn) by another script after the slmc:conditions event, so tag tiles as they appear */if(window.SLSRC_OBS)window.SLSRC_OBS.disconnect();if(window.MutationObserver){window.SLSRC_OBS=new MutationObserver(function(){srcTag();});window.SLSRC_OBS.observe(out,{childList:true,subtree:true});}}catch(e){}
 var nl=$('slmc-noaa');if(nl)nl.href='https://forecast.weather.gov/MapClick.php?lat='+(+lat).toFixed(4)+'&lon='+(+lon).toFixed(4);
-try{if(window.gtag)gtag('event','beach_view',{beach:bkey||'unlisted',beach_state:BM.near?BM.near.state:(w&&w.state)||'',pick_source:SRC});}catch(e){}
+try{if(window.gtag&&!fired.bv&&(fired.bv=1))gtag('event','beach_view',{beach:bkey||'unlisted',beach_state:BM.near?BM.near.state:(w&&w.state)||'',pick_source:SRC});}catch(e){}
 var NB=null;if(!bkey&&FC_BEACH.length){var nd=1e9;FC_BEACH.forEach(function(x){var d=km(lat,lon,x.lat,x.lon);if(d<nd){nd=d;NB={beach:x.name+', '+x.state,id:x.id||pastSlug(x.name+', '+x.state),mi:Math.round(d*0.621)};}});}
 try{window.SLMC_LAST={beachId:BM.near?(BM.near.id||pastSlug(bkey)):null,near:NB?NB.beach:null,nearId:NB?NB.id:null,nearMi:NB?NB.mi:null,gps:!label&&!fromMap,fromMapSync:!!fromMap,where:where,town:w&&w.town,lat:lat,lon:lon,at:Date.now(),w:w,wv:wv,wt:wt,t:t,mo:mo,bw:bw,rc:rc,beach:bkey,ds:bm&&bm.score!=null?bm.score:null,cl:bm&&bm.clarity?bm.clarity.rating:null,state:BM.near?BM.near.state:(w&&w.state)||null};window.dispatchEvent(new Event('slmc:conditions'));}catch(e){}
-if(wtLate)wtFull.then(function(v){if(run.n!==myRun)return;var n=jobWt(v||wtX),el=out.querySelector('.tile.slwt');if(!el)return;el.style.paddingBottom='';el.innerHTML=wtTile(n,false);if(window.SLMC_LAST&&SLMC_LAST.lat===lat&&SLMC_LAST.lon===lon)SLMC_LAST.wt=n;
+if(wtLate&&!fired.wt&&(fired.wt=1))wtFull.then(function(v){if(run.n!==myRun)return;V[3]=v||wtX;var n=jobWt(v||wtX),el=out.querySelector('.tile.slwt');if(!el)return;el.style.paddingBottom='';el.innerHTML=wtTile(n,false);if(window.SLMC_LAST&&SLMC_LAST.lat===lat&&SLMC_LAST.lon===lon)SLMC_LAST.wt=n;
   var nm=n&&n.name||'',src=/buoy/i.test(nm)?'NOAA buoys (NDBC)':/satellite/i.test(nm)?'NASA MUR satellite via NOAA CoastWatch':nm?'NOAA Tides & Currents':'';SRCS.forEach(function(x){if(x[0]==='Water temp')x[1]=src;});srcTag();});
-if(w&&w.state&&window.slmSelectState)window.slmSelectState(w.state);
-if(!label)syncPicker(lat,lon,w&&w.state);
-});
+if(w&&w.state&&!fired.st&&(fired.st=1)){if(window.slmSelectState)window.slmSelectState(w.state);if(!label)syncPicker(lat,lon,w.state);}else if(!label&&!fired.st&&cnt()===6)syncPicker(lat,lon,null);
+}
+/* the app's own "No signal right now" screen (offline.html) prints each saved beach's wind line as is: add tonight's tides and the drop direction to it */
+function plApp(V){setTimeout(function(){try{var C=window.Capacitor,Pf=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Preferences,L=window.SLMC_LAST;if(!Pf||!L||!L.beach||run.n!==myRun)return;
+  var x=[],t=V[1],ab=/Aim your drop\s+([NSEW]{1,3})\b/.exec(out.textContent||'');if(t&&t.all)x.push('tides '+t.all.slice(0,3).map(function(p){return (p.type==='H'?'high ':'low ')+p.t;}).join(', '));if(ab)x.unshift('drop '+ab[1]);if(!x.length)return;
+  Pf.get({key:'sl_last'}).then(function(r){var s=r&&r.value?JSON.parse(r.value):null;if(!s||!s.mine)return;var m=s.mine.filter(function(b){return b&&b.n===L.beach;})[0];if(!m)return;m.wd=String(m.wd||'').split(' · ')[0]+' · '+x.join(' · ');return Pf.set({key:'sl_last',value:JSON.stringify(s)});}).catch(function(){});}catch(e){}},5000);}
 }
 function setup(){
 if(!ROOT||!ROOT.parentNode)return;
@@ -896,7 +945,15 @@ function firstOpen(){
   }).catch(bail);}
 window.slmcRun=function(a,b,lb,o){if(!READY){PENDING=[a,b,lb,o];return;}SRC=o&&o.src?o.src:'map';NOMEM=!!(o&&o.noMem);if(sel)sel.value='';if(lb){syncPicker(a,b,'');run(a,b,lb);}else run(a,b,null,1);};
 window.slmcStates=STATES;
-Promise.all([getJSON(DATA_URL,{cache:'no-cache'}),getJSON(STATIONS_URL),getJSON('https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions').catch(function(){return null;})]).then(function(r){
+/* NOAA's national tide-station list (about 3,400 stations) used to be downloaded on every open, and the page waited for it. Now a trimmed copy stays on the phone for 30 days */
+var GSK='sl_gst';function noaaStations(){var c=null;try{c=JSON.parse(localStorage.getItem(GSK)||'null');}catch(e){}
+  var un=function(a){return {stations:a.map(function(x){return {id:x[0],name:x[1],lat:x[2],lng:x[3]};})};};
+  if(c&&c.d&&c.d.length>500&&Date.now()-c.t<30*864e5)return Promise.resolve(un(c.d));
+  var p=getJSON('https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions').then(function(j){
+    var a=(j.stations||[]).filter(function(x){return +x.lat>=24&&+x.lat<=45.5&&+x.lng>=-98&&+x.lng<=-66;}).map(function(x){return [x.id,x.name,+(+x.lat).toFixed(4),+(+x.lng).toFixed(4)];});
+    if(a.length>500)try{localStorage.setItem(GSK,JSON.stringify({t:Date.now(),d:a}));}catch(e){}return un(a);}).catch(function(){return c&&c.d?un(c.d):null;});
+  return Promise.race([p,new Promise(function(ok){setTimeout(function(){ok(c&&c.d?un(c.d):null);},4000);})]);}/* late: listed beaches have their own station in tide-stations.json */
+Promise.all([orSaved(getJSON(DATA_URL,{cache:'no-cache'}),DATA_URL,5000),orSaved(getJSON(STATIONS_URL),STATIONS_URL,5000),noaaStations()]).then(function(r){
   FC_REG=r[0].speciesByRegion||{};FC_BAIT=r[0].baitByRegion||{};FC_STATES=r[0].states||[];
   /* Gulf tide stations come live from NOAA (Florida's Gulf side west to Texas) */
   ST_LIST=r[1].stations.slice();if(r[2]&&r[2].stations){var hv={};ST_LIST.forEach(function(s){hv[String(s[0])]=1;});r[2].stations.forEach(function(x){var la=+x.lat,lo=+x.lng;if(!hv[String(x.id)]&&la>=24&&la<=45.5&&lo>=-98&&lo<=-66)ST_NOAA.push([String(x.id),x.name,la,lo]);});}
