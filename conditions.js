@@ -783,7 +783,7 @@ var busy=function(){var a=document.activeElement;return a&&out.contains(a)&&/^(I
 var paint=function(){clearTimeout(slowT);var bot=drawn?out.getBoundingClientRect().bottom:1,h0=out.offsetHeight;seenN=cnt();lastDraw=Date.now();drawn++;draw(V);
   if(bot<0)window.scrollBy(0,out.offsetHeight-h0);};/* reader is further down the page: keep their place */
 var step=function(){if(run.n!==myRun)return;var c=cnt(),all=c===6,el=Date.now()-t00;
-  if(all){if(!drawn||seenN<6){if(drawn&&busy()){setTimeout(step,1500);return;}paint();if(!fromMap){plSave(PK,V[0],V[1],V[2]);var LB=window.SLMC_LAST&&SLMC_LAST.beach;if(LB&&LB!==PK)plSave(LB,V[0],V[1],V[2]);plApp();}}return;}
+  if(all){if(!drawn||seenN<6){if(drawn&&busy()){setTimeout(step,1500);return;}paint();if(!fromMap){plSave(PK,V[0],V[1],V[2]);var LB=window.SLMC_LAST&&SLMC_LAST.beach;if(LB&&LB!==PK)plSave(LB,V[0],V[1],V[2]);plApp();if(V[0])plFavRefresh(Date.now()-t00>6000);}}return;}
   if(!drawn){if((D[5]&&el>=STAGE)||el>=12000)paint();}
   else if(c>seenN&&Date.now()-lastDraw>3500&&!busy())paint();
   if(el<90000)setTimeout(step,el<4000?100:500);else if(c>seenN||!drawn)paint();};
@@ -864,15 +864,52 @@ if(w&&w.state&&!fired.st&&(fired.st=1)){if(window.slmSelectState)window.slmSelec
    the drop direction follows the wind, so it's only shown for 8 h after that beach was opened. */
 var PDK='sl_pdrop';
 function plLine(name){var A=plAll()[name],D={},x=[],n=Date.now();try{D=JSON.parse(localStorage.getItem(PDK)||'{}');}catch(e){}
-  if(D[name]&&n-D[name].t<8*36e5)x.push('drop '+D[name].d);
+  if(D[name]&&D[name].d&&n-D[name].t<8*36e5)x.push('drop '+D[name].d);
   if(A&&A.t&&A.t.f){var up=A.t.f.filter(function(p){return p[0]>n;}).slice(0,3);if(up.length===3)x.push('tides '+up.map(function(p){return (p[1]==='H'?'high ':'low ')+new Date(p[0]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}).join(', '));}
   return x.join(' · ');}
 function plPush(){try{var C=window.Capacitor,Pf=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Preferences;if(!Pf)return Promise.resolve();
   return Pf.get({key:'sl_last'}).then(function(r){var s=r&&r.value?JSON.parse(r.value):null;if(!s||!s.mine)return;var ch=0;s.mine.forEach(function(b){if(!b)return;var l=plLine(b.n),w=String(b.wd||'').split(' · ')[0]+(l?' · '+l:'');if(w!==b.wd){b.wd=w;ch=1;}});
     if(ch)return Pf.set({key:'sl_last',value:JSON.stringify(s)});}).catch(function(){});}catch(e){return Promise.resolve();}}
+/* "NE", or "straight out (E)", from Drop Assist's aim line */
+function plAim(el){var x=el&&el.textContent||'',m=/straight out \(([NSEW]{1,3})\)/.exec(x);if(m)return 'straight out ('+m[1]+')';m=/Aim your drop\s+([NSEW]{1,3})\b/.exec(x);return m?m[1]:null;}
+/* ===== Dec 27 2026 (David: "what about your favorited ones update when you open the app"): once the beach on screen is done, quietly refresh wind, waves, tides and the
+   drop direction for the other starred beaches (max 5), one at a time, about 20 KB each, at most every 2 h. Waits when the signal is weak. plDrop is the same math as Drop
+   Assist (#sldrop embed: render/tidalCurrent). If that embed's math changes, change it here too; it was checked beach by beach against the page. ===== */
+var CDS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+var BAYB=[[36.93,39.6,-77.1,-75.85],[38.77,39.6,-75.6,-75.11],[38.95,39.6,-75.3,-74.94],[40.82,41.35,-73.8,-71.85],[41.73,42.05,-70.65,-70.02],[41.45,41.85,-71.5,-71.2],[41.4,41.75,-71.0,-70.62],[35.95,36.5,-77.1,-75.85],[35.5,35.95,-77.1,-75.64],[34.7,35.5,-77.1,-75.8],[25.35,25.9,-80.35,-80.17]];
+function plMath(face,w,g,tc){var R=Math.PI/180,N=function(d){return ((d%360)+360)%360;},sd=function(a,b){var d=N(a-b);return d>180?d-360:d;},card=function(d){return CDS[Math.round(N(d)/22.5)%16];};
+  var ci=CDS.indexOf(String(w&&w.dir||'').trim().toUpperCase()),m=String(w&&w.spd||'').match(/\d+/g),sp=m?{lo:Math.min.apply(null,m.map(Number)),hi:Math.max.apply(null,m.map(Number))}:null;
+  var from=g&&g.dir!==null?g.dir:ci<0?null:ci*22.5,spd=g&&g.spd!==null?g.spd:sp?(sp.lo+sp.hi)/2:null,so='straight out ('+card(face)+')';
+  if(from===null||spd===null)return null;if(spd<2)return so;
+  var along=spd*Math.abs(Math.sin(sd(from,face)*R)),on=tc&&tc.spd>=0.3,cd=on?tc.spd*12*Math.max(0.4,Math.abs(Math.sin(sd(tc.dir,face)*R))):0;
+  var F=cd>along?N(tc.dir+180):from,fd=sd(F,face),ax=Math.abs(fd)<=95?fd:sd(F+180,face),off=Math.max(-45,Math.min(45,ax));
+  return Math.round(Math.abs(off))<5?so:card(face+off);}
+function plCur(b,surf){var S=null;try{S=JSON.parse(sessionStorage.getItem('sldrop_cs')||'null');}catch(e){}if(!S||!S.length)return Promise.reject(new Error('no list'));
+  var bay=BAYB.some(function(q){return b.lat>=q[0]&&b.lat<=q[1]&&b.lon>=q[2]&&b.lon<=q[3];}),best=null,bd=99;S.forEach(function(x){var d=km(b.lat,b.lon,x[2],x[3]);if(d<bd){bd=d;best=x;}});
+  if(!best||bd>=8)return Promise.resolve(null);
+  return (bd<3.5||bay?Promise.resolve(false):surf()).then(function(has){if(bd>=3.5&&!bay&&has)return null;
+    var z=function(n){return (n<10?'0':'')+n;},q=new Date(Date.now()-8*36e5),bg=q.getFullYear()+z(q.getMonth()+1)+z(q.getDate())+' '+z(q.getHours())+':'+z(q.getMinutes());
+    var get=function(bin){return getJSON('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=currents_predictions&application=SharkLeash&interval=MAX_SLACK&units=english&time_zone=lst_ldt&format=json&range=26&station='+best[0]+(bin?'&bin='+bin:'')+'&begin_date='+encodeURIComponent(bg)).then(function(j){var c=j.current_predictions&&j.current_predictions.cp;if(!c||!c.length)throw new Error('none');return c;});};
+    return (best[4]?get(best[4]).catch(function(){return get('');}):get('').catch(function(){return get('1');})).then(function(cp){
+      var ev=cp.map(function(e){var ty=String(e.Type||e.type||'').toLowerCase(),p=String(e.Time||e.time).split(/[- :T]/);return {t:new Date(+p[0],p[1]-1,+p[2],+p[3],+p[4]),ty:ty.indexOf('flood')>=0?'flood':ty.indexOf('ebb')>=0?'ebb':'slack',v:Math.abs(+(e.Velocity_Major!==undefined?e.Velocity_Major:e.velocity)||0),fd:+(e.meanFloodDir!==undefined?e.meanFloodDir:NaN),ed:+(e.meanEbbDir!==undefined?e.meanEbbDir:NaN)};});
+      var now=new Date(),i=0;while(i<ev.length&&ev[i].t<=now)i++;var a=ev[i-1],c=ev[i];if(!a||!c)return null;var ty=a.ty!=='slack'?a.ty:c.ty;if(ty==='slack')return null;
+      var V=a.ty!=='slack'?a.v:c.v,f=(now-a.t)/(c.t-a.t),dir=ty==='flood'?a.fd||c.fd:a.ed||c.ed;if(isNaN(dir))return null;
+      return {spd:a.ty==='slack'?V*Math.sin(f*Math.PI/2):V*Math.cos(f*Math.PI/2),dir:dir};});});}
+/* everything for one beach. drop is null when it can't be worked out exactly: better none than a wrong one */
+function plFetch(b){var nm=b.name+', '+b.state;return wind(b.lat,b.lon).then(function(w){
+  return Promise.all([tides(nearest(b.lat,b.lon,nm)[0]).catch(function(){return null;}),waves(b.lat,b.lon,w.grid),getJSON(w.grid,{slmc:1,headers:{Accept:'application/geo+json'}}).then(function(j){var P=j.properties,at=function(x){return x&&x.values?waveAt(x.values,Date.now()):null;},k=/km_h/.test((P.windSpeed||{}).uom||''),v=at(P.windSpeed);return {dir:at(P.windDirection),spd:v===null?null:k?v*0.621:v};})]).then(function(a){
+    return (typeof b.faces==='number'&&!banOn(b)?plCur(b,function(){return Promise.resolve(!!(a[1]&&a[1].now!=null));}).then(function(tc){return plMath(b.faces,w,a[2],tc);}).catch(function(){return null;}):Promise.resolve(null)).then(function(d){return {name:nm,w:w,t:a[0],v:a[1],drop:d};});});});}
+var plBusy=0;function plFavRefresh(slow){if(plBusy)return;plBusy=1;var fresh=2*36e5;
+  var wait=function(ms){return new Promise(function(ok){setTimeout(ok,ms);});},cap=function(p){return Promise.race([p,wait(20000).then(function(){throw new Error('slow');})]);};
+  wait(slow?45000:8000).then(function go(){
+    if(document.hidden||navigator.onLine===false)return;var A=plAll(),D={};try{D=JSON.parse(localStorage.getItem(PDK)||'{}');}catch(e){}
+    var L=window.SLMC_LAST&&SLMC_LAST.beach,n=plFavs().slice(0,5).filter(function(k){if(k===L)return false;var a=A[k];return !(a&&a.w&&Date.now()-a.w.at<fresh&&D[k]&&Date.now()-(D[k].t||0)<fresh);})[0];if(!n)return;
+    var b=(FC_BEACH||[]).filter(function(x){return x.name+', '+x.state===n;})[0];if(!b)return;
+    return cap(plFetch(b)).then(function(r){plSave(n,r.w,r.t,r.v);var D={};try{D=JSON.parse(localStorage.getItem(PDK)||'{}');}catch(e){}D[n]={t:Date.now(),d:r.drop};try{localStorage.setItem(PDK,JSON.stringify(D));}catch(e){}return plPush();}).then(function(){return wait(1500);}).then(go);
+  }).catch(function(){}).then(function(){plBusy=0;});}
 function plApp(){setTimeout(plPush,800);/* right away: opening the page just rewrote that list without the plans */
-  setTimeout(function(){try{var L=window.SLMC_LAST,ab=/Aim your drop\s+([NSEW]{1,3})\b/.exec(out.textContent||'');if(!L||!L.beach)return;var D={};try{D=JSON.parse(localStorage.getItem(PDK)||'{}');}catch(e){}
-    if(ab)D[L.beach]={t:Date.now(),d:ab[1]};else delete D[L.beach];Object.keys(D).forEach(function(k){if(Date.now()-D[k].t>864e5)delete D[k];});localStorage.setItem(PDK,JSON.stringify(D));}catch(e){}plPush();},5000);}
+  setTimeout(function(){try{var L=window.SLMC_LAST,ab=plAim(out.querySelector('.sldp .aim'));if(!L||!L.beach)return;var D={};try{D=JSON.parse(localStorage.getItem(PDK)||'{}');}catch(e){}
+    if(ab)D[L.beach]={t:Date.now(),d:ab};else delete D[L.beach];Object.keys(D).forEach(function(k){if(Date.now()-D[k].t>864e5)delete D[k];});localStorage.setItem(PDK,JSON.stringify(D));}catch(e){}plPush();},5000);}
 }
 function setup(){
 if(!ROOT||!ROOT.parentNode)return;
