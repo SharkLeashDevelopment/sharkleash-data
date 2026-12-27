@@ -82,12 +82,13 @@ function tNow(full){var now=new Date(),up=full.filter(function(p){return p.date>
    Used only while the live numbers are loading or when they can't be reached, always with the time they were saved. Rip current risk and NWS warnings are
    never kept: an old "all clear" could hurt somebody. ===== */
 var PLK='sl_plans',PLMAX=36*36e5;
+function plFavs(){try{var a=JSON.parse(localStorage.getItem('sl_favs')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
 function plAll(){try{var a=JSON.parse(localStorage.getItem(PLK)||'{}');return a&&typeof a==='object'?a:{};}catch(e){return {};}}
 function plSave(key,w,t,wv){try{var A=plAll(),o=A[key]||{},n=Date.now(),lim=n+7.5*864e5;
   if(w&&w.P)o.w={at:n,town:w.town,state:w.state,grid:w.grid,cwa:w.cwa,zone:w.zone,P:w.P.map(function(x){var q=x.probabilityOfPrecipitation;return {startTime:x.startTime,endTime:x.endTime,temperature:x.temperature,temperatureUnit:x.temperatureUnit,isDaytime:x.isDaytime,windSpeed:x.windSpeed,windDirection:x.windDirection,shortForecast:x.shortForecast,probabilityOfPrecipitation:q?{value:q.value}:null};})};
   if(wv&&wv.vals){var cut=function(v){return v?v.filter(function(x){return new Date(x.validTime.split('/')[0]).getTime()<lim;}):null;};o.v={at:n,vals:cut(wv.vals),k:wv.k,pv:cut(wv.pv),dv:cut(wv.dv),gu:cut(wv.gu),off:wv.off};}
   if(t&&t.full)o.t={at:n,f:t.full.map(function(p){return [p.date.getTime(),p.type,p.v];})};
-  o.at=n;A[key]=o;var ks=Object.keys(A).sort(function(a,b){return A[b].at-A[a].at;});ks.slice(5).forEach(function(k){delete A[k];});
+  o.at=n;A[key]=o;var fv=plFavs(),ks=Object.keys(A).filter(function(k){return fv.indexOf(k)<0;}).sort(function(a,b){return A[b].at-A[a].at;});ks.slice(4).forEach(function(k){delete A[k];});/* starred beaches (max 5) are always kept, plus the last 4 others */
   try{localStorage.setItem(PLK,JSON.stringify(A));}catch(e){var one={};one[key]=o;localStorage.setItem(PLK,JSON.stringify(one));}}catch(e){}}
 function plGet(key){var o=plAll()[key],R={},n=Date.now();if(!o)return R;try{
   if(o.w&&n-o.w.at<PLMAX){o.w.saved=1;var w=wNow(o.w);if(w)R.w={at:o.w.at,v:w};}
@@ -782,7 +783,7 @@ var busy=function(){var a=document.activeElement;return a&&out.contains(a)&&/^(I
 var paint=function(){clearTimeout(slowT);var bot=drawn?out.getBoundingClientRect().bottom:1,h0=out.offsetHeight;seenN=cnt();lastDraw=Date.now();drawn++;draw(V);
   if(bot<0)window.scrollBy(0,out.offsetHeight-h0);};/* reader is further down the page: keep their place */
 var step=function(){if(run.n!==myRun)return;var c=cnt(),all=c===6,el=Date.now()-t00;
-  if(all){if(!drawn||seenN<6){if(drawn&&busy()){setTimeout(step,1500);return;}paint();if(!fromMap){plSave(PK,V[0],V[1],V[2]);plApp(V);}}return;}
+  if(all){if(!drawn||seenN<6){if(drawn&&busy()){setTimeout(step,1500);return;}paint();if(!fromMap){plSave(PK,V[0],V[1],V[2]);var LB=window.SLMC_LAST&&SLMC_LAST.beach;if(LB&&LB!==PK)plSave(LB,V[0],V[1],V[2]);plApp();}}return;}
   if(!drawn){if((D[5]&&el>=STAGE)||el>=12000)paint();}
   else if(c>seenN&&Date.now()-lastDraw>3500&&!busy())paint();
   if(el<90000)setTimeout(step,el<4000?100:500);else if(c>seenN||!drawn)paint();};
@@ -858,10 +859,20 @@ if(wtLate&&!fired.wt&&(fired.wt=1))wtFull.then(function(v){if(run.n!==myRun)retu
   var nm=n&&n.name||'',src=/buoy/i.test(nm)?'NOAA buoys (NDBC)':/satellite/i.test(nm)?'NASA MUR satellite via NOAA CoastWatch':nm?'NOAA Tides & Currents':'';SRCS.forEach(function(x){if(x[0]==='Water temp')x[1]=src;});srcTag();});
 if(w&&w.state&&!fired.st&&(fired.st=1)){if(window.slmSelectState)window.slmSelectState(w.state);if(!label)syncPicker(lat,lon,w.state);}else if(!label&&!fired.st&&cnt()===6)syncPicker(lat,lon,null);
 }
-/* the app's own "No signal right now" screen (offline.html) prints each saved beach's wind line as is: add tonight's tides and the drop direction to it */
-function plApp(V){setTimeout(function(){try{var C=window.Capacitor,Pf=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Preferences,L=window.SLMC_LAST;if(!Pf||!L||!L.beach||run.n!==myRun)return;
-  var x=[],t=V[1],ab=/Aim your drop\s+([NSEW]{1,3})\b/.exec(out.textContent||'');if(t&&t.all)x.push('tides '+t.all.slice(0,3).map(function(p){return (p.type==='H'?'high ':'low ')+p.t;}).join(', '));if(ab)x.unshift('drop '+ab[1]);if(!x.length)return;
-  Pf.get({key:'sl_last'}).then(function(r){var s=r&&r.value?JSON.parse(r.value):null;if(!s||!s.mine)return;var m=s.mine.filter(function(b){return b&&b.n===L.beach;})[0];if(!m)return;m.wd=String(m.wd||'').split(' · ')[0]+' · '+x.join(' · ');return Pf.set({key:'sl_last',value:JSON.stringify(s)});}).catch(function(){});}catch(e){}},5000);}
+/* the app's own "No signal right now" screen (offline.html) prints each beach's wind line as is: add the drop direction and the next tides to it.
+   Dec 27 2026 (David): for every starred beach this phone has opened, not just the last one. Tides come from the saved plan (predictions, good for a week);
+   the drop direction follows the wind, so it's only shown for 8 h after that beach was opened. */
+var PDK='sl_pdrop';
+function plLine(name){var A=plAll()[name],D={},x=[],n=Date.now();try{D=JSON.parse(localStorage.getItem(PDK)||'{}');}catch(e){}
+  if(D[name]&&n-D[name].t<8*36e5)x.push('drop '+D[name].d);
+  if(A&&A.t&&A.t.f){var up=A.t.f.filter(function(p){return p[0]>n;}).slice(0,3);if(up.length===3)x.push('tides '+up.map(function(p){return (p[1]==='H'?'high ':'low ')+new Date(p[0]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}).join(', '));}
+  return x.join(' · ');}
+function plPush(){try{var C=window.Capacitor,Pf=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Preferences;if(!Pf)return Promise.resolve();
+  return Pf.get({key:'sl_last'}).then(function(r){var s=r&&r.value?JSON.parse(r.value):null;if(!s||!s.mine)return;var ch=0;s.mine.forEach(function(b){if(!b)return;var l=plLine(b.n),w=String(b.wd||'').split(' · ')[0]+(l?' · '+l:'');if(w!==b.wd){b.wd=w;ch=1;}});
+    if(ch)return Pf.set({key:'sl_last',value:JSON.stringify(s)});}).catch(function(){});}catch(e){return Promise.resolve();}}
+function plApp(){setTimeout(plPush,800);/* right away: opening the page just rewrote that list without the plans */
+  setTimeout(function(){try{var L=window.SLMC_LAST,ab=/Aim your drop\s+([NSEW]{1,3})\b/.exec(out.textContent||'');if(!L||!L.beach)return;var D={};try{D=JSON.parse(localStorage.getItem(PDK)||'{}');}catch(e){}
+    if(ab)D[L.beach]={t:Date.now(),d:ab[1]};else delete D[L.beach];Object.keys(D).forEach(function(k){if(Date.now()-D[k].t>864e5)delete D[k];});localStorage.setItem(PDK,JSON.stringify(D));}catch(e){}plPush();},5000);}
 }
 function setup(){
 if(!ROOT||!ROOT.parentNode)return;
