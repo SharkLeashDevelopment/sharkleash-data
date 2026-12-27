@@ -896,14 +896,15 @@ function plCur(b,surf){var S=null;try{S=JSON.parse(sessionStorage.getItem('sldro
       var V=a.ty!=='slack'?a.v:c.v,f=(now-a.t)/(c.t-a.t),dir=ty==='flood'?a.fd||c.fd:a.ed||c.ed;if(isNaN(dir))return null;
       return {spd:a.ty==='slack'?V*Math.sin(f*Math.PI/2):V*Math.cos(f*Math.PI/2),dir:dir};});});}
 /* everything for one beach. drop is null when it can't be worked out exactly: better none than a wrong one */
-function plFetch(b){var nm=b.name+', '+b.state;return wind(b.lat,b.lon).then(function(w){
+function plFetch(b){var nm=b.name+', '+b.state;return wind(b.lat,b.lon).catch(function(e){if(/^4\d\d$/.test(e&&e.message))return null;/* no NWS forecast at this spot (Crescent Beach FL, a few islands): tides only */throw e;}).then(function(w){
+  if(!w)return tides(nearest(b.lat,b.lon,nm)[0]).catch(function(){return null;}).then(function(t){return {name:nm,w:null,t:t,v:null,drop:null};});
   return Promise.all([tides(nearest(b.lat,b.lon,nm)[0]).catch(function(){return null;}),waves(b.lat,b.lon,w.grid),getJSON(w.grid,{slmc:1,headers:{Accept:'application/geo+json'}}).then(function(j){var P=j.properties,at=function(x){return x&&x.values?waveAt(x.values,Date.now()):null;},k=/km_h/.test((P.windSpeed||{}).uom||''),v=at(P.windSpeed);return {dir:at(P.windDirection),spd:v===null?null:k?v*0.621:v};})]).then(function(a){
     return (typeof b.faces==='number'&&!banOn(b)?plCur(b,function(){return Promise.resolve(!!(a[1]&&a[1].now!=null));}).then(function(tc){return plMath(b.faces,w,a[2],tc);}).catch(function(){return null;}):Promise.resolve(null)).then(function(d){return {name:nm,w:w,t:a[0],v:a[1],drop:d};});});});}
 var plBusy=0;function plFavRefresh(slow){if(plBusy)return;plBusy=1;var fresh=2*36e5;
   var wait=function(ms){return new Promise(function(ok){setTimeout(ok,ms);});},cap=function(p){return Promise.race([p,wait(20000).then(function(){throw new Error('slow');})]);};
   wait(slow?45000:8000).then(function go(){
-    if(document.hidden||navigator.onLine===false)return;var A=plAll(),D={};try{D=JSON.parse(localStorage.getItem(PDK)||'{}');}catch(e){}
-    var L=window.SLMC_LAST&&SLMC_LAST.beach,n=plFavs().slice(0,5).filter(function(k){if(k===L)return false;var a=A[k];return !(a&&a.w&&Date.now()-a.w.at<fresh&&D[k]&&Date.now()-(D[k].t||0)<fresh);})[0];if(!n)return;
+    if(document.hidden||navigator.onLine===false)return;var D={};try{D=JSON.parse(localStorage.getItem(PDK)||'{}');}catch(e){}
+    var L=window.SLMC_LAST&&SLMC_LAST.beach,n=plFavs().slice(0,5).filter(function(k){if(k===L)return false;return !(D[k]&&Date.now()-(D[k].t||0)<fresh);})[0];if(!n)return;
     var b=(FC_BEACH||[]).filter(function(x){return x.name+', '+x.state===n;})[0];if(!b)return;
     return cap(plFetch(b)).then(function(r){plSave(n,r.w,r.t,r.v);var D={};try{D=JSON.parse(localStorage.getItem(PDK)||'{}');}catch(e){}D[n]={t:Date.now(),d:r.drop};try{localStorage.setItem(PDK,JSON.stringify(D));}catch(e){}return plPush();}).then(function(){return wait(1500);}).then(go);
   }).catch(function(){}).then(function(){plBusy=0;});}
