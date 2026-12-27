@@ -840,6 +840,7 @@ h+='</div><p class="small" style="margin:8px 0 0">Tide station: '+esc(st[1])+' (
 /* Black Friday: shows until Mon Nov 30, 11:59 PM Eastern (Dec 1 04:59 UTC), then switches back on its own. The /discount/ link applies DROPDAY in the cart. */
 if(Date.now()<Date.UTC(2026,11,1,4,59,59))h+='<a class="rig" href="https://shop.sharkleashfishing.com/discount/DROPDAY?redirect=/products/sharkleash-with-extra-bite-section" onclick="if(window.gtag)gtag(\'event\',\'rig_up_click\',{event_category:\'Conditions\',offer:\'blackfriday\'})"><span>🔥 Black Friday: Ready Pack (rig + spare bite section) $29.99 with code DROPDAY</span><b>Shop →</b></a>';
 else h+='<a class="rig" href="/#buy-anchor" onclick="if(window.gtag)gtag(\'event\',\'rig_up_click\',{event_category:\'Conditions\'})"><span>Fishing here? Rig up right.</span><b>Get Gen 2 →</b></a>';
+h=h.replace(/small err">Loading/g,'small">Loading');/* loading isn't an error: gray, not red */
 out.innerHTML=h;
 try{clWire(bkey,bm&&bm.clarity);}catch(e){}
 try{ruleWire(bkey,BM.near?BM.near.state:(w&&w.state));}catch(e){}
