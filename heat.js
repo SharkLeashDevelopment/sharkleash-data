@@ -76,7 +76,7 @@ var rs=ok.length&&ok[0].score===100?runsOf(bs,ok.filter(function(b){return b.sco
 if(!rs.length)return 0;g=document.createElementNS(NS,'g');g.setAttribute('class','slh-fire');layer.appendChild(g);
 var pts=[],used=[],land=[].slice.call(svg.querySelectorAll('.st,.ctx')),m=svg.getScreenCTM(),I=m&&m.inverse(),pt=svg.createSVGPoint();
 LINES.forEach(function(l){l.forEach(function(q){pts.push(q);});});
-if(I)[].forEach.call(svg.querySelectorAll('.dbadge'),function(b){var c=b.getBoundingClientRect();if(!c.width)return;pt.x=c.left+c.width/2;pt.y=c.top+c.height/2;var q=pt.matrixTransform(I);used.push([q.x,q.y,13]);});
+if(I)[].forEach.call(svg.querySelectorAll('.dbadge'),function(b){var c=b.getBoundingClientRect();if(!c.width)return;pt.x=c.left+c.width/2;pt.y=c.top+c.height/2;var q=pt.matrixTransform(I);used.push([q.x,q.y,18]);});
 function free(x,y,z){if(x<z||y<z||x>520-z||y>362-z)return false;
 if(used.some(function(u){return Math.hypot(u[0]-x,u[1]-y)<u[2]+z*.9;})||pts.some(function(q){return Math.hypot(q[0]-x,q[1]-y)<12+z;}))return false;
 pt.x=x;pt.y=y;return !land.some(function(p){try{return p.isPointInFill(pt);}catch(e){return false;}});}
