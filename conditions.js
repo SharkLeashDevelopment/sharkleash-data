@@ -1434,3 +1434,5 @@ function go(){var us=[].map.call(document.scripts,function(s){return s.src;}).fi
 /* not window 'load': on the real page that can take 10+ s */
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,900);});else setTimeout(go,900);
 }catch(e){}})();
+/* ===== Dec 27 2026: "Add a known catch", David's phone only. Loads owner.js only where sl_me is set; the reports script checks the phone's id on every save (Owner.gs) ===== */
+(function(){try{if(localStorage.getItem('sl_me')!=='1')return;var s=document.createElement('script');s.src='https://sharkleashdevelopment.github.io/sharkleash-data/owner.js?d='+new Date().toISOString().slice(0,10);s.async=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
