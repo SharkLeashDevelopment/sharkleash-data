@@ -38,6 +38,7 @@ var css=document.createElement('style');css.textContent=
 '#slh-leg{margin-top:8px;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.8)}#slh-leg .row{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px}'+
 '#slh-leg .k{display:inline-flex;align-items:center;gap:6px}#slh-leg .k i{display:inline-block;width:20px;height:10px;border-radius:3px}'+
 '#slh-leg .n{margin-top:6px;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.6)}'+
+/* Dec 27 2026: the migration arrows sometimes load after this map and showed on top of it */'#slm.slh-on #slsw-mig{display:none!important}'+
 '#slm.slh-on .st,#slm.slh-on .st.sel,#slm.slh-on .st:hover{filter:saturate(.25) brightness(.45)!important}';
 document.head.appendChild(css);
 box=document.createElement('div');box.id='slh-box';
