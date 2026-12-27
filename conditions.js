@@ -1298,5 +1298,6 @@ function go(){var us=[].map.call(document.scripts,function(s){return s.src;}).fi
     var last=0;try{last=+sessionStorage.getItem(KEY)||0;}catch(e){return;}
     if(touched||window.scrollY>40||Date.now()-t0>6000||Date.now()-last<120000)return;/* already using it: they get it next open */
     try{sessionStorage.setItem(KEY,Date.now());if(!sessionStorage.getItem(KEY))return;}catch(e){return;}location.reload();});}
-if(document.readyState==='complete')setTimeout(go,300);else window.addEventListener('load',function(){setTimeout(go,300);});
+/* not window 'load': on the real page that can take 10+ s */
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,900);});else setTimeout(go,900);
 }catch(e){}})();
