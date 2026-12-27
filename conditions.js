@@ -740,7 +740,7 @@ if(bm&&bm.wt!=null&&(!wt||!wt.sat&&(wt.mi>15||Math.abs(wt.f-bm.wt)>6))){var src=
 var where=label||(w&&w.town?'Near '+w.town:'Your location');
 /* Dec 13 2026: tonight's Drop Score for this beach, one compact line right under the beach name (above the drop plan). Skipped where there is no score or shark fishing is banned (no-drone parks and drone-ban states still show it). */
 var DSL='';try{if(bm&&bm.score!=null&&!/shark fishing banned/i.test(bm.flag||'')){var dsT=bm.w&&bm.w.start&&new Date(bm.w.start).toDateString()!==new Date().toDateString()?'tomorrow night':'tonight',dsW=fcWhy(bm.parts,bm.w&&bm.w.avg,bm.wv,bm.wt);
-  DSL='<span class="sldsl" style="display:block;margin-top:4px;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;color:#fff">Drop Score '+dsT+': <span style="color:'+fcCol(bm.score)+'">'+Math.min(100,bm.score)+'</span>'+(dsW?' <span style="font-weight:600;opacity:.8">· '+esc(dsW)+'</span>':'')+'</span>';}}catch(e){DSL='';}
+  DSL='<span class="sldsl" data-id="'+esc(bm.id||'')+'" data-raw="'+(bm.raw!=null?bm.raw:bm.score)+'" style="display:block;margin-top:4px;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;color:#fff">Drop Score '+dsT+': <span style="color:'+fcCol(bm.score)+'">'+Math.min(100,bm.score)+'</span>'+(dsW?' <span style="font-weight:600;opacity:.8">· '+esc(dsW)+'</span>':'')+'</span>';}}catch(e){DSL='';}
 var h='<p class="where">'+esc(where)+DSL+'</p>';
 /* Dec 13 2026: lightning warning (warning only, the score is not changed): thunderstorms in the hourly forecast during tonight's drop window */
 try{var SW=fcStorm(w&&w.P,eveNext(lat,lon,Date.now()));if(SW)h+='<div class="sllt" style="margin:10px 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,214,10,.55);background:rgba(255,214,10,.10);color:#fff;font-weight:700">⚡ Thunderstorms in the forecast for tonight\u2019s drop window'+(SW.pop?' ('+SW.pop+'% chance of rain)':'')+', '+esc(SW.from)+'.<small style="display:block;font-weight:500;opacity:.85;margin-top:4px">Lightning hits the beach first. When you hear thunder, leave the rods and get off the sand.</small></div>';}catch(e){}
@@ -1275,3 +1275,14 @@ function note(){
 /* window + capture: runs before the button's own click opens the camera */
 window.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#slcs-take,#slcs-again');if(!t)return;e.preventDefault();e.stopImmediatePropagation();note();},true);
 })();
+/* ===== Dec 27 2026 (David: "some areas will never [hit 100], we have to determine where their 100 is... at least provide it as another number").
+   Second number under the Drop Score: how tonight compares with this beach's OWN nights since Nov 2021 (own-best.json, made by tools/own-best.py from the
+   past-nights files). The Drop Score itself is unchanged. window.SL_OWN(id,raw) -> percent of that beach's nights below tonight; heat.js uses it too. ===== */
+(function(){var F=null;function load(){if(!F)F=fetch('https://sharkleashdevelopment.github.io/sharkleash-data/own-best.json?t='+Math.floor(Date.now()/864e5)).then(function(r){return r.ok?r.json():null;}).catch(function(){F=null;return null;});return F;}
+window.SL_OWN=function(id,raw){return load().then(function(J){var b=J&&J.b[id];if(!b||raw==null||isNaN(raw))return null;var q=J.q,i;if(raw<b[0])return 2;
+  for(i=b.length-1;i>=0;i--)if(raw>=b[i])break;if(i===b.length-1)return 99;/* ties (many nights sit at exactly 50): count only the nights below */var k=i;while(k>0&&b[k-1]===raw)k--;if(b[k]===raw)return q[k];
+  return Math.min(99,Math.round(q[i]+(q[i+1]-q[i])*(raw-b[i])/((b[i+1]-b[i])||1)));});};
+window.SL_OWN_TXT=function(p){return p==null?'':p>=90?'⭐ Top '+Math.max(1,100-p)+'% night for this beach':'For this beach: better than '+p+'% of nights';};
+function fill(){[].forEach.call(document.querySelectorAll('.sldsl[data-raw]'),function(e){if(e.__own)return;e.__own=1;window.SL_OWN(e.getAttribute('data-id'),+e.getAttribute('data-raw')).then(function(p){if(p==null||e.querySelector('.slown'))return;
+  var s=document.createElement('span');s.className='slown';s.style.cssText='display:block;margin-top:2px;font-size:13.5px;font-weight:700;color:'+(p>=90?'#ffd54a':'rgba(255,255,255,.75)');s.textContent=window.SL_OWN_TXT(p);e.appendChild(s);});});}
+window.addEventListener('slmc:conditions',function(){setTimeout(fill,0);setTimeout(fill,1200);});fill();})();
