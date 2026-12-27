@@ -59,6 +59,42 @@ var slm=document.getElementById('slm');if(slm)slm.classList.toggle('slh-on',sc);
 show(layer,sc);show(leg,sc);if(!sc)return;
 leg.innerHTML='<div class="sub seg"><button type="button" data-w="pm"'+(win==='pm'?' class="on"':'')+'>Tonight · sunset window</button><button type="button" data-w="am"'+(win==='am'?' class="on"':'')+'>Morning 5–11 AM</button></div><div class="n">Loading scores…</div>';
 load(win).then(draw,function(){leg.querySelector('.n').textContent='Couldn’t load the scores right now. Refresh to try again.';});}
+/* Dec 27 2026 (David: it named 3 beaches when 18 were at 100; "if it's stretches of beaches, you could say Melbourne to whatever beach").
+   When more than 3 beaches tie for the top score, say how many and name them as stretches of coast. A stretch only joins neighbors that are ALL at the
+   top score: a lower or banned beach in between, a gap over 60 km or a state line starts a new one. Over 4 stretches (record night: 81 beaches at 100),
+   show the 3 nearest this phone's beach and fold the rest by state. MA, RI, VA and MS are listed one by one (islands and bays, so no simple line). */
+function along(b){var s=b.name.slice(-2),a=b.lat,o=b.lon;if(s==='FL'){if(o>-81.6&&a>25.5)return 100-a;if(a<25&&o>-82)return 100-o;if(a<29.2)return 300+a;return 400-o;}return /ME|NY|CT|AL|LA/.test(s)?-o:-(a+o);}
+function sn(b){return b.name.replace(/,\s*[A-Z]{2}$/,'');}
+function runsOf(bs,top){var by={},out=[];bs.forEach(function(b){var s=b.name.slice(-2);(by[s]=by[s]||[]).push(b);});
+Object.keys(by).forEach(function(s){var r=null,p=null;by[s].slice().sort(function(a,b){return along(a)-along(b);}).forEach(function(b){
+if(top.indexOf(b)<0){r=null;return;}if(!r||/MA|RI|VA|MS/.test(s)||km(p.lat,p.lon,b.lat,b.lon)>60){r=[];r.st=s;out.push(r);}r.push(b);p=b;});});return out;}
+function rn(r){return r.length<3?r.map(sn).join(' · '):sn(r[0])+' to '+sn(r[r.length-1])+' ('+r.length+')';}
+/* Dec 27 2026 (David): a flame off the coast beside every stretch of 3 or more neighbors at 100. It takes the nearest open water to the middle
+   of the stretch: clear of the shoreline band, land, the drone badges and other flames; no clear spot, no flame. */
+function flames(bs,ok){var g=layer.querySelector('.slh-fire');if(g)g.remove();
+var rs=ok.length&&ok[0].score===100?runsOf(bs,ok.filter(function(b){return b.score===100;})).filter(function(r){return r.length>2;}).sort(function(a,b){return b.length-a.length;}):[];
+if(!rs.length)return 0;g=document.createElementNS(NS,'g');g.setAttribute('class','slh-fire');layer.appendChild(g);
+var pts=[],used=[],land=[].slice.call(svg.querySelectorAll('.st,.ctx')),m=svg.getScreenCTM(),I=m&&m.inverse(),pt=svg.createSVGPoint();
+LINES.forEach(function(l){l.forEach(function(q){pts.push(q);});});
+if(I)[].forEach.call(svg.querySelectorAll('.dbadge'),function(b){var c=b.getBoundingClientRect();if(!c.width)return;pt.x=c.left+c.width/2;pt.y=c.top+c.height/2;var q=pt.matrixTransform(I);used.push([q.x,q.y,23]);});
+function free(x,y){if(x<10||y<10||x>510||y>352)return false;
+if(used.some(function(u){return Math.hypot(u[0]-x,u[1]-y)<u[2];})||pts.some(function(q){return Math.hypot(q[0]-x,q[1]-y)<22;}))return false;
+pt.x=x;pt.y=y;return !land.some(function(p){try{return p.isPointInFill(pt);}catch(e){return false;}});}
+var n=0;rs.forEach(function(r){var mid=(r.length-1)/2,o=r.slice().sort(function(a,b){return Math.abs(r.indexOf(a)-mid)-Math.abs(r.indexOf(b)-mid);}),hit=null;
+for(var d=22;d<=38&&!hit;d+=4)for(var i=0;i<o.length&&!hit;i++){var c=proj(o[i].lon,o[i].lat);for(var a=0;a<24&&!hit;a++){var t=a%2?-(a+1)/2:a/2,x=c[0]+d*Math.cos(t*R*15),y=c[1]+d*Math.sin(t*R*15);if(free(x,y))hit=[x,y];}}
+if(!hit)return;used.push([hit[0],hit[1],20]);n++;var e=document.createElementNS(NS,'text');e.setAttribute('x',hit[0].toFixed(1));e.setAttribute('y',hit[1].toFixed(1));e.setAttribute('font-size','18');e.setAttribute('text-anchor','middle');e.setAttribute('dominant-baseline','central');e.textContent='🔥';g.appendChild(e);});return n;}
+function topLine(bs,ok){if(!ok.length)return '';var W='<div class="n" style="color:#fff',top=ok.filter(function(b){return b.score===ok[0].score;});
+if(top.length<4)return W+';font-weight:800">Best right now: '+ok.slice(0,3).map(function(b){return sn(b)+' '+b.score;}).join(' · ')+'</div>';
+var rs=runsOf(bs,top),nd=top.filter(function(b){return /no drones/i.test(b.flag||'');}).map(sn),
+ndl=nd.length?'<div class="n">🚫 '+(nd.length<6?'No drones at '+nd.join(', ')+': kayak or cast.':'Some of these don’t allow drones. Tap the shoreline to check.')+'</div>':'',
+h=W+';font-weight:800">'+(top[0].score===100?'🔥 ':'')+top.length+' beaches at '+top[0].score+(win==='am'?' in the morning':' tonight')+'</div>';
+if(rs.length<5){var ms=rs.some(function(r){return r.st!==rs[0].st;});return h+W+'">'+rs.map(function(r){return rn(r)+(ms?', '+r.st:'');}).join(' · ')+'</div>'+ndl;}
+var my=null;try{var mb=localStorage.getItem('slmc_beach')||'';my=bs.filter(function(b){return b.name===mb;})[0]||null;}catch(e){}
+function far(r){return Math.min.apply(null,r.map(function(b){return km(my.lat,my.lon,b.lat,b.lon);}));}
+if(my)rs.sort(function(a,b){return far(a)-far(b);});
+var sts=rs.map(function(r){return r.st;}).filter(function(x,i,a){return a.indexOf(x)===i;});
+return h+W+'">'+(my?'Closest to '+sn(my)+': ':'')+rs.slice(0,3).map(function(r){return rn(r)+', '+r.st;}).join(' · ')+'</div><details style="margin:2px 0 10px"><summary style="cursor:pointer;color:#6ee7ff;font-weight:800;font-size:14px;padding:9px 0">See all '+top.length+'</summary><div style="color:#fff;font-size:14px;line-height:1.6">'
++sts.map(function(s){var g=rs.filter(function(r){return r.st===s;}).sort(function(a,b){return along(a[0])-along(b[0]);});return '<div style="margin:0 0 5px"><b style="color:#ffb020">'+s+'</b> '+g.map(rn).join(' · ')+'</div>';}).join('')+ndl+'</div></details>';}
 function draw(j){if(mode!=='score')return;
 var bs=j.beaches||[],paths={},casing=[];
 LINES.forEach(function(l){var prev=null;l.forEach(function(q,i){var b=nearest(bs,q[2],q[3],REACH_KM);
@@ -72,9 +108,11 @@ P(casing.join(''),'#02080d',BAND+4);
 [BANCOL].concat(BUCKETS.slice().reverse().map(function(b){return b.col;})).forEach(function(c){if(paths[c])P(paths[c].join(''),c,BAND);});
 var up=j.updated?new Date(j.updated).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'',ok=bs.filter(function(b){return !/shark fishing banned/i.test(b.flag||'')&&b.score!=null;}).sort(function(a,b){return b.score-a.score;});
 var h=leg.querySelector('.sub').outerHTML+'<div class="row">'+BUCKETS.map(function(b){return '<span class="k"><i style="background:'+b.col+'"></i>'+b.label+'</span>';}).join('')+'<span class="k"><i style="background:'+BANCOL+'"></i>Banned / no drones</span><span class="k"><i style="background:#7fa3b5;height:3px"></i>Not scored (marsh, bay or no beach access)</span></div>';
-if(ok.length)h+='<div class="n" style="color:#fff;font-weight:800">Best right now: '+ok.slice(0,3).map(function(b){return b.name.replace(/,\s*[A-Z]{2}$/,'')+' '+b.score;}).join(' · ')+'</div>';
+h+=topLine(bs,ok);
 h+='<div class="n">Drop Score out of 100 for '+(win==='am'?'the morning window (5–11 AM)':'tonight (2 hours before sunset to about 4 hours after)')+(up?', updated '+up:'')+'. Tap the shoreline for a beach. Conditions only: the sharks still decide.</div>';
-leg.innerHTML=h;}
+leg.innerHTML=h;
+var fl=flames(bs,ok);if(fl){var fk=document.createElement('span');fk.className='k';fk.textContent='🔥 3+ beaches in a row at 100';leg.querySelector('.row').appendChild(fk);}
+setTimeout(function(){if(mode==='score'&&DATA[win]===j)flames(bs,ok);},1500);/* again once the drone badges are drawn */}
 function onTap(e){if(mode!=='score'||!DATA[win])return;var m=svg.getScreenCTM();if(!m)return;var pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;var s=pt.matrixTransform(m.inverse());
 var lim=36/(Math.abs(m.a)||1),best=null,bd=lim;LINES.forEach(function(l){l.forEach(function(q){var d=Math.hypot(q[0]-s.x,q[1]-s.y);if(d<bd){bd=d;best=q;}});});
 if(!best)return;var b=nearest(DATA[win].beaches||[],best[2],best[3],REACH_KM);if(!b)return;
