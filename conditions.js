@@ -1112,46 +1112,79 @@ function shareLine(){var L=window.SLMC_LAST;if(!L||!L.beach||BAN_NOW)return null
   try{navigator.share=function(d){try{var L=window.SLMC_LAST;if(d&&L&&L.beach&&String(d.title||'')==='SharkLeash: '+L.beach){var t=shareLine();if(t){d=Object.assign({},d,{text:t});if(window.gtag)gtag('event','share_numbers',{beach:L.beach});}}}catch(e){}return orig(d);};navigator.__slShare=1;}catch(e){}})();
 document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('#slmc-map'))return;var m=$('slm-map');if(!m)return;m.scrollIntoView({behavior:'smooth',block:'center'});if(window.gtag)gtag('event','map_pick_click');});
 window.addEventListener('load',function(){if(!$('slm-map')){var mb=$('slmc-map');if(mb)mb.style.display='none';}});
-/* ===== Next-visit trip question: "How'd it go at <beach> last night?" =====
-   Remembers the beach checked for tonight (noon to 3 AM). The next time this phone opens the page, from 5 AM the
-   next morning and within 40 hours, it asks once. One tap sends a trip report filed under the night it was fished
-   (night_of; Apps Script v13), with that night's saved Drop Score and conditions. Skipped if a trip report was
-   already sent for that night. Same privacy as the trip form: beach name only. */
+/* ===== Next-visit trip question: "Did you fish last night?" =====
+   Rebuilt Dec 29 2026 (David: "it's a little confusing because I never said I was fishing yesterday"). It used to assume anyone who looked at a
+   beach had fished it, and its X meant "ask me later", so it kept coming back. Now, from 5 AM the morning after someone checked a beach
+   (noon to 3 AM), until that next night starts being checked:
+   1. asks "Did you fish last night?" with equal Yes and No buttons;
+   2. Yes: which beach (the ones they looked at, or another), then how it went. One tap files the report under that night (night_of; Apps Script v13)
+      with that night's saved conditions, or the Drop Score history for a beach they hadn't looked at;
+   3. No or the X ends it for that night. Left alone, it shows at most twice;
+   4. three No / X nights in a row: quiet for two weeks. The trip box on the page is always there.
+   Skipped if a trip report was already sent for that night. Same privacy as the trip form: beach name only. */
 (function(){
-var K='sl_lastcheck',D='sl_tripask',LBL={landed:'Landed one',lost:'Hooked, lost it',no:'No bites',rig_broke:'Rig broke'};
+var K='sl_lastcheck',KL='sl_checks',D='sl_tripask',M='sl_tripmute',MAXSHOW=2,QUIET=3,QUIET_MS=14*864e5,LBL={landed:'Landed one',lost:'Hooked, lost it',no:'No bites',rig_broke:'Rig broke'};
+var PAST='https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/past/';
 function pad(n){return ('0'+n).slice(-2);}
 function nightKey(t){var d=new Date(t-12*3600e3);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+/* the night "last night" means right now: before noon it's the current noon-to-noon night, after noon the one before */
+function lastNight(now){var h=new Date(now).getHours();if(h<5)return null;return nightKey(h<12?now:now-864e5);}
 function jget(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
 function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-window.addEventListener('slmc:conditions',function(){var c=window.SLMC_LAST;if(!c||!c.beach||c.fromMapSync)return;var h=new Date().getHours();if(h>=3&&h<12)return;
-  var w=c.w||{};jset(K,{b:c.beach,at:Date.now(),n:nightKey(Date.now()),ds:c.ds!=null?c.ds:null,cl:c.cl||null,wt:c.wt&&c.wt.f!=null?Math.round(c.wt.f):null,
-    wv:c.wv&&c.wv.now!=null?Math.round(c.wv.now*2)/2:null,wind:String(w.spd||''),dir:String(w.dir||''),st:c.state||null});});
+function ev(n,p){try{if(window.gtag)gtag('event',n,p||{});}catch(e){}}
+function h(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function short(b){return String(b).replace(/,\s*[A-Z]{2}$/,'');}
+window.addEventListener('slmc:conditions',function(){var c=window.SLMC_LAST;if(!c||!c.beach||c.fromMapSync)return;var hr=new Date().getHours();if(hr>=3&&hr<12)return;
+  var w=c.w||{},s={b:c.beach,at:Date.now(),n:nightKey(Date.now()),ds:c.ds!=null?c.ds:null,cl:c.cl||null,wt:c.wt&&c.wt.f!=null?Math.round(c.wt.f):null,
+    wv:c.wv&&c.wv.now!=null?Math.round(c.wv.now*2)/2:null,wind:String(w.spd||''),dir:String(w.dir||''),st:c.state||null};
+  jset(K,s);
+  var L=jget(KL);if(!L||L.n!==s.n||!Array.isArray(L.a))L={n:s.n,a:[]};L.a=[s].concat(L.a.filter(function(x){return x&&x.b!==s.b;})).slice(0,4);jset(KL,L);});
 /* any trip report (the form below or this question) closes that night */
 var rf=window.fetch;if(rf&&!window.__slTripHook){window.__slTripHook=1;window.fetch=function(u,o){try{if(typeof u==='string'&&u.indexOf('script.google.com/macros/s/')>=0&&o&&o.method==='POST'){var b=JSON.parse(o.body);if(b&&b.type==='session')jset(D,{n:b.night_of||nightKey(Date.now())});}}catch(e){}return rf.apply(this,arguments);};}
-function ask(){var L=jget(K);if(!L||!L.b||!REPORT_URL)return;var now=Date.now(),hr=new Date(now).getHours();if(now-L.at>40*3600e3||(L.n===nightKey(now)&&!(hr>=5&&hr<12)))return;var dn=jget(D);if(dn&&dn.n===L.n)return;
-  if(!ROOT||document.getElementById('sltq'))return;
-  var name=String(L.b).replace(/,\s*[A-Z]{2}$/,''),box=document.createElement('div');box.id='sltq';
-  box.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:520px;z-index:9998;box-sizing:border-box;padding:16px 16px 10px;border-radius:18px;border:1px solid rgba(110,231,255,.5);background:linear-gradient(135deg,#07202c,#1a0f14);box-shadow:0 12px 40px rgba(0,0,0,.6);color:#fff;font-family:-apple-system,Segoe UI,Arial,sans-serif';
-  box.innerHTML='<button type="button" data-v="later" aria-label="Not now" style="position:absolute;top:6px;right:8px;background:none;border:none;color:rgba(255,255,255,.55);font-size:20px;line-height:1;padding:8px;cursor:pointer">✕</button><div style="font-size:19px;font-weight:900;line-height:1.2;padding-right:26px">🦈 How’d it go at '+name.replace(/</g,'&lt;')+' last night?</div>'+
-    '<div style="margin:4px 0 12px;font-size:13px;color:rgba(255,255,255,.7)">One tap. It teaches the Drop Score what works there. Beach name only, never your spot.</div>'+
-    '<div class="g" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">'+['landed','lost','no','rig_broke'].map(function(v){return '<button type="button" data-v="'+v+'" style="min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#0f1c26;color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer">'+LBL[v]+'</button>';}).join('')+'</div>'+
-    '<button type="button" data-v="x" style="display:block;margin:8px auto 0;background:none;border:none;color:rgba(255,255,255,.6);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;padding:8px">Didn’t make it out</button>';
-  document.body.appendChild(box);if(window.gtag)gtag('event','trip_prompt_shown',{beach:L.b});
-  box.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;var v=b.getAttribute('data-v');
-    if(v==='later'){box.remove();if(window.gtag)gtag('event','trip_prompt_later',{beach:L.b});return;}
-    jset(D,{n:L.n});
-    if(v==='x'){box.remove();if(window.gtag)gtag('event','trip_prompt_skip',{beach:L.b});return;}
+function ask(){var now=Date.now(),N=lastNight(now);if(!N||!REPORT_URL||!ROOT||document.getElementById('sltq'))return;
+  var one=jget(K),L=jget(KL),seen=L&&L.n===N&&Array.isArray(L.a)&&L.a.length?L.a:one&&one.b&&one.n===N?[one]:null;if(!seen)return;
+  var dn=jget(D)||{};if(dn.n===N)return;var mu=jget(M)||{};if(mu.until&&now<mu.until)return;
+  var sh=dn.sn===N?dn.sh||0:0;if(sh>=MAXSHOW)return;jset(D,{n:dn.n,sn:N,sh:sh+1});
+  var BTN='min-height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#0f1c26;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer;padding:6px 10px',GRID='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px';
+  var LINK='display:block;margin:8px auto 0;background:none;border:none;color:rgba(255,255,255,.75);font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:10px;text-decoration:underline';
+  var box=document.createElement('div'),yes=false,pick=null;box.id='sltq';box.setAttribute('role','dialog');box.setAttribute('aria-label','Did you fish last night?');
+  box.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:520px;z-index:9998;box-sizing:border-box;padding:16px 16px 14px;border-radius:18px;border:1px solid rgba(110,231,255,.5);background:linear-gradient(135deg,#07202c,#1a0f14);box-shadow:0 12px 40px rgba(0,0,0,.6);color:#fff;font-family:-apple-system,Segoe UI,Arial,sans-serif';
+  function b(v,t,x){return '<button type="button" data-v="'+v+'"'+(x||'')+' style="'+BTN+'">'+t+'</button>';}
+  function draw(title,sub,body){box.innerHTML='<button type="button" data-v="close" aria-label="Close" style="position:absolute;top:2px;right:2px;width:44px;height:44px;background:none;border:none;color:rgba(255,255,255,.7);font-size:20px;line-height:1;cursor:pointer">✕</button><div style="font-size:19px;font-weight:900;line-height:1.25;padding-right:36px">'+title+'</div>'+
+    (sub?'<div style="margin:4px 0 0;font-size:13.5px;line-height:1.4;color:rgba(255,255,255,.75)">'+sub+'</div>':'')+'<div style="margin-top:12px">'+body+'</div>';}
+  function q1(){draw('🦈 Did you fish last night?','','<div style="'+GRID+'">'+b('yes','Yes')+b('nofish','No')+'</div>');}
+  function q2(){draw('Which beach?','Beach name only, never your spot.','<div style="display:grid;gap:8px">'+seen.map(function(s,i){return b('beach',h(short(s.b)),' data-i="'+i+'"');}).join('')+'</div>'+(SPOTS.length?'<button type="button" data-v="other" style="'+LINK+'">A different beach</button>':''));}
+  function qOther(){var by={},st=[],first=(seen[0].b.match(/,\s*([A-Z]{2})$/)||[])[1];SPOTS.forEach(function(s){var x=(s[0].match(/,\s*([A-Z]{2})$/)||[])[1]||'';if(!by[x]){by[x]=[];st.push(x);}by[x].push(s[0]);});
+    st.sort(function(a,c){return a===first?-1:c===first?1:0;});
+    draw('Which beach?','Beach name only, never your spot.','<select id="sltq-s" aria-label="Pick your beach" style="width:100%;min-height:50px;box-sizing:border-box;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:#0f1c26;color:#fff;font:inherit;font-size:16px;font-weight:700;padding:0 10px"><option value="">Pick your beach</option>'+
+      st.map(function(x){return '<optgroup label="'+h(x)+'">'+by[x].slice().sort().map(function(n){return '<option value="'+h(n)+'">'+h(short(n))+'</option>';}).join('')+'</optgroup>';}).join('')+'</select>');
+    var s=box.querySelector('select');s.addEventListener('change',function(){if(!s.value)return;var f=seen.filter(function(x){return x.b===s.value;})[0];if(f){pick=f;q3();return;}pick={b:s.value,st:(s.value.match(/,\s*([A-Z]{2})$/)||[])[1]||null,far:1};history1(pick);q3();});}
+  /* a beach they hadn't looked at: that night's conditions come from the Drop Score history */
+  function history1(p){var f=(FC_BEACH||[]).filter(function(x){return x.name+', '+x.state===p.b;})[0];if(!f)return;p.wait=fetch(PAST+encodeURIComponent(f.id)+'.json').then(function(r){return r.ok?r.json():null;}).then(function(j){var r=j&&j.days&&j.days[N];if(!Array.isArray(r))return;
+    p.ds=r[0];p.wind=r[1]==null?'':Math.round(r[1])+' mph';p.dir=r[2]||'';p.wv=r[3]==null?null:Math.round(r[3]*2)/2;p.wt=r[4];}).catch(function(){});}
+  function q3(){draw('How’d it go at '+h(short(pick.b))+'?','No bites counts too. Every night helps the Drop Score learn.','<div style="'+GRID+'">'+['landed','lost','no','rig_broke'].map(function(v){return b(v,LBL[v]);}).join('')+'</div>'+(seen.length===1&&!pick.far&&SPOTS.length?'<button type="button" data-v="other" style="'+LINK+'">I fished a different beach</button>':''));}
+  function none(how){jset(D,{n:N});var c=(mu.c||0)+1;jset(M,c>=QUIET?{c:0,until:now+QUIET_MS}:{c:c});ev('trip_prompt_skip',{how:how});box.remove();}
+  function send(v){var L=pick;jset(D,{n:N});
     var drone='';try{drone=localStorage.getItem('sldrop_drone')||'';}catch(x){}
-    var body={type:'session',beach:L.b,value:v,device:clDevice(),app:SL_APP,night_of:L.n,f:{species:v==='landed'?'skipped':'n/a',held:'skipped',
-      drop_score:L.ds!=null?L.ds:'none',clarity:L.cl||'none',water_f:L.wt!=null?L.wt:'none',waves_ft:L.wv!=null?L.wv:'none',wind:L.wind,wind_dir:L.dir,
-      used_oz:'skipped',suggested_oz:'none',drop_yd:'skipped',deep10_yd:'none',drift_ok:'skipped',current:'none',sl_rig:v==='rig_broke'?'skipped':'n/a',drone:drone||'none',state:L.st||'unknown'}};
-    var tk=clStore('sl_tester');if(tk)body.tester=tk;
-    if(window.gtag)gtag('event','trip_prompt_answer',{beach:L.b,outcome:v});
-    box.innerHTML='<div style="font-size:16px;font-weight:800;color:#7ee787">Sending…</div>';
-    function fin(t){box.innerHTML='<div style="font-size:16px;font-weight:800;color:#7ee787">'+t+'</div>'+(v==='landed'?'<a href="/shark-id" style="display:inline-block;margin-top:8px;color:#6ee7ff;font-weight:900">Identify your shark →</a>':'')+'<div style="margin-top:6px;font-size:13px;color:rgba(255,255,255,.7)">Reports like yours are how the Drop Score at '+name.replace(/</g,'&lt;')+' gets more accurate.</div>';setTimeout(function(){if(box.parentNode)box.remove();},v==='landed'?20000:8000);}
-    fetch(REPORT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();})
-      .then(function(j){fin(j&&j.queued?'Saved on your phone. It’ll post on its own when you have signal.':j&&j.ok?'Thanks! Logged: '+LBL[v].toLowerCase()+'. Tight lines.':j&&j.error==='already reported'?'Thanks! You already reported this beach.':'Thanks! (Couldn’t save it this time.)');})
-      .catch(function(){try{var q=JSON.parse(localStorage.getItem('sl_q')||'[]');q.push({id:Date.now()+'_t',at:Date.now(),body:body});localStorage.setItem('sl_q',JSON.stringify(q));}catch(x){}fin('Thanks! Weak signal, so it’s saved on your phone and will send when you have signal.');});});}
+    ev('trip_prompt_answer',{beach:L.b,outcome:v});box.innerHTML='<div style="font-size:16px;font-weight:800;color:#7ee787">Sending…</div>';
+    function fin(t){box.innerHTML='<div style="font-size:16px;font-weight:800;color:#7ee787">'+t+'</div>'+(v==='landed'?'<a href="/shark-id" style="display:inline-block;margin-top:8px;color:#6ee7ff;font-weight:900">Identify your shark →</a>':'')+'<div style="margin-top:6px;font-size:13px;color:rgba(255,255,255,.7)">Reports like yours are how the Drop Score at '+h(short(L.b))+' gets more accurate.</div>';setTimeout(function(){if(box.parentNode)box.remove();},v==='landed'?20000:8000);}
+    var late=new Promise(function(r){setTimeout(r,4000);});
+    Promise.race([L.wait||Promise.resolve(),late]).then(function(){
+      var body={type:'session',beach:L.b,value:v,device:clDevice(),app:SL_APP,night_of:N,f:{species:v==='landed'?'skipped':'n/a',held:'skipped',
+        drop_score:L.ds!=null?L.ds:'none',clarity:L.cl||'none',water_f:L.wt!=null?L.wt:'none',waves_ft:L.wv!=null?L.wv:'none',wind:L.wind||'none',wind_dir:L.dir||'none',
+        used_oz:'skipped',suggested_oz:'none',drop_yd:'skipped',deep10_yd:'none',drift_ok:'skipped',current:'none',sl_rig:v==='rig_broke'?'skipped':'n/a',drone:drone||'none',state:L.st||'unknown'}};
+      var tk=clStore('sl_tester');if(tk)body.tester=tk;
+      return fetch(REPORT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();})
+        .then(function(j){fin(j&&j.queued?'Saved on your phone. It’ll post on its own when you have signal.':j&&j.ok?'Thanks! Logged: '+LBL[v].toLowerCase()+'. Tight lines.':j&&j.error==='already reported'?'Thanks! You already reported this beach.':'Thanks! (Couldn’t save it this time.)');})
+        .catch(function(){try{var q=JSON.parse(localStorage.getItem('sl_q')||'[]');q.push({id:Date.now()+'_t',at:Date.now(),body:body});localStorage.setItem('sl_q',JSON.stringify(q));}catch(x){}fin('Thanks! Weak signal, so it’s saved on your phone and will send when you have signal.');});});}
+  q1();document.body.appendChild(box);ev('trip_prompt_shown',{beach:seen[0].b,beaches:seen.length});
+  box.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button');if(!t)return;var v=t.getAttribute('data-v');
+    if(v==='close'){if(yes){box.remove();ev('trip_prompt_later',{});}else none('x');return;}
+    if(v==='nofish'){none('no');return;}
+    if(v==='yes'){yes=true;jset(M,{c:0});ev('trip_prompt_yes',{});if(seen.length===1){pick=seen[0];q3();}else q2();return;}
+    if(v==='beach'){pick=seen[+t.getAttribute('data-i')];q3();return;}
+    if(v==='other'){qOther();return;}
+    if(LBL[v]&&pick)send(v);});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(ask,600);});else setTimeout(ask,600);
 })();
 /* ===== My beaches: up to 5 saved beaches on this phone, one tap to load (no account) ===== */
