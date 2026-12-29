@@ -64,10 +64,22 @@ function ymd(d){return d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.g
 function fmtT(s){var p=s.split(/[- :]/),h=+p[3],m=p[4],ap=h>=12?'PM':'AM',h12=h%12||12;var d=new Date(+p[0],p[1]-1,+p[2]),t=new Date();var day=(d.toDateString()===t.toDateString())?'Today':(d.getDate()===new Date(t.getTime()+864e5).getDate()?'Tomorrow':d.toLocaleDateString(undefined,{weekday:'short'}));return {t:h12+':'+m+' '+ap,day:day,date:new Date(+p[0],p[1]-1,+p[2],h,+m)};}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 function getJSON(u,o){return fetch(u,o).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+/* Dec 29 2026: a beach pin can land in a water-only NWS square, which has no hourly forecast (Crescent Beach FL, the Mississippi islands and others): build the same hourly
+   list from that square's own raw NWS numbers, so the wind is the wind at the beach and not a town inland */
+function gridP(g,tz,n){var V={},H=36e5,D16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+["windSpeed","windDirection","temperature","skyCover","probabilityOfPrecipitation","weather"].forEach(function(k){var o=V[k]={};((g[k]&&g[k].values)||[]).forEach(function(v){var a=v.validTime.split('/'),m=/P(?:(\d+)D)?(?:T(?:(\d+)H)?)?/.exec(a[1]||'')||[],t=Math.floor(Date.parse(a[0])/H),c=(+m[1]||0)*24+(+m[2]||0)||1;for(var i=0;i<c;i++)o[t+i]=v.value;});});
+var F=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}),P=[],two=function(x){return ('0'+x).slice(-2);};
+var iso=function(ms){var p={};F.formatToParts(new Date(ms)).forEach(function(x){p[x.type]=x.value;});var h=+p.hour%24,o=Math.round((Date.UTC(+p.year,+p.month-1,+p.day,h,+p.minute,+p.second)-ms)/6e4),a=Math.abs(o);return p.year+'-'+p.month+'-'+p.day+'T'+two(h)+':'+p.minute+':'+p.second+(o<0?'-':'+')+two(Math.floor(a/60))+':'+two(a%60);};
+for(var t=Math.floor(Date.now()/H),e=t+(n||156);t<e;t++){var w=V.windSpeed[t],d=V.windDirection[t],c=V.temperature[t];if(w==null||d==null||c==null){if(P.length)break;continue;}
+var s=iso(t*H),hr=+s.slice(11,13),day=hr>=6&&hr<18,k=V.skyCover[t],pop=V.probabilityOfPrecipitation[t],wx=((V.weather[t]||[])[0]||{}).weather;if(pop==null)pop=null;
+var sky=wx&&pop>=15?(pop<55?'Chance ':'')+String(wx).replace(/_/g,' ').replace(/\b[a-z]/g,function(x){return x.toUpperCase();}):k==null?'':k<=12?(day?'Sunny':'Clear'):k<=37?(day?'Mostly Sunny':'Mostly Clear'):k<=62?(day?'Partly Sunny':'Partly Cloudy'):k<=87?'Mostly Cloudy':'Cloudy';
+P.push({startTime:s,endTime:iso((t+1)*H),isDaytime:day,temperature:Math.round(c*9/5+32),temperatureUnit:'F',windSpeed:Math.round(w/1.609344)+' mph',windDirection:D16[Math.round(d/22.5)%16],shortForecast:sky,probabilityOfPrecipitation:{value:pop}});}
+return P;}
 function wind(lat,lon){
 return getJSON('https://api.weather.gov/points/'+lat.toFixed(4)+','+lon.toFixed(4),{headers:{Accept:'application/geo+json'}}).then(function(p){
 var rl=p.properties.relativeLocation&&p.properties.relativeLocation.properties;
-return getJSON(p.properties.forecastHourly,{headers:{Accept:'application/geo+json'}}).then(function(f){
+return getJSON(p.properties.forecastHourly,{headers:{Accept:'application/geo+json'}}).catch(function(e){if(!/^4\d\d$/.test(e&&e.message))throw e;
+return getJSON(p.properties.forecastGridData,{headers:{Accept:'application/geo+json'}}).then(function(x){var P=gridP(x.properties,p.properties.timeZone);if(!P.length)throw e;return {properties:{periods:P}};});}).then(function(f){
 return wNow({town:rl?rl.city+', '+rl.state:'',state:rl?rl.state:'',grid:p.properties.forecastGridData,cwa:p.properties.cwa||p.properties.gridId,zone:(p.properties.forecastZone||'').split('/').pop(),P:f.properties.periods});
 });
 });
