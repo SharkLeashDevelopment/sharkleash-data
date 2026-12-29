@@ -3994,6 +3994,26 @@
    "rulesChecked": "2026-12-04"
   },
   {
+   "id": "boynton-beach-fl",
+   "name": "Boynton Beach",
+   "state": "FL",
+   "lat": 26.53,
+   "lon": -80.0464,
+   "depth": {
+    "to10ftYd": 164,
+    "to15ftYd": 301,
+    "confidence": "medium"
+   },
+   "faces": 100,
+   "nws": [
+    "FLZ168",
+    "FLC099"
+   ],
+   "localRules": "Boynton Beach Oceanfront Park (in Ocean Ridge) is open sunrise to 9 PM; model airplanes only in set areas (§16-58). Neither town's code has a shark-fishing rule. Ocean Inlet Park just north is a county beach: no shark fishing or chumming at county beaches with guarded swim areas.",
+   "rulesStatus": "posted",
+   "rulesChecked": "2026-12-29"
+  },
+  {
    "id": "delray-beach-fl",
    "name": "Delray Beach",
    "state": "FL",
