@@ -294,13 +294,13 @@ function fcScore(st,lat,w,wv,wt,dp,mo,wp,wd,faces,rk,hiTide,ex){var b={};ex=ex||
   var we=wv==null?null:wv*fcDirF(wd,faces)*(wp>9?Math.pow(Math.min(wp,20)/9,0.4):1);
   b.waves=we==null?8:we<1?9:we<=3?15:we<=5?Math.round(15-5*(we-3)):Math.max(-40,Math.round(5-15*(we-5)));if(we!=null&&wp>0&&wp<5&&we>=2&&b.waves>0)b.waves=Math.max(0,b.waves-2);
   b.temp=wt==null?4:(wt>=66&&wt<=82)?10:Math.max(0,Math.round(10-(wt<66?66-wt:wt-82)));
-  var sum=0,tgt=0;(FC_ROWS||FC_SPM[st]||[]).forEach(function(r){if(FC_TGT.indexOf(r[0])<0)return;var l=fcLv(r[0],st,mo,lat),t=FC_SPX[r[0]];if(!l||!t)return;if(wt!=null&&(wt<t[0]||wt>t[1]))return;sum+=(l===3?3:l===2?2:0.5)*fcPrefF(r[0],wt,t);tgt=1;});
+  var sum=0,tgt=0;(FC_ROWS||FC_SPM[st]||[]).forEach(function(r){if(FC_TGT.indexOf(r[0])<0)return;var l=fcLv(r[0],st,mo,lat),t=FC_SPX[r[0]];if(!l||!t)return;/* smooth fade at the edges of each shark's temp range, same as the nightly job */var ff=wt==null?1:1/(1+Math.exp(t[0]-wt))*1/(1+Math.exp(wt-t[1]));if(ff<0.1)return;sum+=(l===3?3:l===2?2:0.5)*fcPrefF(r[0],wt,t)*ff;tgt=Math.max(tgt,ff);});
   var bt=FC_BAIT[rk]||FC_BAIT[st],bsum=0;
   if(bt){bt.forEach(function(r){var l=+String(r[1]).charAt(mo);if(l)bsum+=l===3?3:l===2?2:0.5;});b.sharks=Math.round(25*Math.min(1,sum/8));b.bait=Math.round(10*Math.min(1,bsum/8)*b.temp/10);}
   else b.sharks=Math.round(35*Math.min(1,sum/8));
   var d=dp?dp.d10:'';b.deep=dp&&dp.c==='i'?12:!d?7:d.charAt(0)==='+'||+d>800?2:+d<=150?15:Math.round(15-10*Math.min(1,(+d-150)/450));
   b.front=w&&w.front?5:0;b.tide=hiTide?5:0;var tot=Math.max(0,b.wind+b.waves+b.temp+b.sharks+(b.bait||0)+b.deep+b.front+b.tide+b.onshore+b.tidewind);
-  if(w&&(w.avg>=25||(w.gust!=null&&w.gust>=35))){b.nofly=1;tot=Math.min(tot,40);}if(we!=null&&we>5.5){var rc=we>=6.5?40:Math.round(100-60*(we-5.5)/1);if(rc<tot){b.rough=1;tot=rc;}}if(!tgt){b.notarget=1;tot=Math.min(tot,FC_NOTGT_CAP);}return {tot:tot,b:b};}
+  if(w&&(w.avg>=25||(w.gust!=null&&w.gust>=35))){b.nofly=1;tot=Math.min(tot,40);}if(we!=null&&we>5.5){var rc=we>=6.5?40:Math.round(100-60*(we-5.5)/1);if(rc<tot){b.rough=1;tot=rc;}}if(!tgt)b.notarget=1;if(tgt<1&&tot>FC_NOTGT_CAP)tot=Math.round(FC_NOTGT_CAP+(tot-FC_NOTGT_CAP)*tgt);return {tot:tot,b:b};}
 function fcNearBeach(lat,lon){var b=null,bd=1e9;FC_BEACH.forEach(function(x){var d=km(lat,lon,x.lat,x.lon);if(d<bd){bd=d;b=x;}});return bd<=15?b:null;}
 function fcDeep(b){if(!b||!b.depth)return null;var d=b.depth,C={high:'h',medium:'m',low:'l',inlet:'i'};return {d10:d.to10ftYd==null?'':String(d.to10ftYd).replace(/^>\s*/,'+'),c:C[d.confidence]||'m'};}
 var BB_URL='https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/best-beaches.json';function fcBB(){if(!FC_BBP)FC_BBP=fetch(BB_URL+'?t='+Math.floor(Date.now()/3e5)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return FC_BBP;}
