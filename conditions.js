@@ -1187,6 +1187,51 @@ function ask(){var now=Date.now(),N=lastNight(now);if(!N||!REPORT_URL||!ROOT||do
     if(LBL[v]&&pick)send(v);});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(ask,600);});else setTimeout(ask,600);
 })();
+/* ===== "4 anglers checked Venice after your report" (the Waze thank-you) =====
+   David, Dec 29 2026. Two halves:
+   1. opening a listed beach tells the counter (Points script 1.5, beach_opens tab) once a night, with a random code made up for that one beach and
+      replaced after 14 days. It isn't the phone's report code, so it can't be tied to a person, a report or other beaches;
+   2. a phone that reported in the last 7 days asks how many others opened that beach since, and shows one line under the
+      points strip: only at 2 or more, only when the number has grown, at most once a night. X closes it.
+   "Checked", not "saw your report": all we know is they opened the beach. To turn it off, empty SEEN_URL. */
+(function(){
+var SEEN_URL='https://script.google.com/macros/s/AKfycbx8bkklh08F3kKbTcSJT3ZszwCBAUilCSQy65df3CHoWhB4EaUyP_kh-2gMHNfuO4dwTw/exec',/* the Points script, 1.5 */KT='sl_seen_t',KR='sl_seen_r',KS='sl_seen_s',MIN=2,DAYS=7,ROT=14;
+if(!SEEN_URL)return;
+function jget(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
+function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function ev(n,p){try{if(window.gtag)gtag('event',n,p||{});}catch(e){}}
+function night(t){var d=new Date(t-12*3600e3);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function code(){var s='',c='abcdefghijklmnopqrstuvwxyz0123456789',a=new Uint8Array(10);try{crypto.getRandomValues(a);}catch(e){for(var j=0;j<10;j++)a[j]=Math.random()*256;}for(var i=0;i<10;i++)s+=c.charAt(a[i]%36);return s;}
+function mine(){var n=Date.now();return (jget(KR)||[]).filter(function(x){return x&&x.b&&n-x.at<DAYS*864e5;});}
+/* 1. opened a beach */
+window.addEventListener('slmc:conditions',function(){var L=window.SLMC_LAST;if(!L||!L.beach||L.fromMapSync||jget('sl_me')===1)return;
+  var T=jget(KT)||{},now=Date.now(),x=T[L.beach],k;
+  if(x&&x.n===night(now))return;
+  for(k in T)if(now-T[k].at>ROT*864e5)delete T[k];
+  x=T[L.beach]||{c:code(),at:now};x.n=night(now);T[L.beach]=x;jset(KT,T);
+  fetch(SEEN_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'open',b:L.beach,c:x.c}),keepalive:true}).catch(function(){});});
+/* remember which beaches this phone reported, only to know whether to ask */
+var rf=window.fetch;window.fetch=function(u,o){try{if(typeof u==='string'&&u===REPORT_URL&&o&&o.method==='POST'){var b=JSON.parse(o.body);
+  if(b&&/^(session|clarity|grass|bait)$/.test(b.type)&&b.beach){var R=mine();if(!R.some(function(x){return x.b===b.beach;}))R.push({b:b.beach,at:Date.now()});jset(KR,R);}}}catch(e){}return rf.apply(this,arguments);};
+/* 2. the thank-you line */
+function ask(){if(!mine().length)return;var T=jget(KT)||{},own={},k;mine().forEach(function(r){if(T[r.b])own[r.b]=T[r.b].c;});
+  rf.call(window,SEEN_URL+'?seen=1&device='+encodeURIComponent(clDevice())+'&own='+encodeURIComponent(JSON.stringify(own))).then(function(r){return r.json();}).then(function(j){
+    if(!j||!j.ok||!Array.isArray(j.seen))return;var S=jget(KS)||{},now=Date.now(),N=night(now),pick=null;
+    if(S.n===N)return;for(k in S.by||{})if(now-S.by[k].at>DAYS*864e5)delete S.by[k];
+    j.seen.forEach(function(s){var was=(S.by||{})[s.b];if(!pick&&s.n>=MIN&&(!was||was.at!==s.at||s.n>was.c))pick=s;});
+    if(pick)place(pick,S,N,0);}).catch(function(){});}
+function place(s,S,N,n){var bt=document.getElementById('slbt');if(!bt||!bt.parentNode){if(n<40)setTimeout(function(){place(s,S,N,n+1);},250);return;}
+  if(document.getElementById('slseen'))return;
+  var el=document.createElement('div'),nm=String(s.b).replace(/,\s*[A-Z]{2}$/,'');el.id='slseen';el.setAttribute('role','status');
+  el.style.cssText='position:relative;box-sizing:border-box;margin:0 0 10px;padding:12px 48px 12px 14px;border-radius:14px;border:1px solid rgba(126,231,135,.45);background:linear-gradient(135deg,rgba(126,231,135,.14),rgba(110,231,255,.06)),#07131c;color:#fff;font-family:-apple-system,Segoe UI,Arial,sans-serif;line-height:1.35';
+  var t=document.createElement('div');t.style.cssText='font-size:16px;font-weight:900';t.textContent='👀 '+s.n+' anglers checked '+nm+' after your report';
+  var d=document.createElement('div');d.style.cssText='margin-top:2px;font-size:14px;color:rgba(255,255,255,.8)';d.textContent='Thanks for looking out for the next angler.';
+  var x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Close');x.textContent='✕';x.style.cssText='position:absolute;top:2px;right:2px;width:44px;height:44px;background:none;border:none;color:rgba(255,255,255,.75);font-size:18px;cursor:pointer';
+  x.addEventListener('click',function(){el.remove();ev('seen_card_close',{beach:s.b});});
+  el.appendChild(t);el.appendChild(d);el.appendChild(x);bt.parentNode.insertBefore(el,bt);
+  S.n=N;S.by=S.by||{};S.by[s.b]={at:s.at,c:s.n};jset(KS,S);ev('seen_card_shown',{beach:s.b,anglers:s.n});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(ask,1500);});else setTimeout(ask,1500);
+})();
 /* ===== My beaches: up to 5 saved beaches on this phone, one tap to load (no account) ===== */
 (function(){
   if(!ROOT)return;var K='sl_favs',MAX=5,CUR=null,NOTE='';
