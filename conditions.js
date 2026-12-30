@@ -404,11 +404,14 @@ function pastCalc(p,now){if(!p||!p.days)return null;var D=p.days,md=('0'+(now.ge
   +'#slmc .ph .phv{margin:16px 0 0;font-size:15px;font-weight:900;color:#fff}'
   +'#slmc .ph h4{margin:12px 0 6px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.12em;color:#ff4444}';
   document.head.appendChild(s);})();
+/* Dec 29 2026 (David: "Let's do it"): El Nino / La Nina label on each past year, from NOAA's own list (enso.js in the scoring job writes data/enso.json). Label only, no score uses it. */
+var ENSO_P=null;function ensoGet(){if(!ENSO_P)ENSO_P=Promise.race([fetch('https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/enso.json').then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),new Promise(function(ok){setTimeout(function(){ok(null);},2500);})]);return ENSO_P;}
+function ensoTag(E,ym){var x=E&&E.months&&E.months[ym],t=x&&x[1];return t==='nino'?'<span style="color:#ff9f43">El Niño</span>':t==='nina'?'<span style="color:#6ee7ff">La Niña</span>':'';}
 function pastPanel(key,id){
   if(!key||!out)return; /* Dec 16 2026: past years show on banned beaches too */
   var box=document.createElement('div');box.className='fc ph';box.innerHTML='<p class="msg"><i class="sp"></i>Loading past years…</p>';
   var rig=out.querySelector('.rig');if(rig)out.insertBefore(box,rig);else out.appendChild(box);
-  pastGet(id||pastSlug(key)).then(function(p){if(!box.isConnected)return;var c=pastCalc(p,new Date());if(!c||!c.of){box.remove();return;}
+  Promise.all([pastGet(id||pastSlug(key)),ensoGet()]).then(function(pe){var p=pe[0],EN=pe[1];if(!box.isConnected)return;var c=pastCalc(p,new Date());if(!c||!c.of){box.remove();return;}
     var nm=esc(key.replace(/,\s*[A-Z]{2}$/,'')),today=PAST_MON[+c.md.slice(0,2)-1]+' '+(+c.md.slice(3,5));
     var po=clStore('slmc_past_open')==='1',teaser=c.curAvg!=null?'This week usually <b style="color:'+fcCol(c.curAvg)+'">'+c.curAvg+'</b> · best '+pastWkLabel(c.best[0][0]):'';
     var h='<details class="phd"'+(po?' open':'')+'><summary><span class="pht">📅 Past years at '+nm+'</span><span class="phs2">'+teaser+'</span><span class="phx"><span class="phl"></span><i aria-hidden="true"><svg viewBox="0 0 12 12" width="15" height="15" style="display:block"><path d="M2.5 4.5l3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span></summary><div class="phc">';
@@ -416,7 +419,7 @@ function pastPanel(key,id){
         return '<div class="phy"><b>'+n.y+'</b><span class="phs" style="color:'+fcCol(n.sc)+'">'+n.sc+'</span>'
           +'<span>'+(n.mph==null?'wind n/a':(n.mph<2||!n.dir?'Calm':esc(n.dir)+' '+n.mph+' mph'))+'</span>'
           +'<span>'+(n.wv!=null?ftTxt(n.wv)+' ft':'surf n/a')+'</span>'
-          +'<span>'+(n.wt!=null?n.wt+'°F':'')+'</span>'+(n.hi?'<span>⬆️ high tide</span>':'')+'</div>';}).join('')+'</div>';}
+          +'<span>'+(n.wt!=null?n.wt+'°F':'')+'</span>'+(n.hi?'<span>⬆️ high tide</span>':'')+ensoTag(EN,n.y+'-'+c.md.slice(0,2))+'</div>';}).join('')+'</div>'+(EN&&EN.months?'<p class="fcx">El Niño and La Niña labels: NOAA Climate Prediction Center.</p>':'');}
     h+='<p class="phv">Planning a vacation? 🏖️✈️</p><h4 style="margin-top:4px">Best weeks of the year</h4><div class="phw">'+c.best.map(function(x){var g=c.gd[x[0]];return '<span>'+pastWkLabel(x[0])+'<b>'+x[1]+'</b><small>'+g.g+' of '+g.n+' yrs</small></span>';}).join('')+'</div><p class="fcx" style="margin:0 0 6px">Ranked by how many years the week was good (80+), then by average.</p>';
     var lo=Math.min.apply(null,c.avg.filter(function(v){return v!=null;})),hi=Math.max.apply(null,c.avg.filter(function(v){return v!=null;})),hp=function(v){return hi>lo?Math.round(15+85*(v-lo)/(hi-lo)):60;};
     h+='<div class="phb">'+c.avg.map(function(v,i){return '<i'+(i===c.cur?' class="now"':'')+' title="'+pastWkLabel(i)+': '+(v==null?'no data':v)+'" style="height:'+(v==null?2:hp(v))+'%;background:'+(v==null?'rgba(255,255,255,.15)':fcCol(v))+'"></i>';}).join('')+'</div>';
