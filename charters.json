@@ -118,6 +118,20 @@
     "boca-raton-fl"
    ],
    "live": true
+  },
+  {
+   "id": "sidler",
+   "name": "Sidler Charters",
+   "blurb": "Land-based trips with Kyle Sidler for big tigers and hammerheads. Family and kid friendly. Certified first responder.",
+   "phone": "6305121533",
+   "beaches": [
+    "boynton-beach-fl",
+    "miami-beach-fl",
+    "naples-fl",
+    "marco-island-fl"
+   ],
+   "live": true,
+   "photo": "https://sharkleashdevelopment.github.io/sharkleash-data/sidler.jpg"
   }
  ]
 }
