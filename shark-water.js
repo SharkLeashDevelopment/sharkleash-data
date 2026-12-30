@@ -94,7 +94,7 @@ BT=J.baitByRegion||{};BR=J.baitRules||{};(J.baitSpecies||[]).forEach(function(b)
 var C={high:'h',medium:'m',low:'l',inlet:'i'},f=function(v){return v==null?'':String(v).replace(/^>\s*/,'+');};
 /* a local ban with banMonths (1-12) only applies in those months, Eastern time */
 function banOn(b){if(!b||!b.localBan)return false;var m=b.banMonths;if(!m||!m.length)return true;var mo=+new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:'America/New_York'}).format(new Date());return m.indexOf(mo)>=0;}
-(J.beaches||[]).forEach(function(b){var d=b.depth;if(!d)return;DEEP.push([b.lat,b.lon,f(d.to10ftYd),f(d.to15ftYd),C[d.confidence]||'m',b.name+(b.state?', '+b.state:''),banOn(b)?b.localBan:'',d.barsYd||0]);});
+(J.beaches||[]).forEach(function(b){var d=b.depth;if(!d)return;DEEP.push([b.lat,b.lon,f(d.to10ftYd),f(d.to15ftYd),C[d.confidence]||'m',b.name+(b.state?', '+b.state:''),banOn(b)?b.localBan:'',d.barsYd||0,d.src?d.src+(d.srcFor?' for the 10 ft line; NOAA seafloor map for 15 ft':''):'']);});
 try{window.dispatchEvent(new Event('slsw:data'));}catch(e){}
 }).catch(function(){});
 var SHOW_ID=true,ID_URL='/shark-id';
@@ -309,13 +309,14 @@ return '<div style="margin-top:4px;opacity:.85">🌊 No depth data for this exac
 function deepLine(c){var d=deepAt(c.lat,c.lon);if(!d)return gapLine(c);
 if(d[4]==='i')return '<div style="margin-top:4px">🌊 Inlet: the deep channel runs right along the jetty.</div>';
 var far=d[2].charAt(0)==='+'||+d[2]>800,no15=d[3].charAt(0)==='+',h='🌊 '+(far?'Stays under 10 ft for '+yd(d[2])+' yd'+(d[3]&&!no15?', 15 ft about '+yd(d[3])+' yd':''):'Deep water (10 ft at low tide) about <b>'+yd(d[2])+' yd</b> out, '+(no15?'stays under 15 ft past '+yd(d[3].slice(1))+' yd':'15 ft about '+yd(d[3])+' yd'))+(d[4]==='l'?' (rough estimate)':'');
+if(d[8])h+=' <span style="opacity:.6;font-size:.85em">(Source: '+d[8]+')</span>'; /* depth.src, Dec 29, 2026 */
 if(d[7])h+='<br>🏖️ Sandbars usually end about <b>'+yd(String(d[7]))+' yd</b> out here; past that the bottom stays put. Big storm years can push them farther. <span style="opacity:.6;font-size:.85em">(Source: Army Corps wave records 1980–2025 + NOAA seafloor maps)</span>'; /* depth.barsYd, Dec 18, 2026 */
 var w=c.w||{},sp=String(w.spd||'').match(/\d+/g),mx=sp?Math.max.apply(null,sp.map(Number)):0,dp=document.querySelector('#slm-panel .drone.ban');
 if(!dp){if(mx>=29)h+='<br>💨 '+mx+' mph: too windy to fly a drop safely.';
 else if(mx>=17)h+='<br>💨 Windy ('+mx+' mph): try a shorter drop'+(far?' to the nearest trough you can reach':', just past ~'+yd(d[2])+' yd')+'.';
 else if(!far){var MAXD=600,t=!no15&&+d[3]<=MAXD?yd(d[3])+' yd':+d[2]<=MAXD?yd(d[2])+' yd (the 10 ft line)':'';h+=t?'<br>🎯 Drop just past ~'+t+'.':'<br>🎯 Drop about '+MAXD+' yd out, as far as you can safely fly. Deep water starts farther out than most drops reach here.';} /* Dec 21, 2026 (David): Bryan Beach said 1,312 yd. Realistic drops top out around 600 yd, so aim for the 15 ft line, else the 10 ft line, within 600 yd; past that, say ~600 */
 else h+='<br>🎯 Aim for the deepest trough within your drone’s range.';}
-return '<div style="margin-top:4px">'+h+' <span style="opacity:.6;font-size:11.5px">NOAA depth data; bars shift after storms.</span></div>';}
+return '<div style="margin-top:4px">'+h+' <span style="opacity:.6;font-size:11.5px">'+(d[8]?'Bars':'NOAA depth data; bars')+' shift after storms.</span></div>';}
 var pickT=0;function upBtn(){drawSum();}
 function drawSum(){var old=info.querySelector('.slsw-sum');if(old)old.remove();if(!mq||!window.slmcRun)return;
 var c=window.SLMC_LAST,ok=c&&c.lat!=null&&(c.at||0)>=pickT&&Math.abs(c.lat-mq[2])<.15&&Math.abs(c.lon-mq[3])<.15,h='';

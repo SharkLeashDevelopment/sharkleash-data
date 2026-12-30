@@ -1,5 +1,5 @@
 {
- "_readme": "SharkLeash data for the laws map, conditions panel and Shark Water. Edit text, then set lastVerified (YYYY-MM-DD) on anything you checked. States: category must be a key in categories; drone.status is ban, limit or none. Beaches: state is the 2-letter code; depth is yards from the low-tide waterline to 10 ft and 15 ft (write \">2543\" when it never gets that deep within that distance; confidence is high, medium, low or inlet; noDrones names the park where drones are banned and keeps the beach out of the Best Beaches Top 5, unless privateLaunch is true, meaning anglers can launch from private property next to the park, so the beach stays in with a private-property note). speciesByMonth: per state, [species code, 12 digits Jan..Dec] where 0 absent, 1 occasional, 2 common, 3 peak. Gulf beaches carry speciesRegion (key in speciesByRegion; falls back to the state in speciesByMonth). Any beach can carry optional localBan (shark fishing banned there; kept out of Top 5). protected lists species each state bans from harvest beyond the coast-wide sandbar, sand tiger and dusky. faces: compass direction (degrees) the beach looks out to open water; Drop Assist uses it near the beach. baitByRegion: per region, [bait code, 12 digits Jan..Dec] with 0 absent, 1 occasional, 2 common, 3 peak (estimates, not survey data); codes are in baitSpecies. baitRules: bait-catching rules shown to anglers only; they never change the Drop Score. Season strings taper: a month at 0 next to a month at 2 or 3 should be 1 (migrations don't stop in one month). Apply any season or temperature fix to every state and region, not just the beach that exposed it. nws: [land forecast zone, county zone] for the beach, used to look up NWS alerts (floods, rip currents, surf) because many beach points sit just offshore in a marine zone; offshore islands with no land zone have none. id: each beach's PERMANENT id (lowercase name-state, e.g. nags-head-nc). Never change an id, even if you rename the beach; history, reports and the Past Years files are linked by it. A new beach gets a new id. A localBan can have banMonths (1-12, e.g. [5,6,7,8,9] for May-Sept): the ban only applies in those months, Eastern time; outside them the beach is scored and shows the rule as seasonal. localRules: plain-language local and land-manager rules for the beach (from posted code, park rules or agency regs), shown on the conditions panel. rulesStatus: posted (a local rule is posted), none (nothing posted) or unverified (local code not online). rulesChecked: date the posted-law check was done. depth.barsYd (added Dec 18, 2026): where sandbars usually end, yards from the shoreline: Birkemeier depth of closure from 46 years of Army Corps WIS waves on the NOAA CUDEM bottom profile (validated at Duck, NC: 503 yd measured vs the formula). Only on beaches that passed the quality checks; leave it out rather than guess.",
+ "_readme": "SharkLeash data for the laws map, conditions panel and Shark Water. Edit text, then set lastVerified (YYYY-MM-DD) on anything you checked. States: category must be a key in categories; drone.status is ban, limit or none. Beaches: state is the 2-letter code; depth is yards from the low-tide waterline to 10 ft and 15 ft (write \">2543\" when it never gets that deep within that distance; confidence is high, medium, low or inlet; noDrones names the park where drones are banned and keeps the beach out of the Best Beaches Top 5, unless privateLaunch is true, meaning anglers can launch from private property next to the park, so the beach stays in with a private-property note). speciesByMonth: per state, [species code, 12 digits Jan..Dec] where 0 absent, 1 occasional, 2 common, 3 peak. Gulf beaches carry speciesRegion (key in speciesByRegion; falls back to the state in speciesByMonth). Any beach can carry optional localBan (shark fishing banned there; kept out of Top 5). protected lists species each state bans from harvest beyond the coast-wide sandbar, sand tiger and dusky. faces: compass direction (degrees) the beach looks out to open water; Drop Assist uses it near the beach. baitByRegion: per region, [bait code, 12 digits Jan..Dec] with 0 absent, 1 occasional, 2 common, 3 peak (estimates, not survey data); codes are in baitSpecies. baitRules: bait-catching rules shown to anglers only; they never change the Drop Score. Season strings taper: a month at 0 next to a month at 2 or 3 should be 1 (migrations don't stop in one month). Apply any season or temperature fix to every state and region, not just the beach that exposed it. nws: [land forecast zone, county zone] for the beach, used to look up NWS alerts (floods, rip currents, surf) because many beach points sit just offshore in a marine zone; offshore islands with no land zone have none. id: each beach's PERMANENT id (lowercase name-state, e.g. nags-head-nc). Never change an id, even if you rename the beach; history, reports and the Past Years files are linked by it. A new beach gets a new id. A localBan can have banMonths (1-12, e.g. [5,6,7,8,9] for May-Sept): the ban only applies in those months, Eastern time; outside them the beach is scored and shows the rule as seasonal. localRules: plain-language local and land-manager rules for the beach (from posted code, park rules or agency regs), shown on the conditions panel. rulesStatus: posted (a local rule is posted), none (nothing posted) or unverified (local code not online). rulesChecked: date the posted-law check was done. depth.barsYd (added Dec 18, 2026): where sandbars usually end, yards from the shoreline: Birkemeier depth of closure from 46 years of Army Corps WIS waves on the NOAA CUDEM bottom profile (validated at Duck, NC: 503 yd measured vs the formula). Only on beaches that passed the quality checks; leave it out rather than guess. depth.src (Dec 29, 2026): on beaches where a newer laser survey passed our checks, the survey behind the 10 ft and 15 ft numbers, shown in the app; there, 10 ft means where it gets 10 ft deep and stays that deep, past any trough. srcFor 10 means the survey only backs the 10 ft number. No src means the NOAA CUDEM seafloor map.",
  "lastVerified": "2026-11-18",
  "coastWide": "most states require non-offset, non-stainless (corrodible) circle hooks when fishing sharks with natural bait, and it's good practice everywhere. Shortfin mako can't be kept. Sandbar, sand tiger and dusky are prohibited and the most common from shore. Keep any shark you're releasing in the water. Drones are banned in every National Seashore, and FAA drone rules apply everywhere.",
  "categories": {
@@ -4313,10 +4313,11 @@
    "noDrones": "Gulf Islands NS (Johnson Beach); private/county stretches OK",
    "privateLaunch": true,
    "depth": {
-    "to10ftYd": 191,
-    "to15ftYd": 246,
+    "to10ftYd": 170,
+    "to15ftYd": 208,
     "confidence": "high",
-    "barsYd": 250
+    "barsYd": 250,
+    "src": "Army Corps seafloor surveys, 2020 and 2022"
    },
    "faces": 170,
    "nws": [
@@ -4335,10 +4336,11 @@
    "lon": -87.143,
    "speciesRegion": "FL-PAN",
    "depth": {
-    "to10ftYd": 219,
-    "to15ftYd": 273,
+    "to10ftYd": 241,
+    "to15ftYd": 290,
     "confidence": "high",
-    "barsYd": 295
+    "barsYd": 295,
+    "src": "Army Corps and NOAA seafloor surveys, 2020-2022"
    },
    "faces": 173,
    "nws": [
@@ -4358,10 +4360,11 @@
    "speciesRegion": "FL-PAN",
    "noDrones": "Gulf Islands NS",
    "depth": {
-    "to10ftYd": 219,
-    "to15ftYd": 301,
+    "to10ftYd": 262,
+    "to15ftYd": 317,
     "confidence": "high",
-    "barsYd": 330
+    "barsYd": 330,
+    "src": "Army Corps and NOAA seafloor surveys, 2020-2022"
    },
    "faces": 170,
    "nws": [
@@ -4381,10 +4384,11 @@
    "speciesRegion": "FL-PAN",
    "noDrones": "Gulf Islands NS",
    "depth": {
-    "to10ftYd": 301,
-    "to15ftYd": 383,
+    "to10ftYd": 344,
+    "to15ftYd": 427,
     "confidence": "high",
-    "barsYd": 430
+    "barsYd": 430,
+    "src": "Army Corps and NOAA seafloor surveys, 2020-2022"
    },
    "faces": 175,
    "nws": [
@@ -4403,10 +4407,11 @@
    "lon": -86.865,
    "speciesRegion": "FL-PAN",
    "depth": {
-    "to10ftYd": 191,
+    "to10ftYd": 180,
     "to15ftYd": 246,
     "confidence": "high",
-    "barsYd": 250
+    "barsYd": 250,
+    "src": "Army Corps and NOAA seafloor surveys, 2020-2022"
    },
    "faces": 178,
    "nws": [
@@ -4425,10 +4430,11 @@
    "speciesRegion": "FL-PAN",
    "localBan": "Okaloosa County beaches on Okaloosa Island: no shark fishing or chumming on county beach property",
    "depth": {
-    "to10ftYd": 246,
-    "to15ftYd": 301,
+    "to10ftYd": 235,
+    "to15ftYd": 290,
     "confidence": "high",
-    "barsYd": 295
+    "barsYd": 295,
+    "src": "Army Corps and NOAA seafloor surveys, 2020-2022"
    },
    "faces": 185,
    "nws": [
@@ -4447,10 +4453,11 @@
    "lon": -86.47,
    "speciesRegion": "FL-PAN",
    "depth": {
-    "to10ftYd": 164,
-    "to15ftYd": 219,
+    "to10ftYd": 191,
+    "to15ftYd": 246,
     "confidence": "high",
-    "barsYd": 250
+    "barsYd": 250,
+    "src": "Army Corps and NOAA seafloor surveys, 2020-2022"
    },
    "faces": 188,
    "nws": [
@@ -4492,10 +4499,11 @@
    "lon": -85.805,
    "speciesRegion": "FL-PAN",
    "depth": {
-    "to10ftYd": 137,
-    "to15ftYd": 383,
+    "to10ftYd": 279,
+    "to15ftYd": 355,
     "confidence": "high",
-    "barsYd": 365
+    "barsYd": 365,
+    "src": "Army Corps and NOAA seafloor surveys, 2020-2022"
    },
    "faces": 215,
    "nws": [
@@ -4758,10 +4766,11 @@
    "lon": -82.6456,
    "speciesRegion": "FL-SW",
    "depth": {
-    "to10ftYd": 191,
-    "to15ftYd": 246,
+    "to10ftYd": 219,
+    "to15ftYd": 279,
     "confidence": "high",
-    "barsYd": 215
+    "barsYd": 215,
+    "src": "Army Corps seafloor survey, 2022"
    },
    "faces": 240,
    "nws": [
@@ -4824,10 +4833,11 @@
    "lon": -82.83,
    "speciesRegion": "FL-SW",
    "depth": {
-    "to10ftYd": 191,
-    "to15ftYd": 1121,
+    "to10ftYd": 202,
+    "to15ftYd": 891,
     "confidence": "high",
-    "barsYd": 445
+    "barsYd": 445,
+    "src": "Army Corps seafloor survey, 2022"
    },
    "faces": 273,
    "nws": [
@@ -4870,10 +4880,12 @@
    "lon": -82.8519,
    "speciesRegion": "FL-SW",
    "depth": {
-    "to10ftYd": 164,
+    "to10ftYd": 131,
     "to15ftYd": 875,
     "confidence": "high",
-    "barsYd": 220
+    "barsYd": 220,
+    "src": "Army Corps seafloor survey, 2022",
+    "srcFor": "10"
    },
    "faces": 255,
    "nws": [
@@ -4892,10 +4904,12 @@
    "lon": -82.845,
    "speciesRegion": "FL-SW",
    "depth": {
-    "to10ftYd": 164,
+    "to10ftYd": 126,
     "to15ftYd": 1394,
     "confidence": "high",
-    "barsYd": 175
+    "barsYd": 175,
+    "src": "Army Corps seafloor survey, 2022",
+    "srcFor": "10"
    },
    "faces": 250,
    "nws": [
@@ -5066,9 +5080,10 @@
    "lon": -82.4713,
    "speciesRegion": "FL-SW",
    "depth": {
-    "to10ftYd": 164,
-    "to15ftYd": 246,
-    "confidence": "high"
+    "to10ftYd": 153,
+    "to15ftYd": 219,
+    "confidence": "high",
+    "src": "Army Corps seafloor survey, 2022"
    },
    "faces": 260,
    "nws": [
@@ -5087,9 +5102,10 @@
    "lon": -82.45,
    "speciesRegion": "FL-SW",
    "depth": {
-    "to10ftYd": 137,
-    "to15ftYd": 164,
-    "confidence": "high"
+    "to10ftYd": 148,
+    "to15ftYd": 186,
+    "confidence": "high",
+    "src": "Army Corps seafloor survey, 2022"
    },
    "faces": 243,
    "nws": [
@@ -5129,9 +5145,10 @@
    "lon": -82.262,
    "speciesRegion": "FL-SW",
    "depth": {
-    "to10ftYd": 164,
-    "to15ftYd": 246,
-    "confidence": "high"
+    "to10ftYd": 175,
+    "to15ftYd": 350,
+    "confidence": "high",
+    "src": "Army Corps seafloor surveys, 2022-2024"
    },
    "faces": 252,
    "nws": [
@@ -5150,9 +5167,11 @@
    "lon": -82.1937,
    "speciesRegion": "FL-SW",
    "depth": {
-    "to10ftYd": 82,
+    "to10ftYd": 71,
     "to15ftYd": 191,
-    "confidence": "high"
+    "confidence": "high",
+    "src": "Army Corps seafloor survey, 2024",
+    "srcFor": "10"
    },
    "faces": 270,
    "nws": [
@@ -5213,9 +5232,10 @@
    "lon": -81.8461,
    "speciesRegion": "FL-SW",
    "depth": {
-    "to10ftYd": 191,
-    "to15ftYd": 711,
-    "confidence": "high"
+    "to10ftYd": 126,
+    "to15ftYd": 476,
+    "confidence": "high",
+    "src": "Army Corps seafloor survey, 2022"
    },
    "faces": 260,
    "nws": [
@@ -5234,9 +5254,10 @@
    "lon": -81.81,
    "speciesRegion": "FL-SW",
    "depth": {
-    "to10ftYd": 164,
-    "to15ftYd": 273,
-    "confidence": "high"
+    "to10ftYd": 170,
+    "to15ftYd": 252,
+    "confidence": "high",
+    "src": "Army Corps seafloor survey, 2022"
    },
    "faces": 243,
    "nws": [
@@ -6090,10 +6111,11 @@
    "speciesRegion": "TX",
    "noDrones": "Padre Island NS",
    "depth": {
-    "to10ftYd": 465,
-    "to15ftYd": 711,
+    "to10ftYd": 350,
+    "to15ftYd": 591,
     "confidence": "high",
-    "barsYd": 705
+    "barsYd": 705,
+    "src": "NOAA seafloor survey, 2022-2023"
    },
    "faces": 90,
    "nws": [
@@ -6113,10 +6135,11 @@
    "speciesRegion": "TX",
    "noDrones": "Padre Island NS",
    "depth": {
-    "to10ftYd": 246,
-    "to15ftYd": 629,
+    "to10ftYd": 257,
+    "to15ftYd": 470,
     "confidence": "high",
-    "barsYd": 630
+    "barsYd": 630,
+    "src": "NOAA seafloor survey, 2022-2023"
    },
    "faces": 83,
    "nws": [
