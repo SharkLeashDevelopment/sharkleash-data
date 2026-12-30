@@ -418,7 +418,7 @@ function ensoDial(v,label){var c=Math.max(-2.5,Math.min(2.5,v)),x=160+c/2.5*118;
  +'<g font-size="12.5" font-weight="800" font-family="inherit"><text x="6" y="138" fill="#6ee7ff">La Niña</text><text x="160" y="138" fill="rgba(255,255,255,.55)" text-anchor="middle">neutral</text><text x="314" y="138" fill="#ff9f43" text-anchor="end">El Niño</text></g></svg>';}
 function ensoTile(E){var n=E&&E.now;if(!n||n.index==null||Date.now()-Date.parse(n.month+'-15T12:00:00Z')>120*864e5)return '';var v=+n.index,a=Math.abs(v),k=n.type==='nino'?'El Niño':n.type==='nina'?'La Niña':'',w=a>=2?'Very strong':a>=1.5?'Strong':a>=1?'Moderate':'Weak';
   var t=k?w+' '+k:'Neutral',m=+n.month.slice(5,7)-1,M=function(i){return PAST_MON[(i+12)%12];};
-  return '<div class="lab">El Niño / La Niña</div>'+ensoDial(v,t)+'<div class="small"><b style="color:'+(k==='El Niño'?'#ff9f43':k?'#6ee7ff':'#fff')+'">'+t+'</b></div><div class="small">NOAA index '+(v>0?'+':v<0?'−':'')+(Math.round(a*10)/10).toFixed(1)+', '+M(m-1)+' to '+M(m+1)+' average</div><div class="small" style="opacity:.7">The Pacific’s warm and cool swing. Not part of the Drop Score</div>';}
+  return '<div class="lab">El Niño / La Niña</div>'+ensoDial(v,t)+'<div class="small"><b style="color:'+(k==='El Niño'?'#ff9f43':k?'#6ee7ff':'#fff')+'">'+t+'</b></div><div class="small">NOAA index '+(v>0?'+':v<0?'−':'')+(Math.round(a*10)/10).toFixed(1)+', '+M(m-1)+' to '+M(m+1)+' average</div><div class="small" style="opacity:.7">The Pacific’s warm and cool swing. Not part of the Drop Score</div><button type="button" class="slensoq" aria-haspopup="dialog" style="display:block;margin:4px 0 0;padding:10px 0;min-height:44px;background:none;border:none;color:#6ee7ff;font:inherit;font-size:13.5px;font-weight:700;text-align:left;cursor:pointer">What’s this? ›</button>';}
 /* Dec 29 2026 (David: "Let's do it"): El Nino / La Nina label on each past year, from NOAA's own list (enso.js in the scoring job writes data/enso.json). Label only, no score uses it. */
 var ENSO_P=null;function ensoGet(){if(!ENSO_P)ENSO_P=Promise.race([fetch('https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/enso.json').then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),new Promise(function(ok){setTimeout(function(){ok(null);},2500);})]);return ENSO_P;}
 function ensoTag(E,ym){var x=E&&E.months&&E.months[ym],t=x&&x[1];return t==='nino'?'<span style="color:#ff9f43">El Niño</span>':t==='nina'?'<span style="color:#6ee7ff">La Niña</span>':'';}
@@ -1468,6 +1468,32 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 /* ===== Dec 22 2026: count every App Store / Google Play tap on the app page (Android Get bar, badges, links) as app_store_tap {store, spot} ===== */
 (function(){if(window.__slAst)return;window.__slAst=1;document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href||'',st=/apps\.apple\.com|itunes\.apple\.com/.test(h)?'app_store':/play\.google\.com/.test(h)?'google_play':'';if(!st)return;var s=a.id||((a.closest('[id]')||{}).id)||'link';try{if(window.gtag)gtag('event','app_store_tap',{store:st,spot:s,page_kind:(window.Capacitor?'native_app':'app_page')});}catch(x){}},true);})();
+/* ===== Dec 29 2026 (David: "Yeah, just in case. Sure."): tap "What's this?" on the El Nino / La Nina dial for a small panel in plain words.
+   The water temp line is from our own check of 24 winters of NASA MUR satellite temps (2002-2026): small, and could be chance, so it says so. ===== */
+(function(){if(window.__slEnso)return;window.__slEnso=1;
+function open(btn){
+  var old=document.getElementById('slensod');if(old)old.remove();
+  var bg=document.createElement('div');bg.id='slensod';
+  bg.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box';
+  var P='<p style="margin:0 0 10px;font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.85)">',B='<b style="color:#fff">';
+  bg.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="slensot" style="position:relative;width:100%;max-width:440px;max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box;padding:18px 18px 10px;border-radius:18px;border:1px solid rgba(110,231,255,.5);background:linear-gradient(135deg,#07202c,#1a0f14);box-shadow:0 12px 40px rgba(0,0,0,.6);color:#fff;text-align:left;font-family:-apple-system,Segoe UI,Arial,sans-serif">'+
+    '<button type="button" class="x" aria-label="Close" style="position:absolute;top:4px;right:4px;width:44px;height:44px;background:none;border:none;color:rgba(255,255,255,.7);font-size:20px;line-height:1;cursor:pointer">✕</button>'+
+    '<div id="slensot" style="font-size:19px;font-weight:900;line-height:1.25;padding-right:36px;margin-bottom:10px">What are El Niño and La Niña?</div>'+
+    P+'Every few years, the Pacific Ocean along the equator runs warmer or cooler than usual. Warm is <b style="color:#ff9f43">El Niño</b>. Cool is <b style="color:#6ee7ff">La Niña</b>. Either one can shift winds and storms across the U.S., mostly in winter.</p>'+
+    P+B+'Reading the dial:</b> the shark fin shows where we are now. The farther it sits from the middle, the stronger it is. NOAA calls 0.5 weak, 1 moderate, 1.5 strong and 2 very strong.</p>'+
+    P+B+'What it means at your beach:</b> not much by itself. Over 24 winters, Gulf water ran only about 1°F cooler in El Niño years than in La Niña years, and that could be chance. The Atlantic barely changed.</p>'+
+    P+'It never changes the Drop Score. Tonight’s wind, waves and water temp do that.</p>'+
+    '<div style="border-top:1px solid rgba(255,255,255,.15);padding-top:4px"><a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/" target="_blank" rel="noopener" style="display:flex;align-items:center;min-height:44px;color:#6ee7ff;font-size:14.5px;font-weight:700;text-decoration:none">NOAA: El Niño and La Niña updates ↗</a></div></div>';
+  document.body.appendChild(bg);var x=bg.querySelector('.x');x.focus();
+  function close(){document.removeEventListener('keydown',key,true);bg.remove();if(document.contains(btn))btn.focus();}
+  function key(e){if(e.key==='Escape'){e.preventDefault();close();return;}
+    if(e.key==='Tab'){var F=bg.querySelectorAll('button,a'),a=F[0],z=F[F.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}}
+  document.addEventListener('keydown',key,true);
+  bg.addEventListener('click',function(e){if(e.target===bg||e.target===x)close();});
+  try{if(window.gtag)gtag('event','enso_info_open',{beach:(window.SLMC_LAST||{}).beach||''});}catch(e){}
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.slensoq');if(b)open(b);});
+})();
 /* ===== Dec 25 2026 (David): tap "How we got this" on the Sandbars end tile for a small panel: where the number comes from, plus links to the Army Corps and NOAA pages.
    Duck, NC check: our formula says 485 yd (shark-data depth.barsYd), the Army Corps surveys there measured 503 yd. ===== */
 (function(){if(window.__slBars)return;window.__slBars=1;
