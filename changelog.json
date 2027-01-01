@@ -1,8 +1,15 @@
 {
   "_readme": "Version badge and What's new list for the Beach Conditions panel. To announce an update: add an entry at the TOP of updates, then set version and date to match. Notes are for anglers: one short line each, no code talk. The panel shows the newest 5 entries. Bumping version shows a NEW dot to everyone until they open the list.",
-  "version": 85,
-  "date": "2026-12-29",
+  "version": 86,
+  "date": "2027-01-01",
   "updates": [
+    {
+      "date": "2027-01-01",
+      "notes": [
+        "Delaware: no drone or RC bait drops in state parks (Cape Henlopen, Delaware Seashore, Fenwick Island). The written rule starts Jan 11.",
+        "Florida: the laws map now shows that Miami Beach and Indian Shores repealed their shark fishing bans."
+      ]
+    },
     {
       "date": "2026-12-29",
       "notes": [

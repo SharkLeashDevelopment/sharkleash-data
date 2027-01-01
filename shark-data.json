@@ -354,11 +354,11 @@
    "name": "Delaware",
    "ab": "DE",
    "category": "standard",
-   "lastVerified": "2026-11-02",
-   "summary": "Big coastal sharks closed May 15 – July 15.",
+   "lastVerified": "2027-01-01",
+   "summary": "Big coastal sharks closed May 15 – July 15. No drone or RC bait drops in state parks.",
    "drone": {
-    "status": "none",
-    "note": "No state ban yet. A drone and RC-boat ban for state parks has been proposed."
+    "status": "limit",
+    "note": "State parks: no drone, RC boat or RC vehicle bait drops. The written ban takes effect Jan 11, 2027; the state says they were already illegal there. No statewide ban found outside the parks."
    },
    "rules": [
     {
@@ -378,8 +378,8 @@
      "text": "Non-offset, corrodible circle hooks (except flies/lures)."
     },
     {
-     "label": "Watch",
-     "text": "Proposed DE State Parks rule (2026) would ban paddling baits out and using drones/RC boats to drop baits in state parks (Cape Henlopen, Delaware Seashore, Fenwick Island). Not yet adopted."
+     "label": "State parks",
+     "text": "Cape Henlopen, Delaware Seashore and Fenwick Island: no drones, RC boats or RC vehicles to drop baits, and no bait cannons (written rule effective Jan 11, 2027). No landing a drone without the Director's consent. Paddling a bait out is not banned; that part was dropped."
     }
    ],
    "sources": [
@@ -388,8 +388,12 @@
      "url": "https://archive.regulations.delaware.gov/AdminCode/title7/3000/3500/3541.shtml"
     },
     {
-     "title": "DNREC – Proposed state parks rule",
-     "url": "https://documents.dnrec.delaware.gov/Admin/Hearings/2025-R-P-0017/Exhibits/DNREC-Presentation.pdf"
+     "title": "DNREC Order 2026-P-0047 (Dec 7, 2026)",
+     "url": "https://documents.dnrec.delaware.gov/Admin/Orders/Secretarys-Order-No-2026-P-0047.pdf"
+    },
+    {
+     "title": "DNREC – State parks rule text (§21.6)",
+     "url": "https://documents.dnrec.delaware.gov/Admin/Hearings/2025-R-P-0017/Revised-Reg-Amendments.pdf"
     }
    ]
   },
@@ -717,11 +721,11 @@
     },
     {
      "label": "Local",
-     "text": "State law reserves fishing rules to the state, but several cities ban or restrict shark fishing on their beaches anyway. Miami Beach: banned from the shoreline, docks and bridges (Feb 2026; one report claims a repeal, unconfirmed). Delray Beach: no shark fishing within 300 ft of the public beach and Atlantic Dunes Park. Boca Raton, Palm Beach and Manalapan (Ord. 405, May 2026): targeted limits on shark-attracting activity near swimmers. Martin County: FWC ordered it to repeal its shark rules; a draft would ban fishing at guarded beach parks during guarded hours (no vote yet). Canaveral NS: no drones."
+     "text": "State law reserves fishing rules to the state, but several cities ban or restrict shark fishing on their beaches anyway. Miami Beach: its Feb 2026 ban was repealed, effective Aug 1, 2026 (Ord. 2026-4828). Delray Beach: no shark fishing within 300 ft of the public beach and Atlantic Dunes Park. Boca Raton, Palm Beach and Manalapan (Ord. 405, May 2026): targeted limits on shark-attracting activity near swimmers. Martin County: FWC ordered it to repeal its shark rules; a draft would ban fishing at guarded beach parks during guarded hours (no vote yet). Canaveral NS: no drones."
     },
     {
      "label": "Gulf coast",
-     "text": "Same statewide rules on the Gulf side. Local: Walton County: no intentional shark fishing, chumming or bloodbaiting on the beach or within 2,500 ft of shore (Sec. 22-54, re-adopted Nov 2025). Okaloosa County: no shark fishing or chumming on county-owned beaches (Okaloosa Island, James Lee Park) or the Okaloosa Island Pier. Treasure Island, Indian Shores, Redington Shores and Belleair Shore (Pinellas): city ordinances prohibit shark fishing from shore. Gulf Islands National Seashore: no drones."
+     "text": "Same statewide rules on the Gulf side. Local: Walton County: no intentional shark fishing, chumming or bloodbaiting on the beach or within 2,500 ft of shore (Sec. 22-54, re-adopted Nov 2025). Okaloosa County: no shark fishing or chumming on county-owned beaches (Okaloosa Island, James Lee Park) or the Okaloosa Island Pier. Treasure Island, Redington Shores and Belleair Shore (Pinellas): city ordinances prohibit shark fishing from shore. Indian Shores repealed its ban (Aug 2026). Gulf Islands National Seashore: no drones."
     }
    ],
    "sources": [
@@ -750,7 +754,7 @@
      "url": "https://www.nps.gov/guis/learn/management/lawsandpolicies.htm"
     },
     {
-     "title": "City of Miami Beach – Land-based shark fishing ban (Feb 2026)",
+     "title": "City of Miami Beach – Feb 2026 ban (since repealed)",
      "url": "https://www.miamibeachfl.gov/miami-beach-bans-land-based-shark-fishing/"
     },
     {
@@ -2092,9 +2096,9 @@
     "DEC005"
    ],
    "noDrones": "Cape Henlopen State Park",
-   "localRules": "Delaware state park: no drone launch or landing without the Director's consent (7 DE Admin. Code 9201-13). A state rule change is in progress (docket 2025-R-P-0017). Surf-fishing vehicle rules apply.",
+   "localRules": "Delaware state park: no drone launch or landing without the Director's consent (7 DE Admin. Code 9201-13). Starting Jan 11, 2027, the written rule also bans dropping bait with a drone, RC boat or RC vehicle (9201-21.6.4). Paddling a bait out is not banned. Surf-fishing vehicle rules apply.",
    "rulesStatus": "posted",
-   "rulesChecked": "2026-12-04"
+   "rulesChecked": "2027-01-01"
   },
   {
    "id": "rehoboth-beach-de",
@@ -2153,9 +2157,9 @@
     "DEC005"
    ],
    "noDrones": "Delaware Seashore State Park",
-   "localRules": "Delaware state park: no drone launch or landing without the Director's consent (7 DE Admin. Code 9201-13). A state rule change is in progress (docket 2025-R-P-0017).",
+   "localRules": "Delaware state park: no drone launch or landing without the Director's consent (7 DE Admin. Code 9201-13). Starting Jan 11, 2027, the written rule also bans dropping bait with a drone, RC boat or RC vehicle (9201-21.6.4). Paddling a bait out is not banned.",
    "rulesStatus": "posted",
-   "rulesChecked": "2026-12-04"
+   "rulesChecked": "2027-01-01"
   },
   {
    "id": "bethany-beach-de",
@@ -2196,9 +2200,9 @@
     "DEZ004",
     "DEC005"
    ],
-   "localRules": "Fenwick Island: drones follow FAA and state rules (§116-9). The state park portion needs the Director's consent.",
+   "localRules": "Fenwick Island: drones follow FAA and state rules (§116-9). In the state park: no landing a drone without the Director's consent, and no drone or RC bait drops (written rule effective Jan 11, 2027).",
    "rulesStatus": "none",
-   "rulesChecked": "2026-12-04"
+   "rulesChecked": "2027-01-01"
   },
   {
    "id": "ocean-city-md",
