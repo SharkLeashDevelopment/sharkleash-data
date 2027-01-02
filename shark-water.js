@@ -219,7 +219,7 @@ var h='<div class="row">';
 h+=chip('cc',sw('cool+core'),'Cool + Core')+chip('cw',sw('core+warm'),'Core + Warm')+chip('cold',sw('cold'),'Under '+GROUPS.cool.min+'°');
 h+=chip('mig','<svg viewBox="0 0 22 14"><path d="M2,7H16" stroke="#fff" stroke-width="2.4"/><path d="M14,3L20,7L14,11Z" fill="#fff"/></svg>','Migration','migrow')+'</div>';
 if(legOpen&&KX[legOpen]){var x=KX[legOpen]();h+='<div class="kx" aria-live="polite">'+x[0]+(x[1]?'<div class="cr">'+x[1]+'</div>':'')+'</div>';}
-h+='<div class="hint">Tap a color for species. Tap the shoreline for what\u2019s there this month.'+(partial?' <b>Some coast didn\u2019t load; refresh to retry.</b>':'')+'</div>';
+h+='<div class="hint">Tap a state for its rules. Tap a color for species. Tap the shoreline for what\u2019s there this month.'+(partial?' <b>Some coast didn\u2019t load; refresh to retry.</b>':'')+'</div>';
 h+='<details'+(aboutOpen?' open':'')+'><summary>About this data</summary><div class="note">Nearshore water temps from NOAA satellite data'+(day?' ('+new Date(day).toLocaleDateString([], {month:'short',day:'numeric'})+')':'')+', checked against the nearest buoys and coastal stations. The band is drawn wider than the surf zone so you can see it. It\u2019s a temperature fit, not a forecast of where sharks are.</div></details>';
 leg.innerHTML=h;if(typeof migVis==='function')migVis();paintZone();}
 leg.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.it');if(!b)return;var k=b.getAttribute('data-k');legOpen=legOpen===k?null:k;legend();});

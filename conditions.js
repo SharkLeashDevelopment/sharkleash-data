@@ -1627,5 +1627,17 @@ function go(){var us=[].map.call(document.scripts,function(s){return s.src;}).fi
 /* not window 'load': on the real page that can take 10+ s */
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,900);});else setTimeout(go,900);
 }catch(e){}})();
+/* ===== Jan 1 2027 (David: "make it consistent"): one cue for everything that opens with a tap: a light blue arrow, pointing right when closed and down when open.
+   Styles only. Covers the white fold boxes (layout3.js), "About this data" (shark-water.js) and the drop planner's "Show details". The state list and FAQ already have a "+". ===== */
+(function(){if(document.getElementById('sl-tapcue'))return;var c=document.createElement('style');c.id='sl-tapcue';
+  var F=['#sll3-pick','#sll3-more','#sll3-info','#sll3-rules','#sllay-top5'],S=F.map(function(x){return x+'>summary';}),L=['#slsw-leg details>summary','#sldrop-out details.more>summary','#sldrop-fixlink'];
+  function a(l,x){return l.map(function(q){return q+x;}).join(',');}
+  c.textContent=a(S,'')+'{position:relative!important;padding-right:42px!important}'
+    +a(S.concat(L),'::after')+'{content:"\\203a";color:#6ee7ff;font-weight:900}'
+    +a(S,'::after')+'{position:absolute;right:16px;top:50%;font-size:24px;line-height:1;transform:translateY(-54%)}'
+    +a(L,'::after')+'{display:inline-block;margin-left:6px;transition:transform .15s}'
+    +F.map(function(x){return x+'[open]>summary::after';}).join(',')+'{transform:translateY(-50%) rotate(90deg)}'
+    +'#slsw-leg details[open]>summary::after,#sldrop-out details.more[open]>summary::after{transform:rotate(90deg)}';
+  document.head.appendChild(c);})();
 /* ===== Dec 27 2026: "Add a known catch", David's phone only. Loads owner.js only where sl_me is set; the reports script checks the phone's id on every save (Owner.gs) ===== */
 (function(){try{if(localStorage.getItem('sl_me')!=='1')return;var s=document.createElement('script');s.src='https://sharkleashdevelopment.github.io/sharkleash-data/owner.js?d='+new Date().toISOString().slice(0,10);s.async=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})();
